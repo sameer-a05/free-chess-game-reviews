@@ -1,3 +1,4 @@
+import {opening} from '../lib/opening'
 import {practice} from './practice'
 import {targets} from '../lib/practice'
 import {type ParsedGame} from '../lib/pgn'
@@ -42,9 +43,18 @@ function renderDetail(move:ReviewedPly|undefined,pos:Position|undefined,index:nu
   const isBest=move.bestMoveUci===move.uci
   detail.innerHTML=`<h2>${badge(move.label)}${numberOf(move)} ${move.san} <span class="${move.label}">${move.label}</span>
     <small>${formatEval(move.evalBefore)} ${icon('right',15)} ${formatEval(move.evalAfter)}</small></h2>
+    <div id="opening" hidden></div>
     <p>${move.note?'<b>'+move.note+'</b> · ':''}${move.color==='w'?'White':'Black'} win chance <b>${Math.round(move.winBefore)}% → ${Math.round(move.winAfter)}%</b>
     ${showBest && !isBest?' · Best was <b class="alternative">'+move.bestSan+'</b>':''}</p>`
+  const name=opening(move)
+  if(name){
+    const label=element('#opening')
+    label.hidden=false
+    label.textContent='Book · '+name
+    label.title=name
+  }
 }
+
 
 export function mountReview(game:ParsedGame,username:string,url?:string) {
   element('#app').innerHTML=layout()

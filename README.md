@@ -22,6 +22,8 @@ Use **←** and **→** to step through the game, **Home** and **End** to jump t
 
 The evaluation and graph use White’s perspective, even after flipping the board. Positive scores favor White. A score of `#-3` means Black can force mate in three. The move detail shows the player’s own estimated winning chances before and after the move.
 
+A small book icon marks a known opening position within the first eight half-moves. Select the move to see its ECO code and name. The bundled CC0 list from Lichess works offline and recognizes transpositions.
+
 A **Great** move is the engine’s first choice when its second option scores at least 10 percentage points worse. A **Brilliant** move also risks a material loss in a local capture sequence before the game is already won. These are estimates based on two principal variations.
 
 Select **Quick** (depth 12), **Standard** (18, default) or **Deep** (22). Changing depth starts a fresh analysis. Deeper searches can take substantially longer. Leave the tab open to finish. Reopening a saved game restores the completed review at its last depth.

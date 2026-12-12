@@ -102,3 +102,6 @@ dialog .inline{align-items:center;justify-content:space-between}
 #feedback{max-width:min(62vh,510px)}
 .cg-wrap cg-board square.move-dest{background:radial-gradient(#31276980 21%,transparent 23%)}
 .Brilliant{--label:#3be1ea}.Great{--label:#78b1ff}
+.book{color:#b6a5ff;margin-left:auto;margin-right:8px;line-height:0}
+#opening{color:var(--accent);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail:has(#opening:not([hidden])){gap:3px;padding-block:8px}

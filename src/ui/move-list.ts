@@ -1,3 +1,4 @@
+import {opening} from '../lib/opening'
 import type {Ply} from '../lib/pgn'
 import type {ReviewedPly} from '../lib/types'
 import {element} from './shared'
@@ -30,6 +31,15 @@ export function moveList(plies:Ply[],jump:(index:number)=>void){
       button.dataset.label=move.label
       button.dataset.best=move.bestSan
       button.title=move.label+' · '+formatEval(move.evalAfter)+' · Best move '+move.bestSan
+      const name=opening(move)
+      if(name){
+        button.title+=" · Book · "+name
+        const book=document.createElement("span")
+        book.className="book"
+        book.setAttribute("aria-label","Book")
+        book.innerHTML='<svg viewBox="0 0 18 14" width="14" height="13" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3Q6 1 1 1v10q5 0 8 2 3-2 8-2V1q-5 0-8 2v10"/></svg>'
+        button.append(book)
+      }
       button.insertAdjacentHTML('beforeend',badge(move.label))
     },
     select(index:number) {

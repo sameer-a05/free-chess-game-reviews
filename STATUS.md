@@ -31,3 +31,7 @@ Passed independent review and npm run verify with 97 unit and 7 browser tests, i
 ## S2 · Identify Great and Brilliant moves
 
 Passed independent review and npm run verify with 106 unit and 7 Chromium tests. MultiPV 2 highlights two Great moves and the primary search retains the trap regression. Next is offline opening detection.
+
+## S3 · Recognize 1,764 opening positions offline
+
+Passed independent review and npm run verify with 108 unit and seven Chromium tests. The Italian Game, transpositions and book icons are covered. Next are trends across cached games.

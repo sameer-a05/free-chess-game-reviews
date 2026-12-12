@@ -74,3 +74,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ```
+
+## Opening names
+
+[lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) is dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). This package includes a subset of short lines, converted to position keys with chess.js. Run `node scripts/openings.mjs PATH_TO_TSV_DIRECTORY` to regenerate it.
