@@ -38,10 +38,27 @@ async function start(player?:string,pgn?:string) {
     await review(pgn, username)
   }catch(e){recovery(message(e),player)}
 }
+import { DEPTH_STANDARD } from '../../lib/config'
+import { analyze } from '../../lib/analysis'
+import { formatEval } from '../../lib/eval-math'
 async function review(pgn:string,username:string) {
-  const {headers,plies}=parsePgn(pgn)
-  app.innerHTML=`<section class="recovery">${brand}<h1></h1><p class="moves"></p></section>`
+  const game=parsePgn(pgn)
+  const {headers,plies}=game
+  app.innerHTML=`<section class="recovery">${brand}<h1></h1><progress max="${plies.length+1}"></progress><span id="status"></span><ol class="moves" start="0"></ol></section>`
   element('h1').textContent=[headers.White,'vs',headers.Black,headers.Result].join(' ')
-  element('.moves').textContent=plies.map(p=>p.san).join(' ')
+  for(const text of ['Starting position',...plies.map(p=>p.san)]) {
+    const item=document.createElement('li')
+    item.textContent=text+' '
+    item.append(document.createElement('span'))
+    element('.moves').append(item)
+  }
+  await analyze(game,DEPTH_STANDARD,(pos,i)=>{
+    const line=element(`.moves li:nth-child(${i+1}) span`)
+    line.textContent=formatEval(pos)
+    line.dataset.depth=String(pos.depth)
+    element<HTMLProgressElement>('progress').value=i+1
+    element('#status').textContent='Analyzing move '+i+' / '+plies.length
+  })
+  element('#status').textContent='Analysis complete'
 }
 void start()

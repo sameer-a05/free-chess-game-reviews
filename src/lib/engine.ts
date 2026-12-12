@@ -1,0 +1,115 @@
+import { HASH_MB, SEARCH_TIMEOUT_MS } from './config'
+
+export type Search = {
+  scoreType: 'cp' | 'mate'
+  score: number
+  depth: number
+  bestMoveUci: string
+  pv: string[]
+}
+
+type Job = {
+  fen: string
+  depth: number
+  resolve: (search: Search) => void
+  reject: (error: Error) => void
+}
+
+type Line = Omit<Search, 'bestMoveUci'>
+
+/** Raw UCI scores are always relative to the side to move. */
+function parseInfo(message: string): Line | undefined {
+  const depth = /\bdepth (\d+)/.exec(message)
+  const score = /\bscore (cp|mate) (-?\d+)/.exec(message)
+  const pv = /\bpv (.+)$/.exec(message)
+  if (!depth || !score || !pv || /\b(upperbound|lowerbound)\b/.test(message)) return
+  return {
+    depth: Number(depth[1]),
+    scoreType: score[1] === 'mate' ? 'mate' : 'cp',
+    score: Number(score[2]),
+    pv: pv[1]!.split(/\s+/),
+  }
+}
+
+/** One UCI session per review, with one active search at a time. */
+export class Engine {
+  private worker = new Worker(browser.runtime.getURL('/stockfish/stockfish-19-lite-single.js'))
+  private queue: Job[] = []
+  private stage: 'uci' | 'ready' | 'idle' | 'searching' | 'closed' = 'uci'
+  private latest?: Line
+  private timer?: ReturnType<typeof setTimeout>
+
+  constructor() {
+    this.worker.onerror = () => this.stop(new Error('Could not start the local Stockfish engine.'))
+    this.worker.onmessage = ({ data }) => {
+      for (const message of String(data).split(/\r?\n/)) this.receive(message.trim())
+    }
+    this.watch()
+    this.worker.postMessage('uci')
+  }
+
+  analyze(fen: string, depth: number): Promise<Search> {
+    return new Promise((resolve, reject) => {
+      if (this.stage === 'closed') return reject(new Error('Engine closed.'))
+      this.queue.push({ fen, depth, resolve, reject })
+      this.next()
+    })
+  }
+
+  private watch() {
+    clearTimeout(this.timer)
+    this.timer = setTimeout(() => this.stop(new Error('Stockfish timed out. Try a lower depth.')), SEARCH_TIMEOUT_MS)
+  }
+
+  private next() {
+    const job = this.queue[0]
+    if (!job || this.stage !== 'idle') return
+    this.stage = 'searching'
+    this.latest = undefined
+    this.watch()
+    this.worker.postMessage('position fen ' + job.fen)
+    this.worker.postMessage('go depth ' + job.depth)
+  }
+
+  private receive(message: string) {
+    if (this.stage === 'uci' && message === 'uciok') {
+      this.stage = 'ready'
+      this.worker.postMessage('setoption name Hash value ' + HASH_MB)
+      this.worker.postMessage('isready')
+    } else if (this.stage === 'ready' && message === 'readyok') {
+      clearTimeout(this.timer)
+      this.worker.postMessage('ucinewgame')
+      this.stage = 'idle'
+      this.next()
+    } else if (this.stage === 'searching') {
+      if (message.startsWith('info ')) {
+        const line = parseInfo(message)
+        if (line && (!this.latest || line.depth >= this.latest.depth)) this.latest = line
+      } else if (message.startsWith('bestmove ')) {
+        clearTimeout(this.timer)
+        const job = this.queue.shift()!
+        const bestMoveUci = message.split(/\s+/)[1]!
+        if (!this.latest || this.latest.depth !== job.depth || this.latest.pv[0] !== bestMoveUci) {
+          job.reject(new Error('Stockfish did not return a complete search at depth ' + job.depth + '.'))
+        } else {
+          console.debug('Stockfish reached depth', this.latest.depth)
+          job.resolve({ ...this.latest, bestMoveUci })
+        }
+        this.stage = 'idle'
+        this.next()
+      }
+    }
+  }
+
+  private stop(reason: Error) {
+    if (this.stage === 'closed') return
+    this.stage = 'closed'
+    clearTimeout(this.timer)
+    this.worker.terminate()
+    for (const job of this.queue.splice(0)) job.reject(reason)
+  }
+
+  dispose() {
+    this.stop(new Error('Review canceled.'))
+  }
+}

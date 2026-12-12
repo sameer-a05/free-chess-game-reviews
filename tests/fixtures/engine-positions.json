@@ -1,0 +1,7 @@
+[
+  {"fen":"rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1","move":"e5","result":"1-0","kind":"positive"},
+  {"fen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR b KQkq - 0 1","move":"e5","result":"0-1","kind":"negative"},
+  {"fen":"7k/5K2/6Q1/8/8/8/8/8 w - - 0 1","move":"Qg7#","result":"1-0","kind":"#1"},
+  {"fen":"8/8/8/8/8/6q1/5k2/7K b - - 0 1","move":"Qg2#","result":"0-1","kind":"#-1"},
+  {"fen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","move":"e4","result":"1-0","kind":"even"}
+]

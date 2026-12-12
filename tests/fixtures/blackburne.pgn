@@ -1,0 +1,10 @@
+[Event "Blackburne Shilling Gambit"]
+[Date "2025.03.14"]
+[White "Evelyn"]
+[Black "Mateo"]
+[WhiteElo "1526"]
+[BlackElo "1598"]
+[TimeControl "300+3"]
+[Result "0-1"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3# 0-1
