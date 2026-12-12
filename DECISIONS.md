@@ -31,3 +31,8 @@
 - A separate, single-threaded Stockfish worker evaluates trial moves and focused searches. Reuse original positions and keep up to 128 recent results in memory. Cancel obsolete searches and ignore stale callbacks.
 - Show the first available depth-12 line during longer searches. Allow a single position to be analyzed to depth 22 independently of the saved review. Recorded grades stay at the game’s selected depth.
 - Keep the Lite builds for fast local loading. A one-game comparison with the large engine informs future experiments, without assigning an Elo to this configuration.
+
+## 1.1.1 · Classic chess pieces
+
+- Redraw all 12 local SVGs with slender outlines and simple shading based on the supplied reference. Use a sage and cream board and keep the extension’s own visual identity.
+- Keep graphics acceleration on moving pieces, and avoid a separate compositor layer for each resting piece to prevent blurred edges on fractional squares. Lighten the dark miniatures on the dark move list.

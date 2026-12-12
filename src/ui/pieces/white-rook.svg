@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke-linecap="round" stroke-linejoin="round">
-  <ellipse cx="32" cy="58" rx="22" ry="3.2" fill="#12242b" opacity=".18"/>
-  <path d="M16 49 Q22 44 22 29 L15 23 V11 H23 V17 H28 V11 H36 V17 H41 V11 H49 V23 L42 29 Q42 44 48 49 Z" fill="#fffef5" stroke="#21282c" stroke-width="2.6"/>
-  <path d="M44 12.4 H47.7 V22.3 L40.7 28.4 Q40.4 40 44.5 46 H36 Q36.7 37 36.6 28 H23 L20 25 H38 L44 22Z" fill="#d5d4cb"/>
-  <path d="M22 29 H42" fill="none" stroke="#30383b" stroke-width="2.2"/>
-  <path d="M26 32 L25 40" fill="none" stroke="#ffffff" stroke-width="2.5"/>
-  <path d="M19 20 V14" fill="none" stroke="#ffffff" stroke-width="2"/>
-  <path d="M43 42 H21" fill="none" stroke="#30383b" stroke-width="1.8"/>
-  <path d="M11 56 Q11 50 17 47 Q32 45 47 47 Q53 50 53 56 Q53 58 51 58 H13 Q11 58 11 56 Z" fill="#fffef5" stroke="#21282c" stroke-width="2.6"/>
-  <path d="M46 48.3 Q51.5 51 51.5 56.6 H12.5 V54 L43 53 Q46 53 46 48.3 Z" fill="#d5d4cb"/>
-  <path d="M16 51.5 Q19 49 30 49" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M29 77 L33 39 L67 39 L71 77 Z" fill="#fdfdfd"/>
+  <path d="M33 41 H67 L71 76 H59 Q61 47 47 44 L33 43Z" fill="#e3e2e1"/>
+  <path d="M29 77 L33 39 L67 39 L71 77 Z" fill="none" stroke="#403b38" stroke-width="2.35"/>
+  <path d="M31 42 C26 40 26 34 25 20 L35 19 L36 28 L44 28 L44 18 H56 V28 L64 28 L65 19 L75 20 C74 34 74 40 69 42 Q50 40 31 42Z" fill="#fdfdfd"/>
+  <path d="M70 20 L75 20 Q75 42 69 42 L58 41 Q68 38 70 20 Z M51 18 H56 V28 H52 Z M31 20 L35 19 L36 28 H33 Z" fill="#e3e2e1"/>
+  <path d="M31 42 C26 40 26 34 25 20 L35 19 L36 28 L44 28 L44 18 H56 V28 L64 28 L65 19 L75 20 C74 34 74 40 69 42 Q50 40 31 42Z" fill="none" stroke="#403b38" stroke-width="2.35"/>
+  <path d="M22 89 V83 C22 76 28 73 35 73 Q50 72 65 73 C72 73 78 76 78 83 V89 Z" fill="#fdfdfd"/>
+  <path d="M63 73 Q78 73 78 84 V89 H71 Q72 76 63 73Z" fill="#e3e2e1"/>
+  <path d="M26 81 Q28 75 40 75 H54 L36 77 Q30 77 26 81Z" fill="#ffffff"/>
+  <path d="M22 89 V83 C22 76 28 73 35 73 Q50 72 65 73 C72 73 78 76 78 83 V89 Z" fill="none" stroke="#403b38" stroke-width="2.35"/>
 </svg>

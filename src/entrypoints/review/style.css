@@ -125,10 +125,10 @@ header {
   width: 36px;
   flex: none;
   border-radius: 6px;
-  background: #ebe9d6 url('../../ui/pieces/black-king.svg') center/88% no-repeat;
+  background: #f1f0da url('../../ui/pieces/black-king.svg') center/88% no-repeat;
 }
 .avatar.White {
-  background: #528880 url('../../ui/pieces/white-king.svg') center/88% no-repeat;
+  background: #799860 url('../../ui/pieces/white-king.svg') center/88% no-repeat;
 }
 .identity {
   min-width: 0;
@@ -161,7 +161,7 @@ header {
 }
 .captured i.black,
 .mini.black {
-  filter: drop-shadow(0 0 0.65px #e1eee8);
+  filter: brightness(1.32) drop-shadow(0 0 0.65px white) drop-shadow(0 0 0.35px white);
 }
 .captured i:not(:first-child) {
   margin-left: -10px;

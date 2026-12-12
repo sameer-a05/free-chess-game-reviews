@@ -24,6 +24,18 @@ test('Blackburne trap reaches depth on every search and skips final mate', async
   }
   const move = (n: number) => page.locator('[data-ply="' + n + '"]')
   await snapshot('start')
+  const pieces = page.locator('#board cg-board piece')
+  await expect(pieces).toHaveCount(32)
+  const artwork = await pieces.evaluateAll(async (nodes) => {
+    const images = new Set(nodes.map((node) => getComputedStyle(node).backgroundImage))
+    for (const source of images) {
+      const image = new Image()
+      image.src = source.slice(5, -2) // Chromium serializes these as url("...")
+      await image.decode()
+    }
+    return images.size
+  })
+  expect(artwork).toBe(12)
   await move(5).click()
   await expect(page.locator('#opening')).toContainText('Book · C50 · Italian Game')
   await expect(move(5).locator('.book')).toBeVisible()

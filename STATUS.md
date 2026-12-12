@@ -1,8 +1,8 @@
 **Download backups** — GitHub denied creation of both public and private repositories with HTTP 403. No push was possible. To enable a push, create an empty `sameer-a05/free-chess-review` repository and give the connected GitHub integration write access. The full source ZIP includes the Git history. Both source and built extension ZIPs are available for every milestone and stretch item. Save the downloads before this workspace expires.
 
-# Free Chess Review 1.1.0
+# Free Chess Review 1.1.1
 
-**What’s new** — The review has an animated board, original pieces and a coaching panel. Pick a move and choose **Retry** to try your own alternative, or choose **Play … instead** to compare Stockfish’s alternative. Each new position gets a suggested reply. Continue for either side, rewind the line and choose **Back to game** or press Escape to return. Only finished games are supported. The artwork, explanations and scoring are independent of Chess.com.
+**What’s new** — A [new set of twelve pieces](docs/screenshots/pieces.png) uses white and charcoal with slimmer outlines on a [sage and cream board](docs/screenshots/board.png). The same artwork appears in review, practice and the move list. Pick a move and choose **Retry** to try your own alternative, or choose **Play … instead** to compare Stockfish’s alternative. Each new position gets a suggested reply. Continue for either side, rewind the line and choose **Back to game** or press Escape to return. Only finished games are supported. The artwork, explanations and scoring are independent of Chess.com.
 
 **Engine** — Start with Stockfish 19 Lite at depth 18 and choose **Go deeper** to examine a single position at depth 22. Trial lines and deeper checks disappear on reload. The original grades and game history stay intact. The Lite and full engines picked the same moves on 12 of 14 positions in a half-second comparison on one test game. This gives no Elo rating. See the README for the method and possible improvements.
 
@@ -70,3 +70,7 @@ Passed independent review and npm run verify with 138 unit tests and 12 Chromium
 ## 1.1 · Explore other moves
 
 Passed independent review and the full verification suite. Chromium followed engine suggestions through a branch, replaced a continuation, recovered the original move and verified the saved evaluation after reloading. Tests covered promotion to a knight, a repeated position where play continued, searching while the game was still being analyzed, and a separate depth-22 search. The new coaching panel explains the rook attack after 5.Nxf7 Qxg2 and lets White try 5.Bxf7+.
+
+## 1.1.1 · Classic chess pieces
+
+The visual review and full test suite passed. Chromium confirmed that the starting board has all 32 pieces and decodes 12 distinct SVGs. Verified the set in the move list and on a 588-pixel board. Both previews were captured from the built extension.

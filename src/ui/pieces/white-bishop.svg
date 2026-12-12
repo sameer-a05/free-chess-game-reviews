@@ -1,12 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke-linecap="round" stroke-linejoin="round">
-  <ellipse cx="32" cy="58" rx="22" ry="3.2" fill="#12242b" opacity=".18"/>
-  <circle cx="32" cy="11" r="4.6" fill="#fffef5" stroke="#21282c" stroke-width="2.3"/>
-  <path d="M20 47 Q28 41 21 36 C12 30 19 20 32 14 Q38 17 40 20 L32 29 L42.5 22 Q50 31 43 36 Q36 41 44 47 Z" fill="#fffef5" stroke="#21282c" stroke-width="2.6"/>
-  <path d="M43 24 Q50 34 39.6 36.7 Q37.3 40 41 45 H33.8 Q33.5 41.5 35 37 C41 32 42 31 43 24Z" fill="#d5d4cb"/>
-  <path d="M22 29 Q22.5 24 30 20" fill="none" stroke="#ffffff" stroke-width="2.7"/>
-  <path d="M21.2 36 Q32 39.8 42.8 36" fill="none" stroke="#30383b" stroke-width="2.2"/>
-  <path d="M22 42 Q32 43.5 42 42" fill="none" stroke="#313c40" stroke-width="1.9"/>
-  <path d="M12 56 Q12 50 18 47 Q32 45 46 47 Q52 50 52 56 Q52 58 50 58 H14 Q12 58 12 56 Z" fill="#fffef5" stroke="#21282c" stroke-width="2.6"/>
-  <path d="M45 48.3 Q50.5 51 50.5 56.6 H13.5 V54 L42 53 Q45 53 45 48.3 Z" fill="#d5d4cb"/>
-  <path d="M17 51.5 Q20 49 30 49" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M35 75 C23 63 22 44 44 22 A7.5 7.5 0 1 1 56 21 C49 29 46 41 46 51 L54 51 C54 40 57 31 61 26 C78 47 76 64 65 75 Z" fill="#fdfdfd"/>
+  <path d="M61 26 C78 47 76 64 65 75 L51 74 Q73 59 61 26 Z M51 10 Q59 14 56 21 C49 29 46 41 46 51 H42 Q41 34 50 22 Q55 16 51 10Z" fill="#e3e2e1"/>
+  <path d="M35 75 C23 63 22 44 44 22 A7.5 7.5 0 1 1 56 21 C49 29 46 41 46 51 L54 51 C54 40 57 31 61 26 C78 47 76 64 65 75 Z" fill="none" stroke="#403b38" stroke-width="2.35"/>
+  <path d="M22 89 V83 C22 76 28 73 35 73 Q50 72 65 73 C72 73 78 76 78 83 V89 Z" fill="#fdfdfd"/>
+  <path d="M63 73 Q78 73 78 84 V89 H71 Q72 76 63 73Z" fill="#e3e2e1"/>
+  <path d="M26 81 Q28 75 40 75 H54 L36 77 Q30 77 26 81Z" fill="#ffffff"/>
+  <path d="M22 89 V83 C22 76 28 73 35 73 Q50 72 65 73 C72 73 78 76 78 83 V89 Z" fill="none" stroke="#403b38" stroke-width="2.35"/>
 </svg>
