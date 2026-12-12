@@ -1,4 +1,9 @@
 const paths = {
+  undo: 'M9 5l-5 5 5 5M4 10h10a5 5 0 0 1 0 10h-3',
+  branch: 'M6 5v14m0-6h6a5 5 0 0 0 5-5V5m-3 3 3-3 3 3',
+  play: 'M7 4l12 8-12 8Z',
+  close: 'M6 6l12 12M6 18 18 6',
+  zoom: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6M7 10h6m-3-3v6',
   first: 'M5 5v14M18 5l-7 7 7 7',
   previous: 'm15 5-7 7 7 7',
   next: 'm9 5 7 7-7 7',

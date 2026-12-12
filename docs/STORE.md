@@ -11,6 +11,8 @@ Free post-game review for your Chess.com games using Stockfish in your browser.
 See where a finished chess game turned. Open Free Review from a Chess.com or Lichess game page, find your latest game from the toolbar or paste a completed PGN. No account or subscription is required.
 
 - Step through the game on an interactive board and compare your moves with Stockfish’s recommendations.
+- Try a different move on the review board, follow a suggested reply, and jump back to the recorded game.
+- Ask Stockfish to search one position more deeply without rerunning the whole game.
 - Select a turning point on the evaluation graph to see the position and the change in winning chances.
 - Compare accuracy and move ratings for both players.
 - Retry mistakes and blunders on a board that hides the answer.
@@ -28,8 +30,9 @@ Not affiliated with, endorsed by, or sponsored by Chess.com.
 Use these 1280 × 800 PNGs in the order below.
 
 1. [Compare a move with the engine’s choice](screenshots/mid-game.png)
-2. [Explore the whole game from the start](screenshots/start.png)
-3. [See the checkmate and final accuracy](screenshots/end.png)
+2. [Explore an alternative](screenshots/variation.png)
+3. [Explore the whole game from the start](screenshots/start.png)
+4. [See the checkmate and final accuracy](screenshots/end.png)
 
 ## Dashboard disclosures
 

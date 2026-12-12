@@ -4,10 +4,10 @@
   height: 100% !important;
 }
 .cg-wrap cg-board {
-  background: repeating-conic-gradient(#7876a4 0 25%, #deddf3 25% 50%) 0 0 / 25% 25%;
+  background: repeating-conic-gradient(#498985 0 25%, #ececd7 25% 50%) 0 0 / 25% 25%;
 }
 .cg-wrap cg-board square.last-move {
-  background: #f9d58099;
+  background: #ffdf5188;
 }
 .cg-wrap cg-board square.check {
   background: radial-gradient(#ef475b 15%, #fa586999 55%, transparent 73%);
@@ -48,9 +48,24 @@
 }
 .cg-wrap.orientation-white coords coord:nth-child(even),
 .cg-wrap.orientation-black coords coord:nth-child(odd) {
-  color: #53517b;
+  color: #326762;
 }
 .cg-wrap.orientation-white coords coord:nth-child(odd),
 .cg-wrap.orientation-black coords coord:nth-child(even) {
-  color: #f4f3ff;
+  color: #edf2df;
+}
+.cg-wrap cg-board square.move-dest {
+  background: radial-gradient(#17363460 22%, transparent 24%);
+}
+.cg-wrap cg-board square.oc.move-dest {
+  background: radial-gradient(transparent 58%, #17363470 60%);
+}
+.cg-wrap cg-board square.selected {
+  background: #f6da4a9e;
+}
+.cg-wrap cg-board piece {
+  filter: drop-shadow(0 2px 0 #18313332);
+}
+.cg-wrap cg-board piece.dragging {
+  filter: drop-shadow(0 6px 3px #17292466);
 }

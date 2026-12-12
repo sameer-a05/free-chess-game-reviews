@@ -19,7 +19,16 @@ The public archive can lag behind game completion. Use **Retry**, enter the othe
 
 ## Read the review
 
-Use **←** and **→** to step through the game, **Home** and **End** to jump to either end, or select a move in the list or graph. Flip the board with the circular arrows. Purple shows the move played. Turn on **Show best move** to see a different engine choice in teal.
+Use **←** and **→** to step through the game, **Home** and **End** to jump to either end, or select a move in the list or graph. Flip the board with the circular arrows. An amber arrow marks the move played. The **Best move** switch controls the green arrow. On a reviewed mistake, green shows what the player could have done instead. Hover the suggested reply to preview the next move. In a variation, green always suggests a move for the side to play.
+
+### Explore a different continuation
+
+- **Retry** returns to the position before the selected move. Drag a piece or click its starting and ending squares. You can also use **Play … instead** to try the engine's preferred alternative immediately.
+- Make a move directly on the current board at any time to explore from that position. The turn indicator, suggested move, continuation and evaluation follow that line. Choose **Play** to make the suggested move, then try your own reply.
+- Select any move in the variation or use the arrow keys. A different move replaces the rest of that variation. **Back to game** or **Escape** restores the original selection. Clicking a recorded move or the game graph also leaves the variation. The graph, game accuracy and trends remain tied to the recorded game.
+- **Go deeper** checks only the current position at depth 22. Fresh analysis can display an early depth-12 suggestion as it works. The final recommendation may change. Deeper results and trial moves stay in this tab and do not overwrite the saved review.
+
+![A different line after choosing Bxf7+](docs/screenshots/variation.png)
 
 The evaluation and graph use White’s perspective, even after flipping the board. Positive scores favor White. A score of `#-3` means Black can force mate in three. The move detail shows the player’s own estimated winning chances before and after the move.
 
@@ -30,6 +39,14 @@ A **Great** move is the engine’s first choice when its second option scores at
 Select **Quick** (depth 12), **Standard** (18, default) or **Deep** (22). Changing depth starts a fresh analysis. Deeper searches can take substantially longer. Leave the tab open to finish. Reopening a saved game restores the completed review at its last depth.
 
 In popup **Settings**, enable **Use two Stockfish threads** to try parallel evaluation on new searches. It can use more CPU and change close choices. The default is single-threaded. Chrome uses isolated extension pages to support parallel WebAssembly and falls back to one thread when needed.
+
+### How strong is the engine?
+
+The extension uses the smaller neural network in [Stockfish.js 19 Lite](https://github.com/nmrugg/stockfish.js/tree/v19.0.2). Reviewing a game does not train the network. Search depth controls how far Stockfish investigates the position, and a higher depth can change both the suggested move and the evaluation.
+
+Use **Standard** for a full game. For a move you find surprising, use **Go deeper** and compare the resulting continuation. The full single-threaded engine would take about 95 MB on disk, compared with less than 2 MB for the Lite single-threaded build.
+
+In one local comparison, the Lite and full engines chose the same first move in 12 of the 14 nonterminal positions from [the test game](tests/fixtures/blackburne.pgn), including 5.Bxf7+ and 7...Nf3#. Both ran as single-threaded WASM under Node.js with 32 MB of hash, a fresh game for each FEN and 500 ms per position. They differed on White’s third and sixth moves. This measures agreement on one game and gives no Elo estimate. A broader comparison should include unrelated tactics, quiet middlegames and endgames with known answers, track answer quality and response time on representative devices, and compare each build under equal time limits.
 
 ## Practice
 
@@ -78,6 +95,6 @@ For development, use `npm run dev`. To build only the unpacked extension, run `n
 
 ## License and credits
 
-[GNU GPL version 3](LICENSE). Built with [Stockfish](https://github.com/official-stockfish/Stockfish), [Stockfish.js](https://github.com/nmrugg/stockfish.js), [chessground](https://github.com/lichess-org/chessground), Cburnett’s pieces, [chess.js](https://github.com/jhlywa/chess.js) and [WXT](https://wxt.dev). See [third-party notices and source links](THIRD_PARTY.md) and [store materials](docs/STORE.md).
+[GNU GPL version 3](LICENSE). Built with [Stockfish](https://github.com/official-stockfish/Stockfish), [Stockfish.js](https://github.com/nmrugg/stockfish.js), [chessground](https://github.com/lichess-org/chessground), [chess.js](https://github.com/jhlywa/chess.js) and [WXT](https://wxt.dev). See [third-party notices and source links](THIRD_PARTY.md) and [store materials](docs/STORE.md).
 
 Not affiliated with, endorsed by, or sponsored by Chess.com.

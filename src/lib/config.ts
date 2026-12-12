@@ -33,3 +33,6 @@ export const AI_ORIGIN = 'https://api.openai.com/*'
 export const AI_MODEL = 'gpt-4.1-mini'
 export const AI_MAX_OUTPUT = 180
 export const ENGINE_THREADS = 2
+export const EXPLORATION_CACHE = 128
+export const LINE_LENGTH = 5
+export const BOARD_ANIMATION_MS = 200

@@ -17,10 +17,12 @@ The extension checks Chess.com and Lichess page URLs to decide whether to displa
 
 On a Lichess review request, the extension sends the public eight-character game ID to `https://lichess.org/game/export/`. It checks status with moves disabled, then requests the PGN only for a completed standard game. Lichess receives the request and IP address. Private player suffixes, cookies and credentials are excluded. See the [Lichess privacy policy](https://lichess.org/privacy).
 
+Trial moves and position-specific deeper evaluations stay in memory in the review tab and disappear on reload. They never enter your saved game history.
+
 ## Optional OpenAI explanations
 
 Only after you enter your own key and approve optional access to `https://api.openai.com/*`, Chrome stores the key without encryption in local extension settings. Content scripts have no access to those settings. Removing the key in Settings deletes it and requests removal of the permission.
 
-Each click on **Explain this move** sends a direct authenticated request to OpenAI, containing the position before the move (FEN), played move, engine recommendation and principal variation. It excludes player names, PGN headers and the rest of the game. The request specifies `store: false`. OpenAI may retain records under its [API data policies](https://platform.openai.com/docs/guides/your-data) and charge the account. Responses are displayed as text and are never cached by the extension. No key is supplied by the developer.
+Each click on **Explain this move** for a recorded or trial move sends a direct authenticated request to OpenAI, containing the position before the move (FEN), played move, engine recommendation and principal variation. It excludes player names, PGN headers and the rest of the game. The request specifies `store: false`. OpenAI may retain records under its [API data policies](https://platform.openai.com/docs/guides/your-data) and charge the account. Responses are displayed as text and are never cached by the extension. No key is supplied by the developer.
 
 Not affiliated with, endorsed by, or sponsored by Chess.com.

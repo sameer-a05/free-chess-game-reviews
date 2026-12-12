@@ -22,3 +22,12 @@
 - Keep single-threaded Stockfish as the default for deterministic reviews. Two-thread Lite is opt-in, uses extension-page COOP and COEP and falls back to the single-threaded worker on errors. Reopening a cached review never starts a search.
 - Use Prettier as a one-off development formatter. It is MIT licensed and adds no runtime or build dependency.
 - Distribution uses downloadable archives because the GitHub integration cannot create a repository. The authenticated Cloud download page is a temporary file handoff outside the extension, with no service dependency in the product.
+
+## 1.1 · Interactive analysis
+
+- Keep original board colors, coach illustration, chess pieces and icons. A familiar side-by-side layout puts the verdict, alternative and next reply beside the board. Move classifications use the documented local rules.
+- Use a private chess.js history for each trial, including the original prefix. Honor an unclaimed draw when the recorded game continued. End a trial that reaches a fresh repetition, 50-move draw or other terminal position.
+- Keep one trial line in the review tab. Backtracking retains future moves until a different move replaces that continuation. Trials never modify the recorded game, grades, cache or trends.
+- A separate, single-threaded Stockfish worker evaluates trial moves and focused searches. Reuse original positions and keep up to 128 recent results in memory. Cancel obsolete searches and ignore stale callbacks.
+- Show the first available depth-12 line during longer searches. Allow a single position to be analyzed to depth 22 independently of the saved review. Recorded grades stay at the game’s selected depth.
+- Keep the Lite builds for fast local loading. A one-game comparison with the large engine informs future experiments, without assigning an Elo to this configuration.

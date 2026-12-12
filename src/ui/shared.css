@@ -6,14 +6,14 @@
     Arial,
     sans-serif;
   color-scheme: dark;
-  --canvas: #101116;
-  --surface: #1b1c24;
-  --hover: #292b36;
-  --line: #30313d;
-  --text: #f3f3fa;
-  --muted: #aaacbf;
-  --accent: #b3a3ff;
-  --ink: #211940;
+  --canvas: #212321;
+  --surface: #2c2f2d;
+  --hover: #3c413e;
+  --line: #464b47;
+  --text: #f6f6f1;
+  --muted: #b5bcb7;
+  --accent: #72dbb7;
+  --ink: #102d25;
   background: var(--canvas);
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -69,7 +69,7 @@ button:disabled {
 input,
 textarea {
   border: 1px solid var(--line);
-  background: #14151c;
+  background: #202320;
 }
 textarea {
   resize: vertical;

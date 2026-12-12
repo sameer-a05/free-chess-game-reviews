@@ -19,7 +19,15 @@ export function moveList(plies: Ply[], jump: (index: number) => void) {
       list.append(row)
     }
     const button = document.createElement('button')
-    button.textContent = move.san
+    const piece = (
+      { N: 'knight', K: 'king', B: 'bishop', R: 'rook', Q: 'queen' } as Record<string, string>
+    )[move.san[0]!]
+    if (piece) {
+      const glyph = document.createElement('i')
+      glyph.className = 'mini ' + piece + ' ' + (move.color === 'w' ? 'white' : 'black')
+      button.append(glyph)
+    }
+    button.append(move.san)
     button.dataset.ply = String(move.ply)
     button.onclick = () => jump(move.ply)
     row.append(button)

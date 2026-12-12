@@ -21,9 +21,9 @@ export default defineContentScript({
           display: flex; align-items: center; gap: 9px; padding: 13px 19px;
           font: 600 15px/20px system-ui, sans-serif; color: white;
           border: 1px solid #ffffff30; border-radius: 24px; cursor: pointer;
-          background: #1261de; box-shadow: 0 4px 16px #07255045;
+          background: #11745d; box-shadow: 0 4px 16px #07255045;
         }
-        button:hover { background: #0c52c3 }
+        button:hover { background: #0e604e }
         button:focus-visible { outline: 3px solid #94d1ff; outline-offset: 2px }
       </style>
       <button type="button" title="Review a finished game">

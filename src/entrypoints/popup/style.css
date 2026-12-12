@@ -12,8 +12,8 @@ main {
 }
 #save,
 #paste .primary {
-  background: #312e47;
-  color: #d5cbff;
+  background: #214c40;
+  color: #a7ead6;
 }
 #paste textarea {
   height: 92px;

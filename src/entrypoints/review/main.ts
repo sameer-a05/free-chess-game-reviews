@@ -9,7 +9,7 @@ import { parseGameUrl } from '../../lib/game-id'
 import { getReview, saveReview, pgnId, previousPgn } from '../../lib/cache'
 import { accuracy, type Review } from '../../lib/types'
 import { analyze } from '../../lib/analysis'
-import { mountReview } from '../../ui/review'
+import { mountReview, type ReviewCursor } from '../../ui/review'
 import { brand, element, message, pasteForm } from '../../ui/shared'
 
 const params = new URLSearchParams(location.search)
@@ -95,15 +95,16 @@ async function review(
   depth: number,
   cached?: Review,
   singleOnly = false,
+  resume?: ReviewCursor,
 ) {
   const cancel = new AbortController()
-  const ui = mountReview(game, username, game.url)
+  const ui = mountReview(game, username, depth, game.url, resume)
   const select = element<HTMLSelectElement>('#depth')
   select.value = String(depth)
   select.onchange = () => {
     cancel.abort()
     ui.destroy()
-    void review(game, username, id, Number(select.value))
+    void review(game, username, id, Number(select.value), undefined, false, ui.cursor())
   }
   let threaded = false
   try {
@@ -137,7 +138,7 @@ async function review(
     ui.destroy()
     if (threaded) {
       console.warn('Retrying with single-threaded Stockfish.')
-      void review(game, username, id, depth, undefined, true)
+      void review(game, username, id, depth, undefined, true, ui.cursor())
     } else recovery(message(e))
   }
 }

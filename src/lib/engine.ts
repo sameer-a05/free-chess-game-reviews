@@ -12,6 +12,7 @@ export type Search = {
 type Job = {
   fen: string
   depth: number
+  preview?: (search: Search) => void
   resolve: (search: Search) => void
   reject: (error: Error) => void
 }
@@ -58,10 +59,10 @@ export class Engine {
     this.worker.postMessage('uci')
   }
 
-  analyze(fen: string, depth: number): Promise<Search> {
+  analyze(fen: string, depth: number, preview?: Job['preview']): Promise<Search> {
     return new Promise((resolve, reject) => {
       if (this.stage === 'closed') return reject(new Error('Engine closed.'))
-      this.queue.push({ fen, depth, resolve, reject })
+      this.queue.push({ fen, depth, preview, resolve, reject })
       this.next()
     })
   }
@@ -102,7 +103,11 @@ export class Engine {
         const line = parseInfo(message)
         if (!line) return
         const rank = Number(/\bmultipv (\d+)/.exec(message)?.[1] ?? 1)
-        if (rank === 1 && (!this.latest || line.depth >= this.latest.depth)) this.latest = line
+        if (rank === 1 && (!this.latest || line.depth >= this.latest.depth)) {
+          this.latest = line
+          const job = this.queue[0]!
+          if (line.depth < job.depth && line.pv[0]) job.preview?.({ ...line, bestMoveUci: line.pv[0] })
+        }
         if (rank === 2 && (!this.runnerUp || line.depth >= this.runnerUp.depth)) this.runnerUp = line
       } else if (message.startsWith('bestmove ')) {
         clearTimeout(this.timer)

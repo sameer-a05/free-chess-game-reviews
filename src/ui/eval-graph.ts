@@ -12,8 +12,9 @@ export function drawGraph(
   index: number,
   total: number,
   jump: (index: number) => void,
+  selected?: { pos?: Position },
 ) {
-  const current = positions[index]
+  const current = selected ? selected.pos : positions[index]
   element('#evaluation').textContent = current ? formatEval(current) : '…'
   element('#evaluation').dataset.depth = current?.depth.toString() ?? ''
   element('#percent').textContent = current ? Math.round(winPercentWhite(current)) + '%' : '–'
@@ -33,11 +34,11 @@ export function drawGraph(
     )
     .join('')
   chart.innerHTML = `<svg width="100%" height="100%" aria-hidden="true">
-    <defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#a796ff" stop-opacity=".5"/><stop offset="1" stop-color="#a796ff" stop-opacity=".05"/></linearGradient></defs>
+    <defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#98e4c8" stop-opacity=".5"/><stop offset="1" stop-color="#98e4c8" stop-opacity=".05"/></linearGradient></defs>
     <path d="M0 ${h / 2} H${w}" stroke="#676579" stroke-dasharray="4 4"/>
-    ${path ? `<path d="${path}V${h}H6Z" fill="url(#shade)"/><path d="${path}" stroke="#baadff" stroke-width="2.5" fill="none" stroke-linejoin="round"/>` : ''}
+    ${path ? `<path d="${path}V${h}H6Z" fill="url(#shade)"/><path d="${path}" stroke="#9de5cb" stroke-width="2.5" fill="none" stroke-linejoin="round"/>` : ''}
     <path d="M${x(index)} 0V${h}" stroke="white" stroke-width="1.5"/>
-    ${current ? `<circle cx="${x(index)}" cy="${y(current)}" r="5" fill="#9b82ff" stroke="white" stroke-width="2"/>` : ''}${dots}</svg>`
+    ${positions[index] ? `<circle cx="${x(index)}" cy="${y(positions[index]!)}" r="5" fill="#2bb987" stroke="white" stroke-width="2"/>` : ''}${dots}</svg>`
   chart.onclick = (e) =>
     jump(Math.round(((e.clientX - chart.getBoundingClientRect().left - 6) / (w - 12)) * total))
 }

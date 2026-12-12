@@ -12,7 +12,7 @@ The build copies the Lite single-threaded and threaded JavaScript workers and th
 
 [Board source and styles](https://github.com/lichess-org/chessground/tree/7179b0e472ffafa397a4a5db7aeffb8fdcdb7ac5) by Thibault Duplessis and the Lichess contributors, GPL version 3 or later. This distribution uses GPL version 3. The extension styles the board with its own CSS.
 
-The chess piece drawings by Colin M.L. Burnett (Cburnett) are included as embedded SVGs from the [chessground piece stylesheet](https://github.com/lichess-org/chessground/blob/7179b0e472ffafa397a4a5db7aeffb8fdcdb7ac5/assets/chessground.cburnett.css). The original [Wikimedia Commons chess set](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces) offers a GPL version 2 or later option. This distribution uses GPL version 3.
+This release uses original vector pieces and a coach portrait from `src/ui`. The chessground piece theme is no longer bundled.
 
 ## chess.js 1.4.0
 
