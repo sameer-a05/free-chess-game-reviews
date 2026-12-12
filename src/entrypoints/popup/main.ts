@@ -1,6 +1,6 @@
 import '../../ui/shared.css'
 import './style.css'
-import { NAME, COFFEE_URL, DISCLAIMER } from '../../lib/config'
+import { NAME, COFFEE_URL, DISCLAIMER, AI_ORIGIN } from '../../lib/config'
 import { lastGame, validateUsername } from '../../lib/chesscom-api'
 import { parseGameUrl } from '../../lib/game-id'
 import { parsePgn } from '../../lib/pgn'
@@ -19,7 +19,25 @@ element('#app').innerHTML = `${brand}
   <button id="last" type="button" class="primary">Review my last game</button>
 </form>
 ${pasteForm}
-<a class="trends-link" href="trends.html" target="_blank" rel="noopener">Review trends <span>↗</span></a>
+<section class="tools">
+  <a class="trends-link" href="trends.html" target="_blank" rel="noopener">Review trends <span>↗</span></a>
+  <details id="settings">
+    <summary>Settings</summary>
+    <form id="aiSettings" autocomplete="off">
+      <label for="apiKey">OpenAI API key (optional)</label>
+      <p id="keyNotice">Chrome stores your personal key unencrypted on this device.
+        Clicking “Explain this move” sends only the position (FEN), played move, best move and engine line to OpenAI.
+        OpenAI’s data policy and API charges apply.</p>
+      <input id="apiKey" type="password" spellcheck="false" autocomplete="off"
+        placeholder="Paste your API key" aria-describedby="keyNotice">
+      <div class="inline">
+        <button id="saveKey" class="primary">Save key</button>
+        <button id="removeKey" type="button">Remove key</button>
+      </div>
+      <p id="keyStatus" role="alert"></p>
+    </form>
+  </details>
+</section>
 <footer>About · GPL-3.0 · Powered by Stockfish and chessground
   <span>${DISCLAIMER}</span>
   ${COFFEE_URL ? '<a target="_blank" rel="noopener noreferrer" href="'+COFFEE_URL+'">Buy me a coffee</a>' : ''}
@@ -110,5 +128,72 @@ paste.onsubmit = async event => {
     pasteError.textContent = message(error)
   } finally {
     pasteButton.disabled = false
+  }
+}
+
+const keyInput = element<HTMLInputElement>('#apiKey')
+const keyStatus = element('#keyStatus')
+const saveKey = element<HTMLButtonElement>('#saveKey')
+const removeKey = element<HTMLButtonElement>('#removeKey')
+const aiPermission = { origins: [AI_ORIGIN] }
+function keyBusy(busy: boolean) {
+  saveKey.disabled = removeKey.disabled = keyInput.disabled = busy
+  if (busy) keyStatus.className = ''
+}
+
+// Check presence without reading the existing credential into the popup.
+void browser.storage.local.getBytesInUse('aiKey').then(bytes => {
+  if (bytes && !keyStatus.textContent) keyStatus.textContent = 'Key saved on this device.'
+}).catch(() => {
+  keyStatus.className = 'error'
+  keyStatus.textContent = 'Could not check the saved key.'
+})
+
+element('#aiSettings').onsubmit = async event => {
+  event.preventDefault()
+  const key = keyInput.value.trim()
+  if (!key || /\s/.test(key)) {
+    keyStatus.className = 'error'
+    keyStatus.textContent = 'Paste an API key without spaces.'
+    return
+  }
+  keyBusy(true)
+  keyStatus.textContent = 'Requesting access to OpenAI…'
+  try {
+    // Keep the permission prompt in the submit gesture, before any other await.
+    if (!await browser.permissions.request(aiPermission)) {
+      keyStatus.className = 'error'
+      keyStatus.textContent = 'OpenAI access was denied. The key was not saved.'
+      return
+    }
+    await browser.storage.local.set({ aiKey: key })
+    keyInput.value = ''
+    keyStatus.textContent = '✓ Key saved on this device.'
+  } catch {
+    keyStatus.className = 'error'
+    keyStatus.textContent = 'Could not save the key. Check OpenAI site access and retry.'
+  } finally {
+    keyBusy(false)
+  }
+}
+
+removeKey.onclick = async () => {
+  keyBusy(true)
+  keyInput.value = ''
+  keyStatus.textContent = 'Removing key…'
+  let removed = false
+  try {
+    await browser.storage.local.remove('aiKey')
+    removed = true
+    await browser.permissions.remove(aiPermission)
+    if (await browser.permissions.contains(aiPermission)) throw new Error()
+    keyStatus.textContent = '✓ Key removed and OpenAI access disabled.'
+  } catch {
+    keyStatus.className = 'error'
+    keyStatus.textContent = removed
+      ? 'Key removed. Check OpenAI site access in Chrome’s extension settings.'
+      : 'Could not remove the key. Try again.'
+  } finally {
+    keyBusy(false)
   }
 }

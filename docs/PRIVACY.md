@@ -15,4 +15,10 @@ When you validate a username or look up a finished game, Chrome sends a read-onl
 
 The extension checks the Chess.com page URL to decide whether to display a button. It does not inspect the board or transmit your browsing history. Stockfish runs locally. You can review a pasted, completed PGN without any network requests. Opening an external game link takes you to that website in a separate tab.
 
+## Optional OpenAI explanations
+
+Only after you enter your own key and approve optional access to `https://api.openai.com/*`, Chrome stores the key without encryption in local extension settings. Content scripts have no access to those settings. Removing the key in Settings deletes it and requests removal of the permission.
+
+Each click on **Explain this move** sends a direct authenticated request to OpenAI, containing the position before the move (FEN), played move, engine recommendation and principal variation. It excludes player names, PGN headers and the rest of the game. The request specifies `store: false`. OpenAI may retain records under its [API data policies](https://platform.openai.com/docs/guides/your-data) and charge the account. Responses are displayed as text and are never cached by the extension. No key is supplied by the developer.
+
 Not affiliated with, endorsed by, or sponsored by Chess.com.

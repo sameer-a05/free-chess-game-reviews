@@ -4,7 +4,7 @@ import type {ReviewedPly} from '../lib/types'
 import {element} from './shared'
 import {icon} from './icons'
 
-export const graph=`<section class="card graph"><div class="graph-head"><h2>${icon('graph')}Evaluation</h2><strong id="evaluation"></strong><small>White win chance</small><b id="percent"></b></div>
+export const graph=`<section class="card graph"><div class="graph-head"><h2>${icon('graph')}Evaluation</h2><strong id="evaluation"></strong><button id="explain" hidden>Explain this move</button><small>White win chance</small><b id="percent"></b></div>
 <div id="chart" role="slider" tabindex="0" aria-label="Go to position" aria-valuemin="0"></div></section>`
 export function drawGraph(positions:Position[],moves:ReviewedPly[],index:number,total:number,jump:(index:number)=>void){
   const current=positions[index]

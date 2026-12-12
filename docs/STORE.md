@@ -17,7 +17,7 @@ See where a finished chess game turned. Open Free Review from a game page, find 
 - See accuracy by time class and find common blunder patterns across locally cached games.
 - Choose Quick, Standard or Deep analysis and reopen past reviews from the local cache.
 
-Stockfish runs on your device. The extension supports finished standard chess games only. It never reads a live board or adds evaluation arrows to a game site.
+Optional explanations require your own OpenAI API key and may incur charges. Stockfish runs on your device. The extension supports finished standard chess games only. It never reads a live board or adds evaluation arrows to a game site.
 
 Free software under GNU GPL version 3. Powered by Stockfish and chessground.
 
@@ -40,8 +40,9 @@ Use these 1280 × 800 PNGs in the order below.
 | `storage` | Save the username and completed reviews locally and transfer a PGN between the popup and review tab using session storage. |
 | `https://api.chess.com/*` | Validate a username and read public monthly archives to locate finished games. |
 | `https://www.chess.com/*` content script | Follow single-page navigation and display a floating button on supported game URLs. It checks only the URL and leaves the board alone. |
+| Optional `https://api.openai.com/*` | Only when the user saves a personal key, for on-demand explanations of individual moves. |
 
-**Privacy** — The developer collects no data. The extension sends usernames directly to the public API for requested lookups. Game analysis and pasted PGNs remain on the device. See the [privacy statement](PRIVACY.md).
+**Privacy** — The developer collects no data. The extension sends usernames directly to the public API for requested lookups. Review the dashboard disclosures for authentication information and user-provided content. With permission and only on request, a personal key and selected move context go directly to OpenAI. See the [privacy statement](PRIVACY.md).
 
 **Remote code** — None. JavaScript, WebAssembly, styles and images are bundled. The extension allows local WebAssembly compilation for Stockfish.
 

@@ -1,3 +1,4 @@
+import {connectExplanations} from './explain'
 import {opening} from '../lib/opening'
 import {practice} from './practice'
 import {targets} from '../lib/practice'
@@ -80,6 +81,7 @@ export function mountReview(game:ParsedGame,username:string,url?:string) {
   progress.value=0
   status.textContent='Starting Stockfish…'
   let index=0
+  const ai=connectExplanations(()=>moves[index-1])
   function chart(){drawGraph(positions,moves,index,plies.length,jump)}
   function jump(n:number){
     index=Math.max(0,Math.min(plies.length,n))
@@ -90,6 +92,7 @@ export function mountReview(game:ParsedGame,username:string,url?:string) {
     list.select(index)
     element('#counter').textContent=index+' / '+plies.length
     renderDetail(move,pos,index,game,best.checked)
+    ai.update()
     for (const action of ['first','previous','next','last']) element<HTMLButtonElement>('#'+action).disabled=index===(['first','previous'].includes(action)?0:plies.length)
   }
   const keys:Record<string,()=>void>={Home:()=>jump(0),End:()=>jump(plies.length),ArrowLeft:()=>jump(index-1),ArrowRight:()=>jump(index+1)}
@@ -135,6 +138,7 @@ export function mountReview(game:ParsedGame,username:string,url?:string) {
     },
     destroy(){
       board.destroy()
+      ai.destroy()
       window.removeEventListener('resize',chart)
       document.removeEventListener('keydown',keyboard)
     }

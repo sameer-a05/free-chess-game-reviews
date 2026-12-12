@@ -43,9 +43,13 @@ Open **Review trends** in the popup for accuracy by time class and the most freq
 3. Move labels use legal alternatives, the engine’s best move and the change in the mover’s win chances. The [Lichess accuracy formulas](https://lichess.org/page/accuracy) inform the move estimates. Game accuracy averages the arithmetic and harmonic means. Scores are estimates and may differ from other services.
 4. Chrome stores up to 200 completed reviews locally, evicting older games sooner if space runs low. Pasted games use a SHA-256 hash of the PGN as their cache key.
 
+## Optional explanations
+
+Open **Settings** in the popup to save a personal OpenAI API key and grant access to the API host. Chrome stores the key unencrypted in local extension storage. Anyone with access to your browser profile may be able to read it. Use **Remove key** to delete it and revoke access. After selecting a reviewed move, **Explain this move** sends the position, move, suggested move and engine line directly to OpenAI. Your account may incur charges. Responses can be wrong. This feature stays off until enabled.
+
 ## Privacy
 
-The developer collects nothing. There are no accounts, advertisements, analytics or tracking. Chrome stores settings and reviews locally. Username validation and archive lookups send the player name to Chess.com’s public API. Pasted games and engine analysis stay on your device. See the [privacy statement](docs/PRIVACY.md) for retention and removal.
+The developer collects nothing. There are no accounts, advertisements, analytics or tracking. Chrome stores settings and reviews locally. Username validation and archive lookups send the player name to Chess.com’s public API. Engine analysis runs on your device. Optional explanations send only the selected move context described above. See the [privacy statement](docs/PRIVACY.md) for retention and removal.
 
 ## Build and verify
 

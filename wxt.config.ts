@@ -1,5 +1,5 @@
 import { defineConfig } from 'wxt'
-import { NAME } from './src/lib/config'
+import { NAME, AI_ORIGIN } from './src/lib/config'
 export default defineConfig({
   srcDir: 'src',
   manifestVersion: 3,
@@ -11,6 +11,7 @@ export default defineConfig({
     description: 'Review finished chess games with Stockfish running locally in your browser.',
     permissions: ['storage'],
     host_permissions: ['https://api.chess.com/*'],
+    optional_host_permissions:[AI_ORIGIN],
     content_security_policy: { extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'" }
   }
 })

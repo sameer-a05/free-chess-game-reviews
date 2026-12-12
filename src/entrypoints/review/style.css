@@ -105,3 +105,7 @@ dialog .inline{align-items:center;justify-content:space-between}
 .book{color:#b6a5ff;margin-left:auto;margin-right:8px;line-height:0}
 #opening{color:var(--accent);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .detail:has(#opening:not([hidden])){gap:3px;padding-block:8px}
+#explain{background:#37324d;color:#cfc5ff;padding:5px 10px;font-size:13px}
+.explanation{max-width:450px}
+.explanation p{margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.explanation button{margin-top:16px}

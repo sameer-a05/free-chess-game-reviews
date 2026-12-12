@@ -39,3 +39,7 @@ Passed independent review and npm run verify with 108 unit and seven Chromium te
 ## S4 · Summarize patterns across locally saved games
 
 Passed independent review and npm run verify with 119 unit and eight browser tests. Checked player filtering, time classes, estimated blunder categories, game phases and empty states. Next is optional API-key support.
+
+## S5 · Add optional move explanations with a personal API key
+
+Passed independent review and npm run verify with 122 unit and 9 browser tests. Simulated grant, denial, key removal and provider response. No actual key or billable request used. Next is Lichess support.

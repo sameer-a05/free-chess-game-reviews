@@ -29,3 +29,6 @@ export const BOOK_PLIES = 8
 export const OPENING_MOVES = 10
 export const ENDGAME_PIECES = 10
 export const TIME_CLASS = { estimatedMoves: 40, blitzSeconds: 180, rapidSeconds: 600 } as const
+export const AI_ORIGIN = 'https://api.openai.com/*'
+export const AI_MODEL = 'gpt-4.1-mini'
+export const AI_MAX_OUTPUT = 180
