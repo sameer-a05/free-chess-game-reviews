@@ -1,3 +1,4 @@
+import type {GameSummary} from './trends'
 import {sacrifices} from './exchange'
 import {Chess} from 'chess.js'
 import type {Ply,ParsedGame} from './pgn'
@@ -24,6 +25,7 @@ export interface Review extends Omit<ParsedGame,'plies'> {
   url?:string
   timeClass?:string
   pgn?:string
+  summary?:GameSummary
 }
 export function annotate(move:Ply,before:Position,after:Position):ReviewedPly {
   const winBefore=winPercent(before,move.color),winAfter=winPercent(after,move.color)

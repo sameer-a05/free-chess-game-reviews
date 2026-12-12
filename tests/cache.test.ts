@@ -68,7 +68,7 @@ describe('review cache', () => {
     data['review:old'] = { ...review, version: CACHE_VERSION, createdAt: 1 }
     // Reserve space for a single new record, plus small keys and timestamps.
     const one = new TextEncoder().encode(JSON.stringify(review)).length
-    data.setting = 'é'.repeat(Math.floor((CACHE_BYTES - one - 150) / 2))
+    data.setting = 'é'.repeat(Math.floor((CACHE_BYTES - one - 450) / 2))
     await saveReview('new', review)
     expect(await getReview('old')).toBeUndefined()
     expect(await getReview('new')).toBeDefined()

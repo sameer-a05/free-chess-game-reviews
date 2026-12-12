@@ -19,6 +19,7 @@ element('#app').innerHTML = `${brand}
   <button id="last" type="button" class="primary">Review my last game</button>
 </form>
 ${pasteForm}
+<a class="trends-link" href="trends.html" target="_blank" rel="noopener">Review trends <span>↗</span></a>
 <footer>About · GPL-3.0 · Powered by Stockfish and chessground
   <span>${DISCLAIMER}</span>
   ${COFFEE_URL ? '<a target="_blank" rel="noopener noreferrer" href="'+COFFEE_URL+'">Buy me a coffee</a>' : ''}

@@ -35,3 +35,7 @@ Passed independent review and npm run verify with 106 unit and 7 Chromium tests.
 ## S3 · Recognize 1,764 opening positions offline
 
 Passed independent review and npm run verify with 108 unit and seven Chromium tests. The Italian Game, transpositions and book icons are covered. Next are trends across cached games.
+
+## S4 · Summarize patterns across locally saved games
+
+Passed independent review and npm run verify with 119 unit and eight browser tests. Checked player filtering, time classes, estimated blunder categories, game phases and empty states. Next is optional API-key support.

@@ -16,3 +16,4 @@
 - Search two principal variations for Great and Brilliant. Compare full-depth scores in the mover’s perspective. A legal exchange sequence on the landing square estimates material risk.
 - MultiPV 2 alone changed the trap recommendation from Bxf7+ to O-O at depth 18. Preserve a dedicated single-line session for the primary evaluation. For every best move with alternatives, run a second, independent MultiPV 2 comparison at the same depth and award special labels only if both searches agree.
 - Index 1,764 CC0 opening positions from the first eight plies by board, turn, rights and en passant state. A book icon coexists with the quality badge because a known trap can still be a mistake.
+- Keep a compact summary in each cached review. The trends page scopes results to the saved username or both players. Unclassified PGNs use base time plus 40 increments for a speed estimate.

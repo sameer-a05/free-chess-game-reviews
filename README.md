@@ -32,6 +32,10 @@ Select **Quick** (depth 12), **Standard** (18, default) or **Deep** (22). Changi
 
 Choose **Practice my mistakes** when the review finds a Mistake or Blunder. Drag a piece or select two squares. A separate board hides the answer until you try. The engine accepts its best move or an alternative within two percentage points of its estimated winning chances. The score counts first attempts. When your saved username matches neither player, practice covers both sides.
 
+## Trends
+
+Open **Review trends** in the popup for accuracy by time class and the most frequent blunders. Select **All players** to include both sides. Phases cover the opening through move 10, then endgames with ten or fewer pieces, and the remaining middlegame. The blunder categories are heuristic and can miss longer tactics.
+
 ## How it works
 
 1. The extension looks up finished games through the public archive or reads the supplied PGN. chess.js validates moves and reconstructs the position after each half-move.

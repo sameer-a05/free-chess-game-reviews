@@ -46,3 +46,11 @@ test('review last game sends one monthly request and uses the highest end_time',
   await expect(tab).toHaveURL(/gameId=100122731971$/)
   expect(requests).toBe(1)
 })
+
+test('popup opens trends with a clear empty state', async({page,root,context})=>{
+  await page.goto(root+'/popup.html')
+  const opened=context.waitForEvent('page')
+  await page.locator('.trends-link').click()
+  const tab=await opened
+  await expect(tab.locator('#caption')).toContainText('Review a finished game')
+})

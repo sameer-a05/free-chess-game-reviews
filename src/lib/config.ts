@@ -26,3 +26,6 @@ export const MULTIPV = 2
 export const GREAT_MARGIN = 10
 export const PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 } as const
 export const BOOK_PLIES = 8
+export const OPENING_MOVES = 10
+export const ENDGAME_PIECES = 10
+export const TIME_CLASS = { estimatedMoves: 40, blitzSeconds: 180, rapidSeconds: 600 } as const

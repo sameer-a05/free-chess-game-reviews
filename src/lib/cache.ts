@@ -1,3 +1,4 @@
+import {summarize} from './trends'
 import { CACHE_BYTES, CACHE_MAX_GAMES, CACHE_VERSION } from './config'
 import type { Review } from './types'
 
@@ -35,7 +36,7 @@ function size(key: string, value: unknown) {
 
 async function write(key: string, review: Review) {
   const local = browser.storage.local
-  const entry: Cached = { ...review, version: CACHE_VERSION, createdAt: Date.now() }
+  const entry: Cached = { ...review, summary:summarize(review), version: CACHE_VERSION, createdAt: Date.now() }
   let bytes = size(key, entry)
   const candidates: { key: string; createdAt: number; bytes: number }[] = []
   const expired: string[] = []
