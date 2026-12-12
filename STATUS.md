@@ -43,3 +43,7 @@ Passed independent review and npm run verify with 119 unit and eight browser tes
 ## S5 · Add optional move explanations with a personal API key
 
 Passed independent review and npm run verify with 122 unit and 9 browser tests. Simulated grant, denial, key removal and provider response. No actual key or billable request used. Next is Lichess support.
+
+## S6 · Support completed standard games from Lichess
+
+Passed independent review and npm run verify with 138 unit and 10 browser tests. Saved real public Lichess metadata and PGN. Confirmed no request for moves or engine worker during an unfinished game, then verified the 125-ply game. Next is optional multithreading.

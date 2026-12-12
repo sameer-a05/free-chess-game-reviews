@@ -18,3 +18,4 @@
 - Index 1,764 CC0 opening positions from the first eight plies by board, turn, rights and en passant state. A book icon coexists with the quality badge because a known trap can still be a mistake.
 - Keep a compact summary in each cached review. The trends page scopes results to the saved username or both players. Unclassified PGNs use base time plus 40 increments for a speed estimate.
 - Optional explanations use the OpenAI Responses API and a user-provided key. Restrict local storage to trusted extension contexts, require an optional origin grant, disable provider response storage and render plain text only. Tests simulate the permission prompt and network response without a billable request.
+- On Lichess, retain only the public eight-character game ID. Request metadata with moves suppressed before downloading a PGN for an explicitly completed standard game. Prefix Lichess cache entries with li- to avoid collisions.

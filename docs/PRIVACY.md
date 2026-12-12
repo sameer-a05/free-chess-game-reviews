@@ -13,7 +13,9 @@
 
 When you validate a username or look up a finished game, Chrome sends a read-only request to `https://api.chess.com/pub/`. The requested URL contains the player’s username and, for a monthly archive, the year and month. Chess.com receives the network request, including your IP address. The extension omits credentials and referrer information. See the [Chess.com privacy policy](https://www.chess.com/legal/privacy).
 
-The extension checks the Chess.com page URL to decide whether to display a button. It does not inspect the board or transmit your browsing history. Stockfish runs locally. You can review a pasted, completed PGN without any network requests. Opening an external game link takes you to that website in a separate tab.
+The extension checks Chess.com and Lichess page URLs to decide whether to display a button. It does not inspect the board or transmit your browsing history. Stockfish runs locally. You can review a pasted, completed PGN without any network requests. Opening an external game link takes you to that website in a separate tab.
+
+On a Lichess review request, the extension sends the public eight-character game ID to `https://lichess.org/game/export/`. It checks status with moves disabled, then requests the PGN only for a completed standard game. Lichess receives the request and IP address. Private player suffixes, cookies and credentials are excluded. See the [Lichess privacy policy](https://lichess.org/privacy).
 
 ## Optional OpenAI explanations
 

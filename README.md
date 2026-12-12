@@ -11,6 +11,7 @@ Extract the **extension ZIP** into a folder you can keep. Open `chrome://extensi
 ## Review a game
 
 - **From a game page** — Save your Chess.com username in the popup. Open a finished game and select **Free Review**. Your moves and evaluations appear in a new tab.
+- **From Lichess** — Open a finished standard game on lichess.org and select **Free Review**. Public export works without a username. The last-game shortcut is specific to Chess.com.
 - **From the toolbar** — Choose **Review my last game** to find the most recent finished game in the current or previous calendar month.
 - **From a scoresheet** — Paste one complete standard chess PGN with its result and select **Review PGN**. This works offline without a username. Custom starting positions with FEN and SetUp tags are supported.
 

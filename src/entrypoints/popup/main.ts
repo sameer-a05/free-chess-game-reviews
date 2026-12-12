@@ -20,7 +20,7 @@ element('#app').innerHTML = `${brand}
 </form>
 ${pasteForm}
 <section class="tools">
-  <a class="trends-link" href="trends.html" target="_blank" rel="noopener">Review trends <span>↗</span></a>
+  <a class="trends-link" href="trends.html" target="_blank" rel="noopener">Review trends <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9" stroke="currentColor" stroke-width="2" fill="none"/></svg></a>
   <details id="settings">
     <summary>Settings</summary>
     <form id="aiSettings" autocomplete="off">

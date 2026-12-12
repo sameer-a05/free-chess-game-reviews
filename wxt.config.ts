@@ -10,7 +10,7 @@ export default defineConfig({
     action: {default_title:NAME},
     description: 'Review finished chess games with Stockfish running locally in your browser.',
     permissions: ['storage'],
-    host_permissions: ['https://api.chess.com/*'],
+    host_permissions: ['https://api.chess.com/*','https://lichess.org/*'],
     optional_host_permissions:[AI_ORIGIN],
     content_security_policy: { extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'" }
   }

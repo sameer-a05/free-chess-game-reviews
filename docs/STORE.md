@@ -8,7 +8,7 @@ Free post-game review for your Chess.com games using Stockfish in your browser.
 
 ### Description
 
-See where a finished chess game turned. Open Free Review from a game page, find your latest game from the toolbar or paste a completed PGN. No account or subscription is required.
+See where a finished chess game turned. Open Free Review from a Chess.com or Lichess game page, find your latest game from the toolbar or paste a completed PGN. No account or subscription is required.
 
 - Step through the game on an interactive board and compare your moves with Stockfish’s recommendations.
 - Select a turning point on the evaluation graph to see the position and the change in winning chances.
@@ -40,6 +40,7 @@ Use these 1280 × 800 PNGs in the order below.
 | `storage` | Save the username and completed reviews locally and transfer a PGN between the popup and review tab using session storage. |
 | `https://api.chess.com/*` | Validate a username and read public monthly archives to locate finished games. |
 | `https://www.chess.com/*` content script | Follow single-page navigation and display a floating button on supported game URLs. It checks only the URL and leaves the board alone. |
+| `https://lichess.org/*` | Show the floating button on game links and use the public game export API to check completion and fetch finished games. |
 | Optional `https://api.openai.com/*` | Only when the user saves a personal key, for on-demand explanations of individual moves. |
 
 **Privacy** — The developer collects no data. The extension sends usernames directly to the public API for requested lookups. Review the dashboard disclosures for authentication information and user-provided content. With permission and only on request, a personal key and selected move context go directly to OpenAI. See the [privacy statement](PRIVACY.md).

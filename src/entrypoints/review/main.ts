@@ -1,3 +1,4 @@
+import {exportLichess} from '../../lib/lichess'
 import '../../ui/shared.css'
 import './style.css'
 import { DEPTH_STANDARD, NAME } from '../../lib/config'
@@ -13,18 +14,19 @@ import {brand,element,message,pasteForm} from '../../ui/shared'
 
 const params=new URLSearchParams(location.search)
 const gameId=params.get('gameId')
+const lichess=gameId?.startsWith('li-')
 const app=element('#app')
 document.title=NAME
 
 function recovery(reason:string,player?:string) {
   app.innerHTML=`<section class="recovery">${brand}<h1></h1><p role="alert"></p>
-    ${gameId ? '<button id="retry">Retry</button><form id="other"><label for="player">Enter a player’s username</label><div class="inline"><input required id="player" autocomplete="off" placeholder="Chess.com username"><button>Find game</button></div></form>' : ''}
+    ${lichess?'<button id="retry">Retry</button>':gameId ? '<button id="retry">Retry</button><form id="other"><label for="player">Enter a player’s username</label><div class="inline"><input required id="player" autocomplete="off" placeholder="Chess.com username"><button>Find game</button></div></form>' : ''}
     ${pasteForm}</section>`
   element('h1').textContent=gameId?'Review game '+gameId:'Review a finished game'
   element('[role=alert]').textContent=reason
   if(gameId){
     element('#retry').onclick=()=>void start(player)
-    element('#other').onsubmit=e=>{e.preventDefault();void start(element<HTMLInputElement>('#player').value.trim())}
+    if(!lichess)element('#other').onsubmit=e=>{e.preventDefault();void start(element<HTMLInputElement>('#player').value.trim())}
   }
   element('#paste').onsubmit=e=>{
     e.preventDefault()
@@ -47,7 +49,7 @@ async function start(player?:string,pgn?:string) {
     const transfer=pgn?{pgn}:await takeTransfer()
     const source=transfer?.url?parseGameUrl(transfer.url):null
     let id=transfer && !source?await pgnId(transfer.pgn):source?.gameId??gameId
-    if(!id || !/^(?:\d+|pgn-[0-9a-f]{64})$/.test(id)) return recovery('Paste a finished game to begin.')
+    if(!id || !/^(?:\d+|li-[a-zA-Z0-9]{8}|pgn-[0-9a-f]{64})$/.test(id)) return recovery('Paste a finished game to begin.')
     const cached=await getReview(id)
     if(cached)return void review(cached,username,id,cached.depth,cached)
     let data:Transfer|undefined=transfer
@@ -55,6 +57,7 @@ async function start(player?:string,pgn?:string) {
       const old=await previousPgn(id)
       if(old)data={pgn:old}
     }
+    if(!data && id.startsWith('li-'))data=await exportLichess(id.slice(3))
     if(!data){
       if(id.startsWith('pgn-'))return recovery('That review is no longer cached. Paste the game again.')
       if(!(player||username))return recovery('Enter a player’s username or paste a completed game.')
