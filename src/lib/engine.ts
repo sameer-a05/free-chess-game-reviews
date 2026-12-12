@@ -1,4 +1,4 @@
-import { HASH_MB, SEARCH_TIMEOUT_MS } from './config'
+import { HASH_MB, SEARCH_TIMEOUT_MS, MULTIPV } from './config'
 
 export type Search = {
   scoreType: 'cp' | 'mate'
@@ -6,6 +6,7 @@ export type Search = {
   depth: number
   bestMoveUci: string
   pv: string[]
+  second?: {scoreType:"cp"|"mate",score:number,depth:number,pv:string[]}
 }
 
 type Job = {
@@ -15,7 +16,7 @@ type Job = {
   reject: (error: Error) => void
 }
 
-type Line = Omit<Search, 'bestMoveUci'>
+type Line = Omit<Search, 'bestMoveUci'|'second'>
 
 /** Raw UCI scores are always relative to the side to move. */
 function parseInfo(message: string): Line | undefined {
@@ -37,9 +38,10 @@ export class Engine {
   private queue: Job[] = []
   private stage: 'uci' | 'ready' | 'idle' | 'searching' | 'closed' = 'uci'
   private latest?: Line
+  private runnerUp?: Line
   private timer?: ReturnType<typeof setTimeout>
 
-  constructor() {
+  constructor(private variations= MULTIPV) {
     this.worker.onerror = () => this.stop(new Error('Could not start the local Stockfish engine.'))
     this.worker.onmessage = ({ data }) => {
       for (const message of String(data).split(/\r?\n/)) this.receive(message.trim())
@@ -65,7 +67,7 @@ export class Engine {
     const job = this.queue[0]
     if (!job || this.stage !== 'idle') return
     this.stage = 'searching'
-    this.latest = undefined
+    this.latest = this.runnerUp = undefined
     this.watch()
     this.worker.postMessage('position fen ' + job.fen)
     this.worker.postMessage('go depth ' + job.depth)
@@ -75,6 +77,7 @@ export class Engine {
     if (this.stage === 'uci' && message === 'uciok') {
       this.stage = 'ready'
       this.worker.postMessage('setoption name Hash value ' + HASH_MB)
+      this.worker.postMessage('setoption name MultiPV value ' + this.variations)
       this.worker.postMessage('isready')
     } else if (this.stage === 'ready' && message === 'readyok') {
       clearTimeout(this.timer)
@@ -84,7 +87,10 @@ export class Engine {
     } else if (this.stage === 'searching') {
       if (message.startsWith('info ')) {
         const line = parseInfo(message)
-        if (line && (!this.latest || line.depth >= this.latest.depth)) this.latest = line
+        if (!line) return
+        const rank = Number(/\bmultipv (\d+)/.exec(message)?.[1] ?? 1)
+        if (rank === 1 && (!this.latest || line.depth >= this.latest.depth)) this.latest = line
+        if (rank === 2 && (!this.runnerUp || line.depth >= this.runnerUp.depth)) this.runnerUp = line
       } else if (message.startsWith('bestmove ')) {
         clearTimeout(this.timer)
         const job = this.queue.shift()!
@@ -93,7 +99,7 @@ export class Engine {
           job.reject(new Error('Stockfish did not return a complete search at depth ' + job.depth + '.'))
         } else {
           console.debug('Stockfish reached depth', this.latest.depth)
-          job.resolve({ ...this.latest, bestMoveUci })
+          job.resolve({ ...this.latest, bestMoveUci, ...(this.runnerUp?.depth === job.depth && {second:this.runnerUp}) })
         }
         this.stage = 'idle'
         this.next()

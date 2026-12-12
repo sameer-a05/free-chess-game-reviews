@@ -4,7 +4,7 @@ import {accuracy} from '../lib/types'
 import {element} from './shared'
 import {icon} from './icons'
 
-const symbols:Record<Label,string>={Best:'★',Excellent:'✓',Good:'✓',Inaccuracy:'?!',Mistake:'?',Blunder:'??',Forced:'→'}
+const symbols:Record<Label,string>={Brilliant:'!!',Great:'!',Best:'★',Excellent:'✓',Good:'✓',Inaccuracy:'?!',Mistake:'?',Blunder:'??',Forced:'→'}
 export const badge=(label:Label)=>`<span title="${label}" class="badge ${label}" aria-label="${label}">${symbols[label]}</span>`
 const player=(side:string)=>`<div class="player" id="${side}"><div class="ring"><b>–</b></div><div class="identity"><div><i class="piece"></i><strong></strong><span></span></div><small>Accuracy</small></div></div>`
 export const players=`<div class="players card">${player('White')}<strong class="result"></strong>${player('Black')}</div>`

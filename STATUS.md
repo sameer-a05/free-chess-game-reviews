@@ -27,3 +27,7 @@ Passed npm run verify and independent review with 90 unit and seven Chromium tes
 ## S1 · Practice mistakes on a separate interactive board
 
 Passed independent review and npm run verify with 97 unit and 7 browser tests, including piece dragging, wrong answers, retries and first-attempt scoring. Next are Great and Brilliant labels.
+
+## S2 · Identify Great and Brilliant moves
+
+Passed independent review and npm run verify with 106 unit and 7 Chromium tests. MultiPV 2 highlights two Great moves and the primary search retains the trap regression. Next is offline opening detection.

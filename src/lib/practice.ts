@@ -29,7 +29,7 @@ export async function correct(move: ReviewedPly, uci: string, signal: AbortSigna
   if (board.isDraw()) return 50 >= minimum
 
   const fen = board.fen()
-  const engine = new Engine()
+  const engine = new Engine(1)
   const stop = () => engine.dispose()
   signal.addEventListener('abort', stop, { once: true })
   try {

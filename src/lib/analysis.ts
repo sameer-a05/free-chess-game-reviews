@@ -6,6 +6,8 @@ export interface Position extends Score {
   depth:number
   bestMoveUci:string
   pv:string[]
+  second?:Score
+  pairedBest?:Score
 }
 export type Progress=(position: Position,index:number)=>void
 export function terminalScore(move:Ply):Position {
@@ -16,11 +18,15 @@ export function terminalScore(move:Ply):Position {
 }
 
 export function normalize(search:Search,fen:string):Position {
-  return {...search,...whitePov(search,fen.split(' ')[1]==='b'?'b':'w')}
+  const turn=fen.split(' ')[1]==='b'?'b':'w'
+  return {...search,...whitePov(search,turn),second:search.second?whitePov(search.second,turn):undefined}
 }
 export async function analyze(game:ParsedGame,depth:number,progress:Progress,signal?:AbortSignal) {
-  const engine = new Engine()
-  const stop=()=>engine.dispose()
+  // Keep the single-PV transposition table independent of comparison searches.
+  // Changing MultiPV in one session can reorder close moves in later positions.
+  const engine = new Engine(1)
+  let comparison: Engine | undefined
+  const stop=()=>{engine.dispose();comparison?.dispose()}
   signal?.addEventListener('abort',stop,{once:true})
   const positions:Position[]=[]
   try {
@@ -30,6 +36,15 @@ export async function analyze(game:ParsedGame,depth:number,progress:Progress,sig
       const fen=last?.fenAfter ?? game.initialFen
       const pos=last?.terminal ? terminalScore(last) : normalize(await engine.analyze(fen,depth),fen)
       if(!last?.terminal && pos.depth!==depth) throw new Error('Stockfish stopped before the selected depth. Please retry.')
+      const played=game.plies[i]
+      if(played && played.legalMoveCount>1 && played.uci===pos.bestMoveUci){
+        comparison ??= new Engine()
+        const pair=normalize(await comparison.analyze(fen,depth),fen)
+        if(pair.bestMoveUci===played.uci && pair.second){
+          pos.second=pair.second
+          pos.pairedBest={scoreType:pair.scoreType,score:pair.score}
+        }
+      }
       console.debug('Stockfish position',i,'depth',pos.depth)
       positions.push(pos)
       progress(pos,i)

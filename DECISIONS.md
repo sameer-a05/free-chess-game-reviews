@@ -13,3 +13,5 @@
 - Use one-time session storage transfers. Strip transfer tickets from history and keep only the review ID for repeat visits.
 - Render the original knight icon from scripts/icon.svg using Playwright Chromium at each required size.
 - Practice uses the matched player or both sides for unmatched PGNs. The score counts first attempts. Legal alternatives are checked at the original search depth against the pre-move win chance, allowing a two-point margin.
+- Search two principal variations for Great and Brilliant. Compare full-depth scores in the mover’s perspective. A legal exchange sequence on the landing square estimates material risk.
+- MultiPV 2 alone changed the trap recommendation from Bxf7+ to O-O at depth 18. Preserve a dedicated single-line session for the primary evaluation. For every best move with alternatives, run a second, independent MultiPV 2 comparison at the same depth and award special labels only if both searches agree.

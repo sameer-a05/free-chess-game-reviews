@@ -101,3 +101,4 @@ dialog .inline{align-items:center;justify-content:space-between}
 #turn,#score{color:var(--accent)}
 #feedback{max-width:min(62vh,510px)}
 .cg-wrap cg-board square.move-dest{background:radial-gradient(#31276980 21%,transparent 23%)}
+.Brilliant{--label:#3be1ea}.Great{--label:#78b1ff}

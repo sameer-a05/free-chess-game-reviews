@@ -30,3 +30,11 @@ describe('move labels', () => {
     expect(['Excellent', 'Good', 'Inaccuracy']).toContain(classify({ ...move, winBefore, winAfter }).label)
   })
 })
+it('distinguishes a unique strong move and a sound sacrifice',()=>{
+  const only={...move,uci:move.bestMoveUci,secondWin:40}
+  expect(classify(only).label).toBe('Great')
+  expect(classify({...only,sacrifice:true}).label).toBe('Brilliant')
+  expect(classify({...only,sacrifice:true,winBefore:99}).label).toBe('Great')
+  expect(classify({...only,sacrifice:true,secondWin:40.1}).label).toBe('Best')
+  expect(classify({...only,sacrifice:true,legalMoveCount:1}).label).toBe('Forced')
+})

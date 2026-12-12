@@ -1,3 +1,4 @@
+import {sacrifices} from './exchange'
 import {Chess} from 'chess.js'
 import type {Ply,ParsedGame} from './pgn'
 import type {Position} from './analysis'
@@ -29,7 +30,11 @@ export function annotate(move:Ply,before:Position,after:Position):ReviewedPly {
   const bestMoveUci=before.bestMoveUci
   const bestSan=new Chess(move.fenBefore).move(bestMoveUci).san
   return {...move,evalBefore:before,evalAfter:after,bestMoveUci,bestSan,winBefore,winAfter,
-    ...classify({...move,bestMoveUci,winBefore,winAfter}),moveAccuracy:moveAccuracy(winBefore,winAfter)}
+    ...classify({...move,bestMoveUci,winBefore,winAfter,
+      pairedWin:before.pairedBest?winPercent(before.pairedBest,move.color):undefined,
+      secondWin:before.second?winPercent(before.second,move.color):undefined,
+      sacrifice:move.uci===bestMoveUci && sacrifices(move)
+    }),moveAccuracy:moveAccuracy(winBefore,winAfter)}
 }
 export function accuracy(plies:ReviewedPly[]){
   const side=(c:string)=>gameAccuracy(plies.filter(p=>p.color===c).map(p=>p.moveAccuracy))
