@@ -1,0 +1,101 @@
+{
+  "games": [
+    {
+      "url": "https://www.chess.com/game/live/99959016865",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2024.01.25\"]\n[Round \"-\"]\n[White \"Hikaru\"]\n[Black \"AlmasRakhmatullaev\"]\n[Result \"1-0\"]\n[CurrentPosition \"rnbqkb1r/pp1p1ppp/4p3/2pP4/8/2PB1N2/PP1P1PPP/RNBQK2R b KQkq -\"]\n[Timezone \"UTC\"]\n[ECO \"B22\"]\n[ECOUrl \"https://www.chess.com/openings/Alapin-Sicilian-Defense-2...e6-3.Nf3-Nf6-4.Bd3\"]\n[UTCDate \"2024.01.25\"]\n[UTCTime \"22:02:35\"]\n[WhiteElo \"3263\"]\n[BlackElo \"2895\"]\n[TimeControl \"180\"]\n[Termination \"Hikaru won by resignation\"]\n[StartTime \"22:02:35\"]\n[EndDate \"2024.01.25\"]\n[EndTime \"22:02:50\"]\n[Link \"https://www.chess.com/game/live/7029eea9-bbcd-11ee-9498-6cfe544c0428\"]\n\n1. e4 {[%clk 0:03:00]} 1... c5 {[%clk 0:03:00]} 2. Nf3 {[%clk 0:02:59.2]} 2... e6 {[%clk 0:02:59.5]} 3. c3 {[%clk 0:02:57.3]} 3... Nf6 {[%clk 0:02:58.1]} 4. Bd3 {[%clk 0:02:54.6]} 4... Nd5 {[%clk 0:02:56.3]} 5. exd5 {[%clk 0:02:53.8]} 1-0\n",
+      "time_control": "180",
+      "end_time": 1706220170,
+      "rated": true,
+      "accuracies": {
+        "white": 100,
+        "black": 59.93
+      },
+      "tcn": "mCYIgv0Sks!TftTJCJ",
+      "uuid": "7029eea9-bbcd-11ee-9498-6cfe544c0428",
+      "initial_setup": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "fen": "rnbqkb1r/pp1p1ppp/4p3/2pP4/8/2PB1N2/PP1P1PPP/RNBQK2R b KQkq -",
+      "time_class": "blitz",
+      "rules": "chess",
+      "white": {
+        "rating": 3263,
+        "result": "win",
+        "@id": "https://api.chess.com/pub/player/hikaru",
+        "username": "Hikaru",
+        "uuid": "6f4deb88-7718-11e3-8016-000000000000"
+      },
+      "black": {
+        "rating": 2895,
+        "result": "resigned",
+        "@id": "https://api.chess.com/pub/player/almasrakhmatullaev",
+        "username": "AlmasRakhmatullaev",
+        "uuid": "6f1d4bf6-df85-11ed-b6d1-dbf1e827eaea"
+      },
+      "eco": "https://www.chess.com/openings/Alapin-Sicilian-Defense-2...e6-3.Nf3-Nf6-4.Bd3"
+    },
+    {
+      "url": "https://www.chess.com/game/live/100122095751",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2024.01.27\"]\n[Round \"-\"]\n[White \"Hikaru\"]\n[Black \"Goi_Manne\"]\n[Result \"1-0\"]\n[Tournament \"https://www.chess.com/tournament/live/arena/redirect-to/3156027\"]\n[CurrentPosition \"rn1qkb1r/pp2pBp1/2p2n1p/4N3/8/8/PPPP1PPP/R1BQK2R b KQ -\"]\n[Timezone \"UTC\"]\n[ECO \"B10\"]\n[ECOUrl \"https://www.chess.com/openings/Caro-Kann-Defense-Two-Knights-Attack-3...dxe4-4.Nxe4-Nf6\"]\n[UTCDate \"2024.01.27\"]\n[UTCTime \"19:15:17\"]\n[WhiteElo \"3314\"]\n[BlackElo \"2469\"]\n[TimeControl \"60\"]\n[Termination \"Hikaru won by checkmate\"]\n[StartTime \"19:15:17\"]\n[EndDate \"2024.01.27\"]\n[EndTime \"19:15:36\"]\n[Link \"https://www.chess.com/game/live/68d8fd21-bd48-11ee-8402-6cfe544c0428\"]\n\n1. e4 {[%clk 0:00:59.6]} 1... c6 {[%clk 0:00:59.4]} 2. Nc3 {[%clk 0:00:59.4]} 2... d5 {[%clk 0:00:59.3]} 3. Nf3 {[%clk 0:00:59.2]} 3... dxe4 {[%clk 0:00:59]} 4. Nxe4 {[%clk 0:00:59.1]} 4... Nf6 {[%clk 0:00:58.9]} 5. Neg5 {[%clk 0:00:58.9]} 5... h6 {[%clk 0:00:57.8]} 6. Nxf7 {[%clk 0:00:58.4]} 6... Kxf7 {[%clk 0:00:57.2]} 7. Ne5+ {[%clk 0:00:58.2]} 7... Ke8 {[%clk 0:00:56]} 8. Bd3 {[%clk 0:00:57.7]} 8... Be6 {[%clk 0:00:53.5]} 9. Bg6+ {[%clk 0:00:56.6]} 9... Bf7 {[%clk 0:00:49.8]} 10. Bxf7# {[%clk 0:00:56.5]} 1-0\n",
+      "time_control": "60",
+      "end_time": 1706382936,
+      "rated": true,
+      "accuracies": {
+        "white": 84.42,
+        "black": 56.64
+      },
+      "tcn": "mCYQbsZJgvJCsC!TCM3VM181vK18ft6StUS1U1",
+      "uuid": "68d8fd21-bd48-11ee-8402-6cfe544c0428",
+      "initial_setup": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "fen": "rn1qkb1r/pp2pBp1/2p2n1p/4N3/8/8/PPPP1PPP/R1BQK2R b KQ -",
+      "time_class": "bullet",
+      "rules": "chess",
+      "white": {
+        "rating": 3314,
+        "result": "win",
+        "@id": "https://api.chess.com/pub/player/hikaru",
+        "username": "Hikaru",
+        "uuid": "6f4deb88-7718-11e3-8016-000000000000"
+      },
+      "black": {
+        "rating": 2469,
+        "result": "checkmated",
+        "@id": "https://api.chess.com/pub/player/goi_manne",
+        "username": "Goi_Manne",
+        "uuid": "3fbade9e-c2a2-11ea-addd-9b054d90b660"
+      },
+      "eco": "https://www.chess.com/openings/Caro-Kann-Defense-Two-Knights-Attack-3...dxe4-4.Nxe4-Nf6",
+      "tournament": "https://api.chess.com/pub/tournament/bullet-brawl-3156027"
+    },
+    {
+      "url": "https://www.chess.com/game/live/100122731971",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2024.01.27\"]\n[Round \"-\"]\n[White \"Hikaru\"]\n[Black \"Jospem\"]\n[Result \"1-0\"]\n[CurrentPosition \"rnbqkbnr/pp1ppppp/8/2p5/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq -\"]\n[Timezone \"UTC\"]\n[ECO \"B23\"]\n[ECOUrl \"https://www.chess.com/openings/Closed-Sicilian-Defense\"]\n[UTCDate \"2024.01.27\"]\n[UTCTime \"19:27:06\"]\n[WhiteElo \"3325\"]\n[BlackElo \"3207\"]\n[TimeControl \"60\"]\n[Termination \"Hikaru won by resignation\"]\n[StartTime \"19:27:06\"]\n[EndDate \"2024.01.27\"]\n[EndTime \"19:27:14\"]\n[Link \"https://www.chess.com/game/live/0cfb9d5d-bd4a-11ee-8402-6cfe544c0428\"]\n\n1. e4 {[%clk 0:01:00]} 1... c5 {[%clk 0:00:57.8]} 2. Nc3 {[%clk 0:00:59.9]} 1-0\n",
+      "time_control": "60",
+      "end_time": 1706383634,
+      "rated": true,
+      "accuracies": {
+        "white": 100,
+        "black": 100
+      },
+      "tcn": "mCYIbs",
+      "uuid": "0cfb9d5d-bd4a-11ee-8402-6cfe544c0428",
+      "initial_setup": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "fen": "rnbqkbnr/pp1ppppp/8/2p5/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq -",
+      "time_class": "bullet",
+      "rules": "chess",
+      "white": {
+        "rating": 3325,
+        "result": "win",
+        "@id": "https://api.chess.com/pub/player/hikaru",
+        "username": "Hikaru",
+        "uuid": "6f4deb88-7718-11e3-8016-000000000000"
+      },
+      "black": {
+        "rating": 3207,
+        "result": "resigned",
+        "@id": "https://api.chess.com/pub/player/jospem",
+        "username": "Jospem",
+        "uuid": "29a28f80-d972-11e5-8048-000000000000"
+      },
+      "eco": "https://www.chess.com/openings/Closed-Sicilian-Defense"
+    }
+  ]
+}
