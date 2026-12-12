@@ -6,7 +6,7 @@ Free Chess Review is licensed under [GNU GPL version 3](LICENSE). The following 
 
 [Stockfish](https://github.com/official-stockfish/Stockfish) by T. Romstad, M. Costalba, J. Kiiski, G. Linscott and other contributors. [Stockfish.js](https://github.com/nmrugg/stockfish.js/tree/v19.0.2) by Nathan Rugg, copyright © 2026 Chess.com, LLC. Both are distributed under GPL version 3. The [lite network nn-61e7af4bb97d](https://tests.stockfishchess.org/nns?network_name=nn-61e7af4bb97d) is credited to Chris Bao (sscg13).
 
-The build copies the lite single-threaded JavaScript worker and its WebAssembly file unchanged from the pinned npm package. The [versioned source and build instructions](https://github.com/nmrugg/stockfish.js/blob/v19.0.2/README.md) describe building Stockfish.js with Emscripten.
+The build copies the Lite single-threaded and threaded JavaScript workers and their matching WebAssembly files unchanged from the pinned npm package. The [versioned source and build instructions](https://github.com/nmrugg/stockfish.js/blob/v19.0.2/README.md) describe building Stockfish.js with Emscripten.
 
 ## chessground 9.2.1
 

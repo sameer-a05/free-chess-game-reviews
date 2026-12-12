@@ -6,21 +6,33 @@
 .cg-wrap cg-board {
   background: repeating-conic-gradient(#7876a4 0 25%, #deddf3 25% 50%) 0 0 / 25% 25%;
 }
-.cg-wrap cg-board square.last-move { background: #f9d58099 }
-.cg-wrap cg-board square.check { background: radial-gradient(#ef475b 15%, #fa586999 55%, transparent 73%) }
+.cg-wrap cg-board square.last-move {
+  background: #f9d58099;
+}
+.cg-wrap cg-board square.check {
+  background: radial-gradient(#ef475b 15%, #fa586999 55%, transparent 73%);
+}
 .cg-wrap .cg-shapes {
-  opacity: .85;
+  opacity: 0.85;
   filter: drop-shadow(0 1px 1px #291e5166);
 }
 
 .cg-wrap coords {
-  font: 700 clamp(9px, 1.4vh, 13px)/1 system-ui, sans-serif;
+  font:
+    700 clamp(9px, 1.4vh, 13px) / 1 system-ui,
+    sans-serif;
   opacity: 1;
   z-index: 3;
   user-select: none;
 }
-.cg-wrap coords.ranks { top: 0; left: 4px }
-.cg-wrap coords.ranks coord { transform: none; padding-top: 3px }
+.cg-wrap coords.ranks {
+  top: 0;
+  left: 4px;
+}
+.cg-wrap coords.ranks coord {
+  transform: none;
+  padding-top: 3px;
+}
 .cg-wrap coords.files {
   left: 0;
   bottom: 4px;
@@ -28,9 +40,17 @@
   text-align: right;
   text-transform: lowercase;
 }
-.cg-wrap coords.files coord { padding-right: 4px }
-.cg-wrap coords coord { flex: 1 1 0 }
+.cg-wrap coords.files coord {
+  padding-right: 4px;
+}
+.cg-wrap coords coord {
+  flex: 1 1 0;
+}
 .cg-wrap.orientation-white coords coord:nth-child(even),
-.cg-wrap.orientation-black coords coord:nth-child(odd) { color: #53517b }
+.cg-wrap.orientation-black coords coord:nth-child(odd) {
+  color: #53517b;
+}
 .cg-wrap.orientation-white coords coord:nth-child(odd),
-.cg-wrap.orientation-black coords coord:nth-child(even) { color: #f4f3ff }
+.cg-wrap.orientation-black coords coord:nth-child(even) {
+  color: #f4f3ff;
+}

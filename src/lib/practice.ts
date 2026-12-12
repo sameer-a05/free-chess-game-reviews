@@ -8,11 +8,16 @@ import type { ReviewedPly } from './types'
 
 export function targets(game: ParsedGame, moves: ReviewedPly[], username: string): ReviewedPly[] {
   const name = username.trim().toLowerCase()
-  const side = !name ? undefined
-    : game.headers.White?.toLowerCase() === name ? 'w'
-    : game.headers.Black?.toLowerCase() === name ? 'b' : undefined
-  return moves.filter(move => (!side || move.color === side)
-    && (move.label === 'Mistake' || move.label === 'Blunder'))
+  const side = !name
+    ? undefined
+    : game.headers.White?.toLowerCase() === name
+      ? 'w'
+      : game.headers.Black?.toLowerCase() === name
+        ? 'b'
+        : undefined
+  return moves.filter(
+    (move) => (!side || move.color === side) && (move.label === 'Mistake' || move.label === 'Blunder'),
+  )
 }
 
 export async function correct(move: ReviewedPly, uci: string, signal: AbortSignal): Promise<boolean> {
@@ -23,7 +28,7 @@ export async function correct(move: ReviewedPly, uci: string, signal: AbortSigna
   const minimum = move.winBefore - PRACTICE_MARGIN
   if (uci === move.uci) return move.winAfter >= minimum
   const board = new Chess(move.fenBefore)
-  if (!board.moves({ verbose: true }).some(candidate => candidate.lan === uci)) return false
+  if (!board.moves({ verbose: true }).some((candidate) => candidate.lan === uci)) return false
   board.move(uci)
   if (board.isCheckmate()) return true
   if (board.isDraw()) return 50 >= minimum

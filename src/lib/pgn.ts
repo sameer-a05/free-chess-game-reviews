@@ -45,15 +45,18 @@ export function parsePgn(pgn: string): ParsedGame {
   // repetitions and 50-move draws are claimable, so play may have continued.
   const terminal = terminalState(board)
   const claimable = terminal === 'draw' && !board.isInsufficientMaterial()
-  const finalResult = terminal === 'checkmate' ? (board.turn() === 'w' ? '0-1' : '1-0')
-    : terminal ? '1/2-1/2' : undefined
+  const finalResult =
+    terminal === 'checkmate' ? (board.turn() === 'w' ? '0-1' : '1-0') : terminal ? '1/2-1/2' : undefined
   // chess.js silently overwrites a conflicting Result tag with the movetext result.
   const tag = /^\s*\[Result\s+"([^"]+)"\s*\]/m.exec(pgn)?.[1]
   const result = headers.Result
-  if ([tag, result].some(value => value && value !== '*' && value !== (finalResult ?? result))) {
+  if ([tag, result].some((value) => value && value !== '*' && value !== (finalResult ?? result))) {
     throw new Error('The PGN result conflicts with the moves or final position.')
   }
-  if ((!finalResult || claimable) && (tag === '*' || !result || !['1-0', '0-1', '1/2-1/2'].includes(result))) {
+  if (
+    (!finalResult || claimable) &&
+    (tag === '*' || !result || !['1-0', '0-1', '1/2-1/2'].includes(result))
+  ) {
     throw new Error('Only finished games can be reviewed. Include the final result in the PGN.')
   }
   if (finalResult) headers.Result = finalResult
@@ -67,12 +70,20 @@ export function parsePgn(pgn: string): ParsedGame {
     if (!move) break
     if (move.san === '--') throw new Error('Null moves are not legal in standard chess.')
     plies.push({
-      ply: 0, fenBefore: move.before, fenAfter: move.after, color: move.color,
-      san: move.san, uci: move.lan, legalMoveCount: board.moves().length,
-      ...(clock && {clock}), ...(!plies.length && terminal && {terminal}),
+      ply: 0,
+      fenBefore: move.before,
+      fenAfter: move.after,
+      color: move.color,
+      san: move.san,
+      uci: move.lan,
+      legalMoveCount: board.moves().length,
+      ...(clock && { clock }),
+      ...(!plies.length && terminal && { terminal }),
     })
   }
   if (!plies.length) throw new Error('The PGN contains no moves.')
-  plies.reverse().forEach((move, index) => { move.ply = index + 1 })
+  plies.reverse().forEach((move, index) => {
+    move.ply = index + 1
+  })
   return { headers, plies, initialFen: board.fen() }
 }

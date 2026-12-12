@@ -23,7 +23,9 @@ ${pasteForm}
   <a class="trends-link" href="trends.html" target="_blank" rel="noopener">Review trends <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9" stroke="currentColor" stroke-width="2" fill="none"/></svg></a>
   <details id="settings">
     <summary>Settings</summary>
-    <form id="aiSettings" autocomplete="off">
+    <label class="thread-option"><input type="checkbox" id="threads"> Use two Stockfish threads</label>
+    <small id="threadsNotice">Applies to new searches. Results may vary slightly.</small>
+    <form id="aiSettings"  autocomplete="off">
       <label for="apiKey">OpenAI API key (optional)</label>
       <p id="keyNotice">Chrome stores your personal key unencrypted on this device.
         Clicking “Explain this move” sends only the position (FEN), played move, best move and engine line to OpenAI.
@@ -40,7 +42,7 @@ ${pasteForm}
 </section>
 <footer>About · GPL-3.0 · Powered by Stockfish and chessground
   <span>${DISCLAIMER}</span>
-  ${COFFEE_URL ? '<a target="_blank" rel="noopener noreferrer" href="'+COFFEE_URL+'">Buy me a coffee</a>' : ''}
+  ${COFFEE_URL ? '<a target="_blank" rel="noopener noreferrer" href="' + COFFEE_URL + '">Buy me a coffee</a>' : ''}
 </footer>`
 const username = element<HTMLInputElement>('#username')
 const validation = element('#validation')
@@ -54,7 +56,7 @@ paste.insertAdjacentHTML('beforeend', '<p id="pasteError" role="alert"></p>')
 const pasteError = element('#pasteError')
 
 // Pass each PGN to its own tab without putting the moves in history.
-async function openReview(data: {pgn: string; url?: string; timeClass?: string}) {
+async function openReview(data: { pgn: string; url?: string; timeClass?: string }) {
   const params = new URLSearchParams()
   if (data.url) {
     const game = parseGameUrl(data.url)
@@ -75,11 +77,13 @@ async function openReview(data: {pgn: string; url?: string; timeClass?: string})
 }
 
 let savedName = ''
-void getUsername().then(name => {
+void getUsername().then((name) => {
   savedName = name
   if (!username.value) username.value = name
 })
-username.oninput = () => { validation.textContent = '' }
+username.oninput = () => {
+  validation.textContent = ''
+}
 
 async function profile(review: boolean) {
   if (!username.reportValidity()) return
@@ -110,13 +114,15 @@ async function profile(review: boolean) {
   }
 }
 
-element('#profile').onsubmit = event => {
+element('#profile').onsubmit = (event) => {
   event.preventDefault()
   void profile(false)
 }
 last.onclick = () => void profile(true)
-pgnInput.oninput = () => { pasteError.textContent = '' }
-paste.onsubmit = async event => {
+pgnInput.oninput = () => {
+  pasteError.textContent = ''
+}
+paste.onsubmit = async (event) => {
   event.preventDefault()
   pasteButton.disabled = true
   pasteError.textContent = ''
@@ -142,14 +148,17 @@ function keyBusy(busy: boolean) {
 }
 
 // Check presence without reading the existing credential into the popup.
-void browser.storage.local.getBytesInUse('aiKey').then(bytes => {
-  if (bytes && !keyStatus.textContent) keyStatus.textContent = 'Key saved on this device.'
-}).catch(() => {
-  keyStatus.className = 'error'
-  keyStatus.textContent = 'Could not check the saved key.'
-})
+void browser.storage.local
+  .getBytesInUse('aiKey')
+  .then((bytes) => {
+    if (bytes && !keyStatus.textContent) keyStatus.textContent = 'Key saved on this device.'
+  })
+  .catch(() => {
+    keyStatus.className = 'error'
+    keyStatus.textContent = 'Could not check the saved key.'
+  })
 
-element('#aiSettings').onsubmit = async event => {
+element('#aiSettings').onsubmit = async (event) => {
   event.preventDefault()
   const key = keyInput.value.trim()
   if (!key || /\s/.test(key)) {
@@ -161,7 +170,7 @@ element('#aiSettings').onsubmit = async event => {
   keyStatus.textContent = 'Requesting access to OpenAI…'
   try {
     // Keep the permission prompt in the submit gesture, before any other await.
-    if (!await browser.permissions.request(aiPermission)) {
+    if (!(await browser.permissions.request(aiPermission))) {
       keyStatus.className = 'error'
       keyStatus.textContent = 'OpenAI access was denied. The key was not saved.'
       return
@@ -195,5 +204,24 @@ removeKey.onclick = async () => {
       : 'Could not remove the key. Try again.'
   } finally {
     keyBusy(false)
+  }
+}
+
+const threads = element<HTMLInputElement>('#threads')
+if (!crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
+  threads.disabled = true
+  element('#threadsNotice').textContent = 'Multithreading is unavailable in this browser.'
+} else {
+  void browser.storage.local.get('threaded').then(({ threaded }) => {
+    threads.checked = Boolean(threaded)
+  })
+  threads.onchange = async () => {
+    try {
+      await browser.storage.local.set({ threaded: threads.checked })
+      element('#threadsNotice').textContent = 'Saved for new searches.'
+    } catch {
+      threads.checked = !threads.checked
+      element('#threadsNotice').textContent = 'Could not save. Please retry.'
+    }
   }
 }

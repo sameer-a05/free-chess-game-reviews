@@ -7,8 +7,13 @@ function check(fen: string, uci: string) {
   const legalMoveCount = board.moves().length
   const move = board.move(uci)
   return sacrifices({
-    legalMoveCount, ply: 1, color: move.color, fenBefore: fen,
-    fenAfter: move.after, uci, san: move.san,
+    legalMoveCount,
+    ply: 1,
+    color: move.color,
+    fenBefore: fen,
+    fenAfter: move.after,
+    uci,
+    san: move.san,
   })
 }
 

@@ -10,7 +10,10 @@ export function moveAccuracy(before: number, after: number): number {
 export function gameAccuracy(accuracies: number[]): number {
   if (!accuracies.length) return 0
   const arithmetic = accuracies.reduce((sum, value) => sum + value, 0) / accuracies.length
-  const reciprocalSum = accuracies.reduce((sum, value) => sum + 1 / Math.max(ACCURACY.harmonicFloor, value), 0)
+  const reciprocalSum = accuracies.reduce(
+    (sum, value) => sum + 1 / Math.max(ACCURACY.harmonicFloor, value),
+    0,
+  )
   const harmonic = accuracies.length / reciprocalSum
-  return Math.round((arithmetic + harmonic) / 2 * 10) / 10
+  return Math.round(((arithmetic + harmonic) / 2) * 10) / 10
 }

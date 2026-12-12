@@ -1,4 +1,4 @@
-import {summarize} from './trends'
+import { summarize } from './trends'
 import { CACHE_BYTES, CACHE_MAX_GAMES, CACHE_VERSION } from './config'
 import type { Review } from './types'
 
@@ -8,14 +8,19 @@ type Cached = Review & { version: number; createdAt: number }
 
 export async function pgnId(pgn: string): Promise<string> {
   const bytes = await crypto.subtle.digest('SHA-256', encoder.encode(pgn))
-  return 'pgn-' + Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, '0')).join('')
+  return 'pgn-' + Array.from(new Uint8Array(bytes), (n) => n.toString(16).padStart(2, '0')).join('')
 }
 
 function current(value: unknown): value is Cached {
   const entry = value as Partial<Cached> | null
-  return entry?.version === CACHE_VERSION && Number.isFinite(entry.createdAt)
-    && Number.isInteger(entry.depth) && Boolean(entry.headers && entry.accuracy && entry.initialFen)
-    && Array.isArray(entry.plies) && entry.plies.length > 0
+  return (
+    entry?.version === CACHE_VERSION &&
+    Number.isFinite(entry.createdAt) &&
+    Number.isInteger(entry.depth) &&
+    Boolean(entry.headers && entry.accuracy && entry.initialFen) &&
+    Array.isArray(entry.plies) &&
+    entry.plies.length > 0
+  )
 }
 
 export async function getReview(id: string): Promise<Review | undefined> {
@@ -26,8 +31,11 @@ export async function getReview(id: string): Promise<Review | undefined> {
 
 export async function listReviews(): Promise<Review[]> {
   const stored = await browser.storage.local.get(null)
-  return Object.keys(stored).filter(key => key.startsWith(prefix))
-    .map(key => stored[key]).filter(current).sort((a, b) => b.createdAt - a.createdAt)
+  return Object.keys(stored)
+    .filter((key) => key.startsWith(prefix))
+    .map((key) => stored[key])
+    .filter(current)
+    .sort((a, b) => b.createdAt - a.createdAt)
 }
 
 function size(key: string, value: unknown) {
@@ -36,13 +44,19 @@ function size(key: string, value: unknown) {
 
 async function write(key: string, review: Review) {
   const local = browser.storage.local
-  const entry: Cached = { ...review, summary:summarize(review), version: CACHE_VERSION, createdAt: Date.now() }
+  const entry: Cached = {
+    ...review,
+    summary: summarize(review),
+    version: CACHE_VERSION,
+    createdAt: Date.now(),
+  }
   let bytes = size(key, entry)
   const candidates: { key: string; createdAt: number; bytes: number }[] = []
   const expired: string[] = []
   for (const [name, item] of Object.entries(await local.get(null))) {
     if (name === key) continue
-    if (!name.startsWith(prefix)) bytes += size(name, item) // Reserve settings without evicting them.
+    if (!name.startsWith(prefix))
+      bytes += size(name, item) // Reserve settings without evicting them.
     else if (!current(item)) expired.push(name)
     else candidates.push({ key: name, createdAt: item.createdAt, bytes: size(name, item) })
   }
@@ -71,9 +85,9 @@ export async function saveReview(id: string, review: Review): Promise<void> {
 }
 
 // A pasted score can be re-analyzed from its own record after a schema change.
-export async function previousPgn(id:string):Promise<string|undefined> {
+export async function previousPgn(id: string): Promise<string | undefined> {
   if (!id.startsWith('pgn-')) return
-  const key=prefix+id
-  const record=(await browser.storage.local.get(key))[key] as Partial<Review>|undefined
-  if (record?.pgn && await pgnId(record.pgn)===id) return record.pgn
+  const key = prefix + id
+  const record = (await browser.storage.local.get(key))[key] as Partial<Review> | undefined
+  if (record?.pgn && (await pgnId(record.pgn)) === id) return record.pgn
 }

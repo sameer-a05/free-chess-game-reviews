@@ -1,8 +1,18 @@
-**Download backups** — The GitHub integration returned 403 on private repository creation. Each checkpoint has a full source ZIP including .git and a compiled extension ZIP.
+**Download backups** — GitHub denied private repository creation with HTTP 403. No GitHub push was possible. The full source ZIP includes the Git history. Both source and built extension ZIPs are available for every milestone and stretch item. Save the downloads before this workspace expires.
 
-# Free Chess Review
+# Free Chess Review 1.0.0
 
-Initial scaffold saved. Next is M1, the extension and floating button.
+All five milestones and seven stretch features are complete. Review finished standard games from Chess.com, Lichess or pasted PGN. Stockfish runs locally with three depth presets, optional two-thread analysis, a replay board, a graph, move labels, accuracy and cached results. Practice mistakes, identify openings and review trends across games.
+
+**Install in Chrome** — Extract the extension ZIP to a permanent folder. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder that contains `manifest.json`. Pin the extension. Save your Chess.com username for archive lookup or paste a finished PGN in the popup. Select **Free Review** on a supported game page.
+
+**Verification** — `npm run verify` passed TypeScript, 138 unit tests, the production build and 12 Playwright tests with the unpacked extension in Chromium. A separate reviewer checked each milestone. Stockfish reached depth 18 at every nonterminal position of the trap, selected Bxf7+ instead of 5.Nxf7 and displayed the final checkmate. The entire review fits 1280 × 800 at start, middle and end. The browser tests use intercepted routes with real archived games and test fixtures. Real public API responses were downloaded for both sites. A cache hit starts no engine worker.
+
+**Privacy and limits** — No telemetry or developer server. The last-game shortcut searches this month and the previous month on Chess.com. Use PGN for older games. An uploaded scoresheet must include a completed result or a conclusive position. The extension cannot authenticate a self-reported PGN result. Opening coverage, accuracy and tactical labels are estimates. Optional OpenAI explanations use your own key, stored locally without encryption. They may incur costs. Tests simulated permission grants and API responses. No live paid request was made.
+
+**Publication** — The ZIP, listing, privacy statement, icons, third-party notices and screenshots are ready. Chrome Web Store submission still needs a developer account, public URLs for the privacy statement and corresponding GPL source, and submission by the publisher. See [store materials](docs/STORE.md). No store submission was made.
+
+## Verification history
 
 ## M1 · Build the MV3 shell and review button
 
@@ -47,3 +57,7 @@ Passed independent review and npm run verify with 122 unit and 9 browser tests. 
 ## S6 · Support completed standard games from Lichess
 
 Passed independent review and npm run verify with 138 unit and 10 browser tests. Saved real public Lichess metadata and PGN. Confirmed no request for moves or engine worker during an unfinished game, then verified the 125-ply game. Next is optional multithreading.
+
+## S7 · Enable optional two-thread Stockfish and finalize release
+
+Passed independent review and npm run verify with 138 unit tests and 12 Chromium tests. Verified isolated two-thread Stockfish at depth 18, automatic fallback on worker failure, and integrity of the WXT release ZIP. All planned engineering work is complete.

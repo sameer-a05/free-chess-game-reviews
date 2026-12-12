@@ -18,11 +18,23 @@ vi.mock('../src/lib/engine', () => ({
 const game = parsePgn('[White "Alex"]\n[Black "Bob"]\n\n1. e4 e5 2. Nf3 1-0')
 const evaluation = { depth: 18, scoreType: 'cp' as const, score: 0, bestMoveUci: 'd2d4', pv: ['d2d4'] }
 const white: ReviewedPly = {
-  ...game.plies[0]!, label: 'Mistake', winBefore: 52, winAfter: 40, moveAccuracy: 58,
-  bestMoveUci: 'd2d4', bestSan: 'd4', evalBefore: evaluation, evalAfter: evaluation,
+  ...game.plies[0]!,
+  label: 'Mistake',
+  winBefore: 52,
+  winAfter: 40,
+  moveAccuracy: 58,
+  bestMoveUci: 'd2d4',
+  bestSan: 'd4',
+  evalBefore: evaluation,
+  evalAfter: evaluation,
 }
 const black: ReviewedPly = {
-  ...white, ...game.plies[1]!, label: 'Blunder', winAfter: 25, bestMoveUci: 'c7c5', bestSan: 'c5',
+  ...white,
+  ...game.plies[1]!,
+  label: 'Blunder',
+  winAfter: 25,
+  bestMoveUci: 'c7c5',
+  bestSan: 'c5',
 }
 const signal = new AbortController().signal
 
@@ -44,13 +56,19 @@ describe('practice mode', () => {
     expect(analyze).not.toHaveBeenCalled()
   })
 
-  it.each([[white, 'c2c4'], [black, 'e7e6']] as const)('checks $0.color alternatives from the original mover’s perspective', async (move, uci) => {
-    analyze.mockResolvedValueOnce(evaluation).mockResolvedValueOnce({ ...evaluation, score: 1 })
-    expect(await correct(move, uci, signal)).toBe(true) // exactly two percentage points
-    expect(await correct(move, uci, signal)).toBe(false) // a slight edge for the opponent
-    expect(analyze).toHaveBeenCalledWith(expect.any(String), 18)
-    expect(dispose).toHaveBeenCalledTimes(2)
-  })
+  it.each([
+    [white, 'c2c4'],
+    [black, 'e7e6'],
+  ] as const)(
+    'checks $0.color alternatives from the original mover’s perspective',
+    async (move, uci) => {
+      analyze.mockResolvedValueOnce(evaluation).mockResolvedValueOnce({ ...evaluation, score: 1 })
+      expect(await correct(move, uci, signal)).toBe(true) // exactly two percentage points
+      expect(await correct(move, uci, signal)).toBe(false) // a slight edge for the opponent
+      expect(analyze).toHaveBeenCalledWith(expect.any(String), 18)
+      expect(dispose).toHaveBeenCalledTimes(2)
+    },
+  )
 
   it('handles checkmate and stalemate directly', async () => {
     const position = { ...white, fenBefore: '7k/8/5KQ1/8/8/8/8/8 w - - 0 1', winBefore: 100 }

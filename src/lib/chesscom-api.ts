@@ -21,7 +21,10 @@ function profileUrl(username: string) {
 async function request<T>(url: string): Promise<T | null> {
   for (const retry of [false, true]) {
     const response = await fetch(url, {
-      credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer',
+      credentials: 'omit',
+      redirect: 'error',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     })
     if (response.status === 404) return null
@@ -29,11 +32,11 @@ async function request<T>(url: string): Promise<T | null> {
       if (retry) break
       const after = response.headers.get('Retry-After') || ''
       const wait = /^\d+$/.test(after) ? Number(after) * 1000 : Date.parse(after) - Date.now()
-      await new Promise(resolve => setTimeout(resolve, Math.max(RETRY_MS, wait || 0)))
+      await new Promise((resolve) => setTimeout(resolve, Math.max(RETRY_MS, wait || 0)))
       continue
     }
     if (!response.ok) throw new Error(`Chess.com returned HTTP ${response.status}. Try again later.`)
-    return await response.json() as T
+    return (await response.json()) as T
   }
   throw new Error('Chess.com is rate limiting requests. Please try again later.')
 }
@@ -42,7 +45,10 @@ async function request<T>(url: string): Promise<T | null> {
 let pending: Promise<void> = Promise.resolve()
 function read<T>(url: string): Promise<T | null> {
   const result = pending.then(() => request<T>(url))
-  pending = result.then(() => {}, () => {})
+  pending = result.then(
+    () => {},
+    () => {},
+  )
   return result
 }
 

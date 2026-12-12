@@ -1,7 +1,24 @@
-import { GREAT_MARGIN, DROP_LIMITS, LOST_BELOW, MISSED_WIN_FROM, MISSED_WIN_TO, WON_ABOVE } from './config'
+import {
+  GREAT_MARGIN,
+  DROP_LIMITS,
+  LOST_BELOW,
+  MISSED_WIN_FROM,
+  MISSED_WIN_TO,
+  WON_ABOVE,
+} from './config'
 
-export const LABELS = ['Brilliant','Great','Best', 'Excellent', 'Good', 'Inaccuracy', 'Mistake', 'Blunder', 'Forced'] as const
-export type Label = typeof LABELS[number]
+export const LABELS = [
+  'Brilliant',
+  'Great',
+  'Best',
+  'Excellent',
+  'Good',
+  'Inaccuracy',
+  'Mistake',
+  'Blunder',
+  'Forced',
+] as const
+export type Label = (typeof LABELS)[number]
 
 interface MoveInput {
   legalMoveCount: number
@@ -19,10 +36,13 @@ export function classify(input: MoveInput): { label: Label; note?: string } {
   const { legalMoveCount, uci, bestMoveUci, winBefore, winAfter } = input
   if (legalMoveCount === 1) return { label: 'Forced' }
   if (uci === bestMoveUci) {
-    if (input.secondWin !== undefined && (input.pairedWin ?? winBefore) - input.secondWin >= GREAT_MARGIN) {
-      return {label: input.sacrifice && winBefore <= WON_ABOVE ? 'Brilliant' : 'Great'}
+    if (
+      input.secondWin !== undefined &&
+      (input.pairedWin ?? winBefore) - input.secondWin >= GREAT_MARGIN
+    ) {
+      return { label: input.sacrifice && winBefore <= WON_ABOVE ? 'Brilliant' : 'Great' }
     }
-    return {label:'Best'}
+    return { label: 'Best' }
   }
   if (winBefore >= MISSED_WIN_FROM && winAfter <= MISSED_WIN_TO) {
     return { label: 'Blunder', note: 'Missed win' }

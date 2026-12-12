@@ -29,6 +29,8 @@ A **Great** move is the engine’s first choice when its second option scores at
 
 Select **Quick** (depth 12), **Standard** (18, default) or **Deep** (22). Changing depth starts a fresh analysis. Deeper searches can take substantially longer. Leave the tab open to finish. Reopening a saved game restores the completed review at its last depth.
 
+In popup **Settings**, enable **Use two Stockfish threads** to try parallel evaluation on new searches. It can use more CPU and change close choices. The default is single-threaded. Chrome uses isolated extension pages to support parallel WebAssembly and falls back to one thread when needed.
+
 ## Practice
 
 Choose **Practice my mistakes** when the review finds a Mistake or Blunder. Drag a piece or select two squares. A separate board hides the answer until you try. The engine accepts its best move or an alternative within two percentage points of its estimated winning chances. The score counts first attempts. When your saved username matches neither player, practice covers both sides.
@@ -63,7 +65,7 @@ npm run verify
 npm run zip
 ```
 
-Installation copies the pinned Stockfish worker and matching WASM into `public/stockfish`. The verification command prepares WXT types, runs TypeScript and Vitest, builds the production MV3 extension and loads it in a fresh Chromium profile with Playwright. Tests use intercepted website requests, saved public games and a real local Stockfish worker. Screenshots go to [docs/screenshots](docs/screenshots). The release ZIP goes to `.output/`.
+Installation copies the pinned Stockfish workers and matching WASM files into `public/stockfish`. The verification command prepares WXT types, runs TypeScript and Vitest, builds the production MV3 extension and loads it in a fresh Chromium profile with Playwright. Tests use intercepted website requests, saved public games and a real local Stockfish worker. Screenshots go to [docs/screenshots](docs/screenshots). The release ZIP goes to `.output/`.
 
 For development, use `npm run dev`. To build only the unpacked extension, run `npm run build`. Configuration and thresholds live in [src/lib/config.ts](src/lib/config.ts). See [STATUS.md](STATUS.md) for verified outcomes and [DECISIONS.md](DECISIONS.md) for design choices.
 

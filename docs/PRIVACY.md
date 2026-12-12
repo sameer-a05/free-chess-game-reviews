@@ -4,7 +4,7 @@
 
 ## Data on your device
 
-- Chrome’s local extension storage holds your saved username and cached reviews. Reviews can contain game identifiers, player names, ratings, game headers, moves, positions, clocks, evaluations, recommended moves, accuracy, a trends summary and search depth.
+- Chrome’s local extension storage holds your saved username, thread preference and cached reviews. Reviews can contain game identifiers, player names, ratings, game headers, moves, positions, clocks, evaluations, recommended moves, accuracy, a trends summary and search depth.
 - The popup passes games to the review tab through temporary Chrome session storage. The review tab removes the temporary entry when it reads it. Chrome clears leftover session data when the browser session ends. The extension keeps the PGN text out of the tab URL.
 - The extension stores up to 200 completed reviews. Older reviews may expire sooner to stay within the storage limit. Extension storage does not sync through your Chrome account.
 - To remove all extension settings and cached reviews, go to `chrome://extensions` and remove Free Chess Review. This does not remove your original games from Chess.com or clear Chrome browsing history.

@@ -13,11 +13,24 @@ it('parses the main line, clock values and Chess.com headers', () => {
 [Result "1-0"]
 
 1. e4 {[%clk 0:02:59.9]} e5 {[%clk 0:03:00]} 2. Nf3 (2. Nc3) Nc6 1-0`)
-  expect(headers).toMatchObject({White: 'Ada', Black: 'Grace', Result: '1-0', WhiteElo: '1723', TimeControl: '180+2'})
+  expect(headers).toMatchObject({
+    White: 'Ada',
+    Black: 'Grace',
+    Result: '1-0',
+    WhiteElo: '1723',
+    TimeControl: '180+2',
+  })
   expect(plies).toHaveLength(4)
-  expect(plies[0]).toMatchObject({ply: 1, fenBefore: initialFen, color: 'w', clock: '0:02:59.9', uci: 'e2e4', legalMoveCount: 20})
-  expect(plies[1]).toMatchObject({fenBefore: plies[0]!.fenAfter, color: 'b', clock: '0:03:00'})
-  expect(plies.at(-1)).toMatchObject({ply: 4, san: 'Nc6', uci: 'b8c6'})
+  expect(plies[0]).toMatchObject({
+    ply: 1,
+    fenBefore: initialFen,
+    color: 'w',
+    clock: '0:02:59.9',
+    uci: 'e2e4',
+    legalMoveCount: 20,
+  })
+  expect(plies[1]).toMatchObject({ fenBefore: plies[0]!.fenAfter, color: 'b', clock: '0:03:00' })
+  expect(plies.at(-1)).toMatchObject({ ply: 4, san: 'Nc6', uci: 'b8c6' })
   expect(plies.at(-1)?.terminal).toBeUndefined()
 })
 
@@ -25,7 +38,7 @@ it('keeps a custom position with Black to move and converts promotion to UCI', (
   const fen = '7k/8/8/8/8/8/p7/7K b - - 0 24'
   const { initialFen, plies } = parsePgn(`[SetUp "1"]\n[FEN "${fen}"]\n[Result "0-1"]\n\n24... a1=Q+`)
   expect(initialFen).toBe(fen)
-  expect(plies[0]).toMatchObject({ply: 1, fenBefore: fen, uci: 'a2a1q', color: 'b'})
+  expect(plies[0]).toMatchObject({ ply: 1, fenBefore: fen, uci: 'a2a1q', color: 'b' })
 })
 
 it('recognizes checkmate even if the result is omitted', () => {
@@ -46,11 +59,17 @@ it('identifies a stalemate', () => {
 })
 
 it.each([
-  '1. e4 e5 *', '1.e4', '[Result "*"]\n\n1. e4 e5 1-0',
-  '1-0', '1. f3 e5 2. g4 Qh4# 1-0', '1. e5 0-1', '1. -- 1-0',
-  '[Variant "Chess960"]\n\n1. e4 1-0', '[SetUp "1"]\n\n1.e4 1-0',
+  '1. e4 e5 *',
+  '1.e4',
+  '[Result "*"]\n\n1. e4 e5 1-0',
+  '1-0',
+  '1. f3 e5 2. g4 Qh4# 1-0',
+  '1. e5 0-1',
+  '1. -- 1-0',
+  '[Variant "Chess960"]\n\n1. e4 1-0',
+  '[SetUp "1"]\n\n1.e4 1-0',
   '[Result "0-1"]\n\n1. e4 1-0',
-])('rejects invalid, unfinished or unsupported PGN %s', pgn => {
+])('rejects invalid, unfinished or unsupported PGN %s', (pgn) => {
   expect(() => parsePgn(pgn)).toThrow()
 })
 

@@ -52,13 +52,14 @@ function blunderType(move: ReviewedPly): string {
 export function summarize(review: Review): GameSummary {
   const sides: Side[] = []
   for (const color of ['w', 'b'] as const) {
-    const moves = review.plies.filter(move => move.color === color)
+    const moves = review.plies.filter((move) => move.color === color)
     if (!moves.length) continue
     sides.push({
       name: review.headers[color === 'w' ? 'White' : 'Black'] ?? '',
       accuracy: color === 'w' ? review.accuracy.white : review.accuracy.black,
-      blunders: moves.filter(move => move.label === 'Blunder')
-        .map(move => ({ phase: phase(move), type: blunderType(move) })),
+      blunders: moves
+        .filter((move) => move.label === 'Blunder')
+        .map((move) => ({ phase: phase(move), type: blunderType(move) })),
     })
   }
   return { timeClass: timeClass(review), sides }
@@ -72,7 +73,7 @@ export function trends(reviews: Review[], username: string) {
   let games = 0
   for (const review of reviews) {
     const summary = review.summary ?? summarize(review)
-    const sides = summary.sides.filter(side => !name || side.name.toLowerCase() === name)
+    const sides = summary.sides.filter((side) => !name || side.name.toLowerCase() === name)
     if (!sides.length) continue
     games++
     const bucket = byClass.get(summary.timeClass) ?? { total: 0, count: 0 }
@@ -86,7 +87,10 @@ export function trends(reviews: Review[], username: string) {
       }
     }
   }
-  const classes = Array.from(byClass, ([name, { total, count }]) =>
-    ({ name, count, accuracy: Math.round(total / count * 10) / 10 }))
+  const classes = Array.from(byClass, ([name, { total, count }]) => ({
+    name,
+    count,
+    accuracy: Math.round((total / count) * 10) / 10,
+  }))
   return { games, classes, phases, types }
 }

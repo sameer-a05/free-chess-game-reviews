@@ -37,7 +37,7 @@ Use these 1280 × 800 PNGs in the order below.
 
 | Access | Why the extension needs it |
 | --- | --- |
-| `storage` | Save the username and completed reviews locally and transfer a PGN between the popup and review tab using session storage. |
+| `storage` | Save the username, thread preference, optional key and completed reviews locally and transfer a PGN between the popup and review tab using session storage. |
 | `https://api.chess.com/*` | Validate a username and read public monthly archives to locate finished games. |
 | `https://www.chess.com/*` content script | Follow single-page navigation and display a floating button on supported game URLs. It checks only the URL and leaves the board alone. |
 | `https://lichess.org/*` | Show the floating button on game links and use the public game export API to check completion and fetch finished games. |

@@ -19,3 +19,6 @@
 - Keep a compact summary in each cached review. The trends page scopes results to the saved username or both players. Unclassified PGNs use base time plus 40 increments for a speed estimate.
 - Optional explanations use the OpenAI Responses API and a user-provided key. Restrict local storage to trusted extension contexts, require an optional origin grant, disable provider response storage and render plain text only. Tests simulate the permission prompt and network response without a billable request.
 - On Lichess, retain only the public eight-character game ID. Request metadata with moves suppressed before downloading a PGN for an explicitly completed standard game. Prefix Lichess cache entries with li- to avoid collisions.
+- Keep single-threaded Stockfish as the default for deterministic reviews. Two-thread Lite is opt-in, uses extension-page COOP and COEP and falls back to the single-threaded worker on errors. Reopening a cached review never starts a search.
+- Use Prettier as a one-off development formatter. It is MIT licensed and adds no runtime or build dependency.
+- Distribution uses downloadable archives because the GitHub integration cannot create a repository. The authenticated Cloud download page is a temporary file handoff outside the extension, with no service dependency in the product.

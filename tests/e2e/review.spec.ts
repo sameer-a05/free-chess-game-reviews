@@ -1,74 +1,82 @@
-import {test,expect} from './extension'
-import {readFileSync} from 'node:fs'
-import {DEPTH_STANDARD} from '../../src/lib/config'
-const trap=readFileSync('tests/fixtures/blackburne.pgn','utf8')
-test('Blackburne trap reaches depth on every search and skips final mate',async({page,root})=>{
-  const depths:number[]=[]
-  page.on('console',m=>{
-    if(m.text().startsWith('Stockfish position')) depths.push(Number(m.text().split(' ').pop()))
+import { test, expect } from './extension'
+import { readFileSync } from 'node:fs'
+import { DEPTH_STANDARD } from '../../src/lib/config'
+const trap = readFileSync('tests/fixtures/blackburne.pgn', 'utf8')
+test('Blackburne trap reaches depth on every search and skips final mate', async ({ page, root }) => {
+  const depths: number[] = []
+  page.on('console', (m) => {
+    if (m.text().startsWith('Stockfish position')) depths.push(Number(m.text().split(' ').pop()))
   })
-  await page.goto(root+'/review.html')
+  await page.goto(root + '/review.html')
   await page.locator('#pgn').fill(trap)
   await page.locator('#paste button').click()
-  await expect(page.locator('#status')).toHaveText('Analysis complete',{timeout:150000})
-  expect(depths).toEqual([...Array(14).fill(DEPTH_STANDARD),0])
-  const snapshot=async(name:string)=>{
+  await expect(page.locator('#status')).toHaveText('Analysis complete', { timeout: 150000 })
+  expect(depths).toEqual([...Array(14).fill(DEPTH_STANDARD), 0])
+  const snapshot = async (name: string) => {
     await page.waitForTimeout(400)
-    await page.screenshot({path:"docs/screenshots/"+name+".png"})
-    expect(await page.evaluate(()=>[document.documentElement.scrollHeight,document.documentElement.scrollWidth])).toEqual([800,1280])
+    await page.screenshot({ path: 'docs/screenshots/' + name + '.png' })
+    expect(
+      await page.evaluate(() => [
+        document.documentElement.scrollHeight,
+        document.documentElement.scrollWidth,
+      ]),
+    ).toEqual([800, 1280])
   }
-  const move=(n:number)=>page.locator('[data-ply="'+n+'"]')
-  console.log('Move labels',await page.locator('.moves button').evaluateAll(buttons=>buttons.map(b=>[b.textContent,b.getAttribute('data-label'),b.getAttribute('data-best')])))
+  const move = (n: number) => page.locator('[data-ply="' + n + '"]')
   await snapshot('start')
   await move(5).click()
-  await expect(page.locator("#opening")).toContainText("Book · C50 · Italian Game")
-  await expect(move(5).locator(".book")).toBeVisible()
+  await expect(page.locator('#opening')).toContainText('Book · C50 · Italian Game')
+  await expect(move(5).locator('.book')).toBeVisible()
   await move(9).click()
   await expect(page.locator('#board .cg-shapes line')).toHaveCount(2)
   await snapshot('mid-game')
   await page.keyboard.press('End')
-  for(const selector of ['#bar','.detail','#evaluation'])await expect(page.locator(selector)).toContainText('Checkmate, 0-1')
+  for (const selector of ['#bar', '.detail', '#evaluation'])
+    await expect(page.locator(selector)).toContainText('Checkmate, 0-1')
   await snapshot('end')
-  await expect(move(6)).toHaveAttribute('data-label',/Inaccuracy|Mistake|Blunder/)
-  await expect(move(7)).toHaveAttribute('data-label',/Mistake|Blunder/)
-  await expect(move(9)).toHaveAttribute('data-label','Blunder')
-  await expect(move(9)).toHaveAttribute('data-best','Bxf7+')
-  await expect(move(14)).toHaveAttribute('data-label','Best')
+  await expect(move(6)).toHaveAttribute('data-label', /Inaccuracy|Mistake|Blunder/)
+  await expect(move(7)).toHaveAttribute('data-label', /Mistake|Blunder/)
+  await expect(move(8)).toHaveAttribute('data-label', 'Great')
+  await expect(move(9)).toHaveAttribute('data-label', 'Blunder')
+  await expect(move(9)).toHaveAttribute('data-best', 'Bxf7+')
+  await expect(move(14)).toHaveAttribute('data-label', 'Best')
   await page.locator('#chart').click()
-  await expect(move(7)).toHaveAttribute('aria-current','step')
+  await expect(move(7)).toHaveAttribute('aria-current', 'step')
   await page.keyboard.press('ArrowLeft')
-  await expect(move(6)).toHaveAttribute('aria-current','step')
+  await expect(move(6)).toHaveAttribute('aria-current', 'step')
   await page.locator('#flip').click()
   await expect(page.locator('#board')).toHaveClass(/orientation-black/)
   await page.locator('.controls label').click()
   await expect(page.locator('#board .cg-shapes line')).toHaveCount(1)
   await page.locator('#practice').click()
-  const exercise=page.locator('#exercise')
+  const exercise = page.locator('#exercise')
   await expect(exercise.locator('line')).toHaveCount(0)
   await expect(page.locator('dialog')).not.toContainText('Nxd4')
-  const box=(await exercise.boundingBox())!
-  const drag=async(a:number,b:number,x:number,y:number)=>{
-    await page.mouse.move(box.x+box.width*(a+.5)/8,box.y+box.height*(b+.5)/8)
+  const box = (await exercise.boundingBox())!
+  const drag = async (a: number, b: number, x: number, y: number) => {
+    await page.mouse.move(box.x + (box.width * (a + 0.5)) / 8, box.y + (box.height * (b + 0.5)) / 8)
     await page.mouse.down()
-    await page.mouse.move(box.x+box.width*(x+.5)/8,box.y+box.height*(y+.5)/8,{steps:12})
+    await page.mouse.move(box.x + (box.width * (x + 0.5)) / 8, box.y + (box.height * (y + 0.5)) / 8, {
+      steps: 12,
+    })
     await page.mouse.up()
   }
-  await drag(5,5,4,3) // Nxe5
-  await expect(page.locator('#feedback')).toContainText('Best move was Nxd4',{timeout:45000})
+  await drag(5, 5, 4, 3) // Nxe5
+  await expect(page.locator('#feedback')).toContainText('Best move was Nxd4', { timeout: 45000 })
   await page.locator('#retry-move').click()
-  await drag(5,5,3,4)
+  await drag(5, 5, 3, 4)
   await expect(page.locator('#feedback')).toContainText('Correct!')
   await page.locator('#advance').click()
-  await drag(2,4,5,1)
+  await drag(2, 4, 5, 1)
   await expect(page.locator('#score')).toContainText('1 / 2')
   await page.locator('#advance').click()
   await expect(page.locator('#turn')).toHaveText('Practice complete')
   await page.keyboard.press('Escape')
   await expect(page.locator('dialog')).toHaveCount(0)
-  await page.goto(root+'/trends.html')
+  await page.goto(root + '/trends.html')
   await expect(page.locator('#caption')).toContainText('1 reviewed game')
   await expect(page.locator('#classes')).toContainText('Blitz')
   await expect(page.locator('#phases')).toContainText('Opening')
-  await expect(page.locator('#types meter').first()).toHaveAttribute('value','1')
-  await page.screenshot({path:'docs/screenshots/trends.png'})
+  await expect(page.locator('#types meter').first()).toHaveAttribute('value', '1')
+  await page.screenshot({ path: 'docs/screenshots/trends.png' })
 })

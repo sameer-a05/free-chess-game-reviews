@@ -1,4 +1,4 @@
-import { HASH_MB, SEARCH_TIMEOUT_MS, MULTIPV } from './config'
+import { ENGINE_THREADS, HASH_MB, SEARCH_TIMEOUT_MS, MULTIPV } from './config'
 
 export type Search = {
   scoreType: 'cp' | 'mate'
@@ -6,7 +6,7 @@ export type Search = {
   depth: number
   bestMoveUci: string
   pv: string[]
-  second?: {scoreType:"cp"|"mate",score:number,depth:number,pv:string[]}
+  second?: { scoreType: 'cp' | 'mate'; score: number; depth: number; pv: string[] }
 }
 
 type Job = {
@@ -16,7 +16,7 @@ type Job = {
   reject: (error: Error) => void
 }
 
-type Line = Omit<Search, 'bestMoveUci'|'second'>
+type Line = Omit<Search, 'bestMoveUci' | 'second'>
 
 /** Raw UCI scores are always relative to the side to move. */
 function parseInfo(message: string): Line | undefined {
@@ -34,14 +34,22 @@ function parseInfo(message: string): Line | undefined {
 
 /** One UCI session per review, with one active search at a time. */
 export class Engine {
-  private worker = new Worker(browser.runtime.getURL('/stockfish/stockfish-19-lite-single.js'))
+  private worker: Worker
   private queue: Job[] = []
   private stage: 'uci' | 'ready' | 'idle' | 'searching' | 'closed' = 'uci'
   private latest?: Line
   private runnerUp?: Line
   private timer?: ReturnType<typeof setTimeout>
 
-  constructor(private variations= MULTIPV) {
+  constructor(
+    private variations = MULTIPV,
+    private threaded = false,
+  ) {
+    this.worker = new Worker(
+      browser.runtime.getURL(
+        threaded ? '/stockfish/stockfish-19-lite.js' : '/stockfish/stockfish-19-lite-single.js',
+      ),
+    )
     this.worker.onerror = () => this.stop(new Error('Could not start the local Stockfish engine.'))
     this.worker.onmessage = ({ data }) => {
       for (const message of String(data).split(/\r?\n/)) this.receive(message.trim())
@@ -60,7 +68,10 @@ export class Engine {
 
   private watch() {
     clearTimeout(this.timer)
-    this.timer = setTimeout(() => this.stop(new Error('Stockfish timed out. Try a lower depth.')), SEARCH_TIMEOUT_MS)
+    this.timer = setTimeout(
+      () => this.stop(new Error('Stockfish timed out. Try a lower depth.')),
+      SEARCH_TIMEOUT_MS,
+    )
   }
 
   private next() {
@@ -76,11 +87,13 @@ export class Engine {
   private receive(message: string) {
     if (this.stage === 'uci' && message === 'uciok') {
       this.stage = 'ready'
+      if (this.threaded) this.worker.postMessage('setoption name Threads value ' + ENGINE_THREADS)
       this.worker.postMessage('setoption name Hash value ' + HASH_MB)
       this.worker.postMessage('setoption name MultiPV value ' + this.variations)
       this.worker.postMessage('isready')
     } else if (this.stage === 'ready' && message === 'readyok') {
       clearTimeout(this.timer)
+      if (this.threaded) console.debug('Stockfish ready with threads', ENGINE_THREADS)
       this.worker.postMessage('ucinewgame')
       this.stage = 'idle'
       this.next()
@@ -99,7 +112,11 @@ export class Engine {
           job.reject(new Error('Stockfish did not return a complete search at depth ' + job.depth + '.'))
         } else {
           console.debug('Stockfish reached depth', this.latest.depth)
-          job.resolve({ ...this.latest, bestMoveUci, ...(this.runnerUp?.depth === job.depth && {second:this.runnerUp}) })
+          job.resolve({
+            ...this.latest,
+            bestMoveUci,
+            ...(this.runnerUp?.depth === job.depth && { second: this.runnerUp }),
+          })
         }
         this.stage = 'idle'
         this.next()

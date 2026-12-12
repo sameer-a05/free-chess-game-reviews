@@ -13,28 +13,45 @@ describe('move labels', () => {
   })
 
   it.each([
-    [-1, 'Excellent'], [0, 'Excellent'], [2, 'Excellent'], [2.01, 'Good'], [5, 'Good'],
-    [5.01, 'Inaccuracy'], [10, 'Inaccuracy'], [10.01, 'Mistake'], [20, 'Mistake'], [20.01, 'Blunder'],
+    [-1, 'Excellent'],
+    [0, 'Excellent'],
+    [2, 'Excellent'],
+    [2.01, 'Good'],
+    [5, 'Good'],
+    [5.01, 'Inaccuracy'],
+    [10, 'Inaccuracy'],
+    [10.01, 'Mistake'],
+    [20, 'Mistake'],
+    [20.01, 'Blunder'],
   ] as const)('labels a drop of %s as %s', (drop, label) => {
     expect(classify({ ...move, winAfter: move.winBefore - drop }).label).toBe(label)
     expect(LABELS).toContain(label)
   })
 
   it('marks a missed win only when it crosses both thresholds', () => {
-    expect(classify({ ...move, winBefore: 90, winAfter: 60 })).toEqual({ label: 'Blunder', note: 'Missed win' })
+    expect(classify({ ...move, winBefore: 90, winAfter: 60 })).toEqual({
+      label: 'Blunder',
+      note: 'Missed win',
+    })
     expect(classify({ ...move, winBefore: 89, winAfter: 60 })).toEqual({ label: 'Blunder' })
     expect(classify({ ...move, winBefore: 90, winAfter: 61 })).toEqual({ label: 'Blunder' })
   })
 
-  it.each([[2.9, 0], [100, 97.1], [99, 95]])('never penalizes a decisive position too harshly (%s to %s)', (winBefore, winAfter) => {
-    expect(['Excellent', 'Good', 'Inaccuracy']).toContain(classify({ ...move, winBefore, winAfter }).label)
+  it.each([
+    [2.9, 0],
+    [100, 97.1],
+    [99, 95],
+  ])('never penalizes a decisive position too harshly (%s to %s)', (winBefore, winAfter) => {
+    expect(['Excellent', 'Good', 'Inaccuracy']).toContain(
+      classify({ ...move, winBefore, winAfter }).label,
+    )
   })
 })
-it('distinguishes a unique strong move and a sound sacrifice',()=>{
-  const only={...move,uci:move.bestMoveUci,secondWin:40}
+it('distinguishes a unique strong move and a sound sacrifice', () => {
+  const only = { ...move, uci: move.bestMoveUci, secondWin: 40 }
   expect(classify(only).label).toBe('Great')
-  expect(classify({...only,sacrifice:true}).label).toBe('Brilliant')
-  expect(classify({...only,sacrifice:true,winBefore:99}).label).toBe('Great')
-  expect(classify({...only,sacrifice:true,secondWin:40.1}).label).toBe('Best')
-  expect(classify({...only,sacrifice:true,legalMoveCount:1}).label).toBe('Forced')
+  expect(classify({ ...only, sacrifice: true }).label).toBe('Brilliant')
+  expect(classify({ ...only, sacrifice: true, winBefore: 99 }).label).toBe('Great')
+  expect(classify({ ...only, sacrifice: true, secondWin: 40.1 }).label).toBe('Best')
+  expect(classify({ ...only, sacrifice: true, legalMoveCount: 1 }).label).toBe('Forced')
 })

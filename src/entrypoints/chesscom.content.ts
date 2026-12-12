@@ -2,7 +2,7 @@ import { POLL_MS } from '../lib/config'
 import { siteGame } from '../lib/game-id'
 
 export default defineContentScript({
-  matches: ['https://www.chess.com/*','https://lichess.org/*'],
+  matches: ['https://www.chess.com/*', 'https://lichess.org/*'],
   main(ctx) {
     // URL only. The extension page checks the public archive for a finished game.
     const host = document.createElement('div')
@@ -38,7 +38,12 @@ export default defineContentScript({
       // The SPA can navigate between the last poll and a click.
       const pageUrl = location.href
       const game = siteGame(pageUrl)
-      if (game) void browser.runtime.sendMessage({ type: 'OPEN_REVIEW', ...game, pageUrl:game.gameType==='lichess'?undefined:pageUrl })
+      if (game)
+        void browser.runtime.sendMessage({
+          type: 'OPEN_REVIEW',
+          ...game,
+          pageUrl: game.gameType === 'lichess' ? undefined : pageUrl,
+        })
     })
 
     const sync = () => {

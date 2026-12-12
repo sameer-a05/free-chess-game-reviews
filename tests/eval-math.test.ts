@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { cpForMath, formatEval, whitePov, winPercent, winPercentWhite, type Score } from '../src/lib/eval-math'
+import {
+  cpForMath,
+  formatEval,
+  whitePov,
+  winPercent,
+  winPercentWhite,
+  type Score,
+} from '../src/lib/eval-math'
 import { CP_CAP } from '../src/lib/config'
 
 const cp = (score: number): Score => ({ scoreType: 'cp', score })
 const mate = (score: number): Score => ({ scoreType: 'mate', score })
 
 describe('engine score normalization', () => {
-  it.each([cp(150), cp(-420), mate(-3), mate(1)])('converts $scoreType $score to White POV', s => {
+  it.each([cp(150), cp(-420), mate(-3), mate(1)])('converts $scoreType $score to White POV', (s) => {
     expect(whitePov(s, 'w')).toEqual(s)
     expect(whitePov(s, 'b')).toEqual({ ...s, score: -s.score })
   })
@@ -18,7 +25,7 @@ describe('engine score normalization', () => {
 
   it('uses the logistic formula and clamps only the math', () => {
     expect(winPercentWhite(cp(100))).toBeCloseTo(59.1025, 2)
-    const values = [-1000, -300, -10, 0, 30, 200, 1000].map(n => winPercentWhite(cp(n)))
+    const values = [-1000, -300, -10, 0, 30, 200, 1000].map((n) => winPercentWhite(cp(n)))
     expect(values.every((value, i) => !i || value > values[i - 1]!)).toBe(true)
     for (const sign of [-1, 1]) {
       const raw = cp(sign * 1530)
@@ -49,6 +56,12 @@ describe('engine score normalization', () => {
   })
 
   it('rounds pawn values symmetrically without signed zero', () => {
-    expect([125, -40, -4, 0, 1].map(n => formatEval(cp(n)))).toEqual(['+1.3', '-0.4', '0.0', '0.0', '0.0'])
+    expect([125, -40, -4, 0, 1].map((n) => formatEval(cp(n)))).toEqual([
+      '+1.3',
+      '-0.4',
+      '0.0',
+      '0.0',
+      '0.0',
+    ])
   })
 })

@@ -37,7 +37,8 @@ export function createBoard(root: HTMLElement, black: boolean) {
       arrows.push({ orig, dest, brush: 'best' })
     }
     api.set({
-      fen, lastMove,
+      fen,
+      lastMove,
       turnColor: position.turn() === 'w' ? 'white' : 'black',
       check: position.isCheck(),
       drawable: { autoShapes: arrows },
