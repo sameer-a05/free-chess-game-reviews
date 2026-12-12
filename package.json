@@ -1,4 +1,28 @@
 {
-  "name":"free-chess-review","version":"0.1.0","license":"GPL-3.0-only","private":true,"type":"module",
-  "scripts":{"dev":"wxt","build":"wxt build","zip":"wxt zip","typecheck":"wxt prepare && tsc --noEmit","test":"vitest run","e2e":"playwright test","verify":"npm run typecheck && npm test && npm run build && npm run e2e"}
+  "name": "free-chess-review",
+  "version": "0.1.0",
+  "license": "GPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "typecheck": "wxt prepare && tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "verify": "npm run typecheck && npm test && npm run build && npm run e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "wxt": "0.21.5"
+  },
+  "dependencies": {
+    "chess.js": "1.4.0",
+    "chessground": "9.2.1",
+    "stockfish": "19.0.2"
+  }
 }
