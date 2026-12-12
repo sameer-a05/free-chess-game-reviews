@@ -10,9 +10,19 @@ Review unlimited finished games in Chrome. Stockfish runs on your device. See ho
 
 Extract the **extension ZIP** into a folder you can keep. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. Pin Free Chess Review from Chrome’s Extensions menu for quick access. If you have the source archive, build it first and load `.output/chrome-mv3`.
 
-## Review a game
+## Automatic reviews on desktop
 
-- **From a game page** — Save your Chess.com username in the popup. Open a finished game and select **Free Review**. Your moves and evaluations appear in a new tab.
+Save your Chess.com username once in the extension popup. **Auto-review my games** is on by default. Play normally on Chess.com in that Chrome profile. A separate background tab opens and starts Stockfish as soon as the public archive check finds a completed standard game. The game tab keeps focus. You do not have to copy a PGN or click a button after each match.
+
+On **Play Online**, only live games finished since the page was detected qualify. On a supported game URL the ID must match, and a five-minute lookback accommodates redirects just after a game ends. Analysis and spectator pages outside those routes do not start checks. Lichess reviews remain manual.
+
+While the play page stays visible, checks run roughly every 30 seconds. They can continue for up to ten minutes from the last page signal if you leave the site and keep Chrome open. Archive publication, connectivity, rate limits and browser sleep can delay or prevent an automatic review. Use **Review my last game** once the record appears if it was missed. Turn off **Auto-review my games** in the popup to stop these checks.
+
+To upgrade an unpacked installation, extract the new ZIP into the same folder, choose **Reload** at `chrome://extensions`, and refresh any open Chess.com tabs. See the [mobile proposal](docs/MOBILE.md) for the planned phone experience.
+
+## Other ways to review a game
+
+- **From a game page** — Save your Chess.com username in the popup. Open a finished game and select **Free Review**. An existing review comes to the front if available.
 - **From Lichess** — Open a finished standard game on lichess.org and select **Free Review**. Public export works without a username. The last-game shortcut is specific to Chess.com.
 - **From the toolbar** — Choose **Review my last game** to find the most recent finished game in the current or previous calendar month.
 - **From a scoresheet** — Paste one complete standard chess PGN with its result and select **Review PGN**. This works offline without a username. Custom starting positions with FEN and SetUp tags are supported.
@@ -71,7 +81,7 @@ Open **Settings** in the popup to save a personal OpenAI API key and grant acces
 
 ## Privacy
 
-The developer collects nothing. There are no accounts, advertisements, analytics or tracking. Chrome stores settings and reviews locally. Username validation and archive lookups send the player name to Chess.com’s public API. Engine analysis runs on your device. Optional explanations send only the selected move context described above. See the [privacy statement](docs/PRIVACY.md) for retention and removal.
+The developer collects nothing. There are no accounts, advertisements, analytics or tracking. Chrome stores settings and reviews locally. Username validation, manual lookups and automatic post-game checks send the player name to Chess.com’s public API. Engine analysis runs on your device. Optional explanations send only the selected move context described above. See the [privacy statement](docs/PRIVACY.md) for retention and removal.
 
 ## Build and verify
 

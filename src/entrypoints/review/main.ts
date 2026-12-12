@@ -82,6 +82,8 @@ async function start(player?: string, pgn?: string) {
       timeClass: data.timeClass,
     }
     history.replaceState(null, '', '?gameId=' + id)
+    // A manual review can still be computing when the next archive check fires.
+    if (/^\d+$/.test(id)) void browser.storage.session.set({ ['opened:' + id]: true }).catch(() => {})
     void review(game, username, id, DEPTH_STANDARD)
   } catch (e) {
     recovery(message(e), player)

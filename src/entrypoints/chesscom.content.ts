@@ -1,5 +1,5 @@
-import { POLL_MS } from '../lib/config'
-import { siteGame } from '../lib/game-id'
+import { AUTO_RENEW_MS, POLL_MS } from '../lib/config'
+import { playTarget, siteGame } from '../lib/game-id'
 
 export default defineContentScript({
   matches: ['https://www.chess.com/*', 'https://lichess.org/*'],
@@ -46,9 +46,26 @@ export default defineContentScript({
         })
     })
 
+    let lastPath = ''
+    let renewAt = 0
     const sync = () => {
+      const path = location.pathname
+      if (path !== lastPath || (!document.hidden && Date.now() >= renewAt)) {
+        lastPath = path
+        renewAt = Date.now() + AUTO_RENEW_MS
+        if (playTarget(location.href)) void browser.runtime.sendMessage({ type: 'WATCH_GAME', path })
+      }
       if (!siteGame(location.href)) host.remove()
       else if (!host.isConnected) document.body.append(host)
+    }
+    const renew = (message: { type?: string }) => {
+      if (message?.type !== 'RENEW_GAME') return
+      renewAt = 0
+      sync()
+    }
+    if (location.hostname === 'www.chess.com') {
+      browser.runtime.onMessage.addListener(renew)
+      ctx.onInvalidated(() => browser.runtime.onMessage.removeListener(renew))
     }
     sync()
     ctx.setInterval(sync, POLL_MS)

@@ -3,9 +3,9 @@ body {
   background: var(--surface);
 }
 main {
-  padding: 18px 20px;
+  padding: 16px 20px;
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
 .brand {
   margin-bottom: 2px;
@@ -15,8 +15,65 @@ main {
   background: #214c40;
   color: #a7ead6;
 }
+.auto-option {
+  display: grid;
+  gap: 3px;
+  margin-block: 2px;
+}
+.auto-option label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+#auto-notice {
+  font-size: 12px;
+  line-height: 1.35;
+}
+#auto-review {
+  appearance: none;
+  margin: 0;
+  padding: 3px;
+  width: 32px;
+  height: 18px;
+  border: none;
+  border-radius: 12px;
+  background: #626963;
+  color: white;
+  cursor: pointer;
+}
+#auto-review::before {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  border-radius: 50%;
+}
+#auto-review:checked {
+  background: var(--accent);
+  color: var(--ink);
+}
+#auto-review:checked::before {
+  margin-left: auto;
+}
+#auto-review:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+@media (forced-colors: active) {
+  #auto-review {
+    appearance: auto;
+  }
+  #auto-review::before {
+    display: none;
+  }
+}
+#paste {
+  padding-top: 12px;
+}
 #paste textarea {
-  height: 92px;
+  height: 74px;
   font:
     13px/1.5 ui-monospace,
     monospace;

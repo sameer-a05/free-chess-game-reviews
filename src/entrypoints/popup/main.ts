@@ -2,7 +2,7 @@ import '../../ui/shared.css'
 import './style.css'
 import { NAME, COFFEE_URL, DISCLAIMER, AI_ORIGIN } from '../../lib/config'
 import { lastGame, validateUsername } from '../../lib/chesscom-api'
-import { parseGameUrl } from '../../lib/game-id'
+import { openReview } from '../../lib/review-tabs'
 import { parsePgn } from '../../lib/pgn'
 import { getUsername, saveUsername } from '../../lib/storage'
 import { brand, element, message, pasteForm } from '../../ui/shared'
@@ -16,6 +16,13 @@ element('#app').innerHTML = `${brand}
     <button id="save">Save</button>
   </div>
   <p id="validation" role="alert"></p>
+  <div class="auto-option">
+    <label for="auto-review">Auto-review my games
+      <input type="checkbox" id="auto-review" aria-describedby="auto-notice" checked disabled>
+    </label>
+    <small id="auto-notice">Save your username once. We check your public archive during play and briefly afterward. Reviews open in a background tab.</small>
+    <p id="auto-error" role="alert"></p>
+  </div>
   <button id="last" type="button" class="primary">Review my last game</button>
 </form>
 ${pasteForm}
@@ -55,27 +62,6 @@ pgnInput.spellcheck = false
 paste.insertAdjacentHTML('beforeend', '<p id="pasteError" role="alert"></p>')
 const pasteError = element('#pasteError')
 
-// Pass each PGN to its own tab without putting the moves in history.
-async function openReview(data: { pgn: string; url?: string; timeClass?: string }) {
-  const params = new URLSearchParams()
-  if (data.url) {
-    const game = parseGameUrl(data.url)
-    if (!game) throw new Error('The archive returned an invalid game URL.')
-    params.set('gameId', game.gameId)
-    params.set('type', game.gameType)
-  }
-  const ticket = crypto.randomUUID()
-  const key = 'transfer:' + ticket
-  params.set('ticket', ticket)
-  await browser.storage.session.set({ [key]: data })
-  try {
-    await browser.tabs.create({ url: browser.runtime.getURL('/review.html') + '?' + params })
-  } catch (error) {
-    await browser.storage.session.remove(key)
-    throw error
-  }
-}
-
 let savedName = ''
 void getUsername().then((name) => {
   savedName = name
@@ -83,6 +69,30 @@ void getUsername().then((name) => {
 })
 username.oninput = () => {
   validation.textContent = ''
+}
+
+const autoReview = element<HTMLInputElement>('#auto-review')
+const autoError = element('#auto-error')
+void browser.storage.local
+  .get('autoReview')
+  .then((settings) => {
+    autoReview.checked = settings.autoReview !== false
+    autoReview.disabled = false
+  })
+  .catch(() => {
+    autoError.textContent = 'Could not load auto-review. Reopen the popup to retry.'
+  })
+autoReview.onchange = async () => {
+  autoReview.disabled = true
+  autoError.textContent = ''
+  try {
+    await browser.storage.local.set({ autoReview: autoReview.checked })
+  } catch {
+    autoReview.checked = !autoReview.checked
+    autoError.textContent = 'Could not save auto-review. Please retry.'
+  } finally {
+    autoReview.disabled = false
+  }
 }
 
 async function profile(review: boolean) {

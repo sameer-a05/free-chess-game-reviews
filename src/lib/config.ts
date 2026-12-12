@@ -36,3 +36,11 @@ export const ENGINE_THREADS = 2
 export const EXPLORATION_CACHE = 128
 export const LINE_LENGTH = 5
 export const BOARD_ANIMATION_MS = 200
+// The content script only renews a URL watch. All tabs share one archive check.
+export const AUTO_RENEW_MS = 60_000
+export const AUTO_INTERVAL_SECONDS = 30
+export const AUTO_GRACE_SECONDS = 10 * 60
+export const AUTO_LOOKBACK_SECONDS = 60 * 60
+export const AUTO_ARRIVAL_SECONDS = 5 * 60
+export const AUTO_RETRY_SECONDS = 2 * 60
+export const AUTO_HISTORY_LIMIT = 200

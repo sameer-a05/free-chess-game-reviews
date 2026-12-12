@@ -1,16 +1,18 @@
 **Download backups** — GitHub denied creation of both public and private repositories with HTTP 403. No push was possible. To enable a push, create an empty `sameer-a05/free-chess-review` repository and give the connected GitHub integration write access. The full source ZIP includes the Git history. Both source and built extension ZIPs are available for every milestone and stretch item. Save the downloads before this workspace expires.
 
-# Free Chess Review 1.1.1
+# Free Chess Review 1.2.0
 
-**What’s new** — A [new set of twelve pieces](docs/screenshots/pieces.png) uses white and charcoal with slimmer outlines on a [sage and cream board](docs/screenshots/board.png). The same artwork appears in review, practice and the move list. Pick a move and choose **Retry** to try your own alternative, or choose **Play … instead** to compare Stockfish’s alternative. Each new position gets a suggested reply. Continue for either side, rewind the line and choose **Back to game** or press Escape to return. Only finished games are supported. The artwork, explanations and scoring are independent of Chess.com.
+**What’s new** — Save your Chess.com username once and leave **Auto-review my games** on. Play normally in desktop Chrome. A review opens in a background tab when the public archive confirms your new standard game has ended. Chrome can continue checking for up to ten minutes after the last page signal. Delays are possible. Use **Review my last game** if the game appears later. No live board access or copying moves is required.
+
+**Mobile** — [Recommended mobile flow](docs/MOBILE.md). The proposed home-screen app checks your newest finished game when you open it. The current ZIP is for desktop Chrome.
 
 **Engine** — Start with Stockfish 19 Lite at depth 18 and choose **Go deeper** to examine a single position at depth 22. Trial lines and deeper checks disappear on reload. The original grades and game history stay intact. The Lite and full engines picked the same moves on 12 of 14 positions in a half-second comparison on one test game. This gives no Elo rating. See the README for the method and possible improvements.
 
 All five milestones and seven stretch features are complete. Review finished standard games from Chess.com, Lichess or pasted PGN. Stockfish runs locally with three depth presets, optional two-thread analysis, a replay board, a graph, move labels, accuracy and cached results. Practice mistakes, identify openings and review trends across games.
 
-**Install in Chrome** — Extract the extension ZIP to a permanent folder. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder that contains `manifest.json`. For an existing unpacked installation, replace the contents of the same extension folder and click **Reload**. Pin the extension. Save your Chess.com username for archive lookup or paste a finished PGN in the popup. Select **Free Review** on a supported game page.
+**Install in Chrome** — Extract the extension ZIP to a permanent folder. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder that contains `manifest.json`. For an existing unpacked installation, replace the contents of the same extension folder and click **Reload**. Refresh open Chess.com tabs after upgrading. Pin the extension and save your Chess.com username. You can still click **Free Review** on a supported game page or paste a finished PGN in the popup.
 
-**Verification** — `npm run verify` passed TypeScript, 157 unit tests, the production build and 17 Playwright tests with the unpacked extension in Chromium. A separate reviewer checked each milestone. Stockfish reached depth 18 at every nonterminal position of the trap, selected Bxf7+ instead of 5.Nxf7 and displayed the final checkmate. The entire review fits 1280 × 800 at start, middle, in a variation and at the end. The browser tests use intercepted routes with real archived games and test fixtures. Real public API responses were downloaded for both sites. A cache hit starts no engine worker.
+**Verification** — `npm run verify` passed TypeScript, 178 unit tests, the production build and 23 Playwright tests with the unpacked extension in Chromium. A separate reviewer checked each milestone. Stockfish reached depth 18 at every nonterminal position of the trap, selected Bxf7+ instead of 5.Nxf7 and displayed the final checkmate. The entire review fits 1280 × 800 at start, middle, in a variation and at the end. The browser tests use intercepted routes with real archived games and test fixtures. Real public API responses were downloaded for both sites. A cache hit starts no engine worker.
 
 **Privacy and limits** — No telemetry or developer server. The last-game shortcut searches this month and the previous month on Chess.com. Use PGN for older games. An uploaded scoresheet must include a completed result or a conclusive position. The extension cannot authenticate a self-reported PGN result. Opening coverage, accuracy and tactical labels are estimates. Optional OpenAI explanations use your own key, stored locally without encryption. They may incur costs. Tests simulated permission grants and API responses. No live paid request was made.
 
@@ -74,3 +76,8 @@ Passed independent review and the full verification suite. Chromium followed eng
 ## 1.1.1 · Classic chess pieces
 
 The visual review and full test suite passed. Chromium confirmed that the starting board has all 32 pieces and decodes 12 distinct SVGs. Verified the set in the move list and on a 588-pixel board. Both previews were captured from the built extension.
+
+
+## 1.2 · Automatic Chess.com reviews
+
+Passed the full suite and independent review. New tests cover delayed publication after leaving the site, duplicate tabs, opening a game while an archive check is pending, saving a username during play, settings changes, service worker state, incomplete games, month boundaries and rate limits. An additional Chromium check replayed the URL and finish time of a completed January 2024 game. The browser fetched the real Chess.com profile and monthly archive and automatically selected Hikaru vs. Goi_Manne, game 100122095751. No live match was played.

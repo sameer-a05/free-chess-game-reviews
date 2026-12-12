@@ -59,3 +59,13 @@ export function parseLichessUrl(value: string) {
 }
 
 export const siteGame = (url: string) => parseGameUrl(url) ?? parseLichessUrl(url)
+
+// Never start automatic lookups for analysis pages, spectator sites or arbitrary links.
+// The play lobby can remain at this URL throughout a game. It gets no injected UI.
+export function playTarget(url: string): GameRef | 'online' | undefined {
+  if (!URL.canParse(url)) return
+  const parsed = new URL(url)
+  if (parsed.origin !== 'https://www.chess.com' || parsed.username || parsed.password) return
+  if (/^\/play\/online\/?$/.test(parsed.pathname)) return 'online'
+  if (parsed.pathname.startsWith('/game/')) return parseGameUrl(url) ?? undefined
+}

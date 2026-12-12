@@ -36,3 +36,12 @@
 
 - Redraw all 12 local SVGs with slender outlines and simple shading based on the supplied reference. Use a sage and cream board and keep the extension’s own visual identity.
 - Keep graphics acceleration on moving pieces, and avoid a separate compositor layer for each resting piece to prevent blurred edges on fractional squares. Lighten the dark miniatures on the dark move list.
+
+## 1.2 · Automatic post-game reviews
+
+- Enable automatic reviews by default after username setup. The popup explains public archive checks and gives the player an off switch. Preserve the manual button and offline PGN entry.
+- The content script reports supported Chess.com play paths without query strings or fragments. The Play Online screen receives no button or analysis. No board, moves, player details or result are read from the game page.
+- Share one Chrome alarm across all watched games, revalidate monthly archives about every 30 seconds, respect rate limits and allow ten minutes after the last URL signal for delayed publication. No permanent polling when the player leaves.
+- Match the exact ID on game pages with a five-minute allowance for post-game redirects. On Play Online, accept new live game finishes only since the watch began. Require the saved player, standard rules, a valid end time and a completed PGN.
+- Use a background tab to avoid interrupting a rematch. Deduplicate across tabs and worker suspension using temporary session markers, cached games and serialized requests. A manual click during an automatic lookup reuses the open review.
+- Recommend automatic archive import on mobile app launch or resume. The phone’s share menu can provide precise game selection later. See docs/MOBILE.md.
