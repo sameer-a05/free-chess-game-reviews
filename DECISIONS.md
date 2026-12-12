@@ -12,3 +12,4 @@
 - Cache SHA-256 identifiers for pasted games, with a 200-game cap and a 9 MB ceiling so storage remains within the ordinary Chrome quota. Serialize writes with Web Locks.
 - Use one-time session storage transfers. Strip transfer tickets from history and keep only the review ID for repeat visits.
 - Render the original knight icon from scripts/icon.svg using Playwright Chromium at each required size.
+- Practice uses the matched player or both sides for unmatched PGNs. The score counts first attempts. Legal alternatives are checked at the original search depth against the pre-move win chance, allowing a two-point margin.

@@ -24,6 +24,10 @@ The evaluation and graph use White’s perspective, even after flipping the boar
 
 Select **Quick** (depth 12), **Standard** (18, default) or **Deep** (22). Changing depth starts a fresh analysis. Deeper searches can take substantially longer. Leave the tab open to finish. Reopening a saved game restores the completed review at its last depth.
 
+## Practice
+
+Choose **Practice my mistakes** when the review finds a Mistake or Blunder. Drag a piece or select two squares. A separate board hides the answer until you try. The engine accepts its best move or an alternative within two percentage points of its estimated winning chances. The score counts first attempts. When your saved username matches neither player, practice covers both sides.
+
 ## How it works
 
 1. The extension looks up finished games through the public archive or reads the supplied PGN. chess.js validates moves and reconstructs the position after each half-move.

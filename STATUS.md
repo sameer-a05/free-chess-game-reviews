@@ -23,3 +23,7 @@ Passed independent review and npm run verify with 83 unit and five Chromium test
 ## M5 · Cache completed reviews and prepare the release
 
 Passed npm run verify and independent review with 90 unit and seven Chromium tests. The cache reload starts zero workers and changing depth re-analyzes. WXT ZIP integrity passed. Next is mistake practice.
+
+## S1 · Practice mistakes on a separate interactive board
+
+Passed independent review and npm run verify with 97 unit and 7 browser tests, including piece dragging, wrong answers, retries and first-attempt scoring. Next are Great and Brilliant labels.

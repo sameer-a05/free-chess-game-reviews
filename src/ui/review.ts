@@ -1,3 +1,5 @@
+import {practice} from './practice'
+import {targets} from '../lib/practice'
 import {type ParsedGame} from '../lib/pgn'
 import {type Position} from '../lib/analysis'
 import {type ReviewedPly,annotate} from '../lib/types'
@@ -19,7 +21,7 @@ function layout(){
   return `<div class="page"><header>${brand}
   <div class="meta"><span>${icon('time',16)}<span id="time"></span></span><span>${icon('date',16)}<span id="date"></span></span>
   <a id="source" target="_blank" rel="noopener noreferrer" hidden>Game ${icon('link',15)}</a></div>
-  <select id="depth" aria-label="Analysis depth">${Object.entries(DEPTHS).map(([key,d])=>`<option value="${d}">${key} · ${d}</option>`).join('')}</select><div class="progress"><span id="status"></span><progress></progress></div></header>
+  <button id="practice" hidden>Practice my mistakes</button><select id="depth" aria-label="Analysis depth">${Object.entries(DEPTHS).map(([key,d])=>`<option value="${d}">${key} · ${d}</option>`).join('')}</select><div class="progress"><span id="status"></span><progress></progress></div></header>
   <div class="body"><section class="play"><div class="stage"><div id="bar"><b></b></div><div id="board"></div></div>${controls}</section>
   <div class="insights">${players}
   <div class="breakdown">${summary}
@@ -82,7 +84,7 @@ export function mountReview(game:ParsedGame,username:string,url?:string) {
   }
   const keys:Record<string,()=>void>={Home:()=>jump(0),End:()=>jump(plies.length),ArrowLeft:()=>jump(index-1),ArrowRight:()=>jump(index+1)}
   const keyboard=(e:KeyboardEvent)=>{
-    if(e.altKey||e.metaKey||e.ctrlKey|| (e.target as Element)?.matches('select,textarea,input:not([type=checkbox])')) return
+    if(document.querySelector("dialog[open]")||e.altKey||e.metaKey||e.ctrlKey|| (e.target as Element)?.matches('select,textarea,input:not([type=checkbox])')) return
     if(Object.hasOwn(keys,e.key)){e.preventDefault();keys[e.key]!()}
   }
   document.addEventListener('keydown',keyboard)
@@ -115,6 +117,8 @@ export function mountReview(game:ParsedGame,username:string,url?:string) {
       renderSummary(moves)
     },
     done(){
+      const exercises=targets(game,moves,username)
+      if(exercises.length){element("#practice").hidden=false;element("#practice").onclick=()=>practice(exercises)}
       status.innerHTML=icon('check',16)+'Analysis complete'
       progress.hidden=true
       jump(index)

@@ -21,3 +21,4 @@ export const CACHE_MAX_GAMES = 200
 export const CACHE_VERSION = 1
 export const CACHE_BYTES = 9_000_000
 export const DEPTHS = {Quick:DEPTH_QUICK,Standard:DEPTH_STANDARD,Deep:DEPTH_DEEP}
+export const PRACTICE_MARGIN = 2

@@ -13,6 +13,7 @@ See where a finished chess game turned. Open Free Review from a game page, find 
 - Step through the game on an interactive board and compare your moves with Stockfish’s recommendations.
 - Select a turning point on the evaluation graph to see the position and the change in winning chances.
 - Compare accuracy and move ratings for both players.
+- Retry mistakes and blunders on a board that hides the answer.
 - Choose Quick, Standard or Deep analysis and reopen past reviews from the local cache.
 
 Stockfish runs on your device. The extension supports finished standard chess games only. It never reads a live board or adds evaluation arrows to a game site.

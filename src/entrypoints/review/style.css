@@ -91,3 +91,13 @@ h2 small{margin-left:auto;gap:6px;font-size:13px;font-weight:500;letter-spacing:
 #evaluation,#percent{font-size:14px}
 .pair button:focus-visible[aria-current]{outline-offset:-2px}
 @media(min-width:1100px){.identity strong{font-size:17px}}
+#practice{color:var(--accent);background:#29263d;font-size:13px;padding:8px 12px}
+dialog{background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--text);padding:20px;font-size:14px}
+dialog::backdrop{background:#080911fa}
+dialog .inline{align-items:center;justify-content:space-between}
+.practice{display:grid;gap:12px}
+.practice:not([open]){display:none}
+#exercise{width:min(62vh,510px);aspect-ratio:1;border-radius:8px;overflow:hidden}
+#turn,#score{color:var(--accent)}
+#feedback{max-width:min(62vh,510px)}
+.cg-wrap cg-board square.move-dest{background:radial-gradient(#31276980 21%,transparent 23%)}

@@ -39,4 +39,27 @@ test('Blackburne trap reaches depth on every search and skips final mate',async(
   await expect(page.locator('#board')).toHaveClass(/orientation-black/)
   await page.locator('.controls label').click()
   await expect(page.locator('#board .cg-shapes line')).toHaveCount(1)
+  await page.locator('#practice').click()
+  const exercise=page.locator('#exercise')
+  await expect(exercise.locator('line')).toHaveCount(0)
+  await expect(page.locator('dialog')).not.toContainText('Nxd4')
+  const box=(await exercise.boundingBox())!
+  const drag=async(a:number,b:number,x:number,y:number)=>{
+    await page.mouse.move(box.x+box.width*(a+.5)/8,box.y+box.height*(b+.5)/8)
+    await page.mouse.down()
+    await page.mouse.move(box.x+box.width*(x+.5)/8,box.y+box.height*(y+.5)/8,{steps:12})
+    await page.mouse.up()
+  }
+  await drag(5,5,4,3) // Nxe5
+  await expect(page.locator('#feedback')).toContainText('Best move was Nxd4',{timeout:45000})
+  await page.locator('#retry-move').click()
+  await drag(5,5,3,4)
+  await expect(page.locator('#feedback')).toContainText('Correct!')
+  await page.locator('#advance').click()
+  await drag(2,4,5,1)
+  await expect(page.locator('#score')).toContainText('1 / 2')
+  await page.locator('#advance').click()
+  await expect(page.locator('#turn')).toHaveText('Practice complete')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('dialog')).toHaveCount(0)
 })
