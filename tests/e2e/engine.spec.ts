@@ -7,7 +7,7 @@ test('real Stockfish WASM signs and mates including Black to move',async({page,r
     await page.goto(root+'/review.html')
     await page.locator('#pgn').fill(`[SetUp "1"]\n[FEN "${fen}"]\n[Result "${result}"]\n\n1. ${move} ${result}`)
     await page.locator('#paste button').click()
-    const start=page.locator('.moves li:first-child span')
+    const start=page.locator('#evaluation')
     await expect(start).toHaveAttribute('data-depth',String(DEPTH_STANDARD),{timeout:60000})
     const evaluation=await start.innerText()
     if(kind==='positive') expect(parseFloat(evaluation)).toBeGreaterThan(5)

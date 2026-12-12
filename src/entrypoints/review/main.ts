@@ -29,36 +29,27 @@ async function start(player?:string,pgn?:string) {
   app.innerHTML=`<section class="recovery">${brand}<p>Fetching game…</p></section>`
   try{
     const username=await getUsername()
+    let url:string|undefined
     if(!pgn){
       if(!gameId || !(player||username)) return recovery('Enter a player’s username or paste a completed game.')
       const game=await findGame(player||username,gameId)
       if(!game) return recovery('Game not found yet. Finished games can take a few minutes to reach the public archive.',player)
       pgn=game.pgn
+      url=game.url
     }
-    await review(pgn, username)
+    await review(pgn, username,url)
   }catch(e){recovery(message(e),player)}
 }
 import { DEPTH_STANDARD } from '../../lib/config'
 import { analyze } from '../../lib/analysis'
-import { formatEval } from '../../lib/eval-math'
-async function review(pgn:string,username:string) {
+import {mountReview} from '../../ui/review'
+import './style.css'
+async function review(pgn:string,username:string,url?:string) {
   const game=parsePgn(pgn)
-  const {headers,plies}=game
-  app.innerHTML=`<section class="recovery">${brand}<h1></h1><progress max="${plies.length+1}"></progress><span id="status"></span><ol class="moves" start="0"></ol></section>`
-  element('h1').textContent=[headers.White,'vs',headers.Black,headers.Result].join(' ')
-  for(const text of ['Starting position',...plies.map(p=>p.san)]) {
-    const item=document.createElement('li')
-    item.textContent=text+' '
-    item.append(document.createElement('span'))
-    element('.moves').append(item)
-  }
-  await analyze(game,DEPTH_STANDARD,(pos,i)=>{
-    const line=element(`.moves li:nth-child(${i+1}) span`)
-    line.textContent=formatEval(pos)
-    line.dataset.depth=String(pos.depth)
-    element<HTMLProgressElement>('progress').value=i+1
-    element('#status').textContent='Analyzing move '+i+' / '+plies.length
-  })
-  element('#status').textContent='Analysis complete'
+  const ui=mountReview(game,username,url)
+  try{
+    await analyze(game,DEPTH_STANDARD,ui.accept)
+    ui.done()
+  }catch(e){ui.destroy();throw e}
 }
 void start()

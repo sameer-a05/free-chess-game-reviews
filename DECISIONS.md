@@ -7,3 +7,5 @@
 - Require a decisive or drawn PGN result or a terminal board. Unfinished scoresheets cannot enter analysis.
 - Use depth 18 by default, following §8.5, which supersedes the earlier depth 14 example. A completed non-terminal search must reach its requested depth.
 - Copy the npm Stockfish 19 lite single worker and same-basename WASM together on installation. Generated files stay out of Git and are always in the extension package.
+- Use the vertical board rail for evaluation, place the detail card next to the controls and keep the graph full-width. The 1280 × 800 layout reserves exactly 286 pixels outside the square board.
+- Screenshot fixtures use example players and the supplied trap. The Chess.com retrieval tests use actual public records.
