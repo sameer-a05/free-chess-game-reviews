@@ -1,3 +1,64 @@
 # Free Chess Review
 
-Local post-game analysis for Chrome. GPL-3.0.
+Review unlimited finished games in Chrome. Stockfish runs on your device. See how each move changed the evaluation, compare your choice with the engine’s, and jump straight to the moves that changed the game.
+
+![A completed review showing the board, move list, accuracy and evaluation graph](docs/screenshots/mid-game.png)
+
+## Install in Chrome
+
+Extract the **extension ZIP** into a folder you can keep. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. Pin Free Chess Review from Chrome’s Extensions menu for quick access. If you have the source archive, build it first and load `.output/chrome-mv3`.
+
+## Review a game
+
+- **From a game page** — Save your Chess.com username in the popup. Open a finished game and select **Free Review**. Your moves and evaluations appear in a new tab.
+- **From the toolbar** — Choose **Review my last game** to find the most recent finished game in the current or previous calendar month.
+- **From a scoresheet** — Paste one complete standard chess PGN with its result and select **Review PGN**. This works offline without a username. Custom starting positions with FEN and SetUp tags are supported.
+
+The public archive can lag behind game completion. Use **Retry**, enter the other player’s username or paste the finished PGN. For older games, use the PGN. Variants and unfinished games are unsupported. The extension checks the page URL for a game link and never reads the live board or displays analysis on the site.
+
+## Read the review
+
+Use **←** and **→** to step through the game, **Home** and **End** to jump to either end, or select a move in the list or graph. Flip the board with the circular arrows. Purple shows the move played. Turn on **Show best move** to see a different engine choice in teal.
+
+The evaluation and graph use White’s perspective, even after flipping the board. Positive scores favor White. A score of `#-3` means Black can force mate in three. The move detail shows the player’s own estimated winning chances before and after the move.
+
+Select **Quick** (depth 12), **Standard** (18, default) or **Deep** (22). Changing depth starts a fresh analysis. Deeper searches can take substantially longer. Leave the tab open to finish. Reopening a saved game restores the completed review at its last depth.
+
+## How it works
+
+1. The extension looks up finished games through the public archive or reads the supplied PGN. chess.js validates moves and reconstructs the position after each half-move.
+2. A bundled Stockfish 19 Lite WebAssembly worker evaluates the starting position and each subsequent position. The extension scores checkmate and drawn end positions directly.
+3. Move labels use legal alternatives, the engine’s best move and the change in the mover’s win chances. The [Lichess accuracy formulas](https://lichess.org/page/accuracy) inform the move estimates. Game accuracy averages the arithmetic and harmonic means. Scores are estimates and may differ from other services.
+4. Chrome stores up to 200 completed reviews locally, evicting older games sooner if space runs low. Pasted games use a SHA-256 hash of the PGN as their cache key.
+
+## Privacy
+
+The developer collects nothing. There are no accounts, advertisements, analytics or tracking. Chrome stores settings and reviews locally. Username validation and archive lookups send the player name to Chess.com’s public API. Pasted games and engine analysis stay on your device. See the [privacy statement](docs/PRIVACY.md) for retention and removal.
+
+## Build and verify
+
+Use Node.js 24 and npm. From the repository root, run
+
+```sh
+npm ci
+npx playwright install chromium
+npm run verify
+npm run zip
+```
+
+Installation copies the pinned Stockfish worker and matching WASM into `public/stockfish`. The verification command prepares WXT types, runs TypeScript and Vitest, builds the production MV3 extension and loads it in a fresh Chromium profile with Playwright. Tests use intercepted website requests, saved public games and a real local Stockfish worker. Screenshots go to [docs/screenshots](docs/screenshots). The release ZIP goes to `.output/`.
+
+For development, use `npm run dev`. To build only the unpacked extension, run `npm run build`. Configuration and thresholds live in [src/lib/config.ts](src/lib/config.ts). See [STATUS.md](STATUS.md) for verified outcomes and [DECISIONS.md](DECISIONS.md) for design choices.
+
+### Optional manual release checklist
+
+- Confirm the button disappears on the play screen and opens a separate tab from a game URL.
+- Review a completed PGN and verify that an unfinished one is rejected.
+- Check navigation, board orientation, best-move arrows and checkmate display.
+- Reopen a completed review and change the depth to start another search.
+
+## License and credits
+
+[GNU GPL version 3](LICENSE). Built with [Stockfish](https://github.com/official-stockfish/Stockfish), [Stockfish.js](https://github.com/nmrugg/stockfish.js), [chessground](https://github.com/lichess-org/chessground), Cburnett’s pieces, [chess.js](https://github.com/jhlywa/chess.js) and [WXT](https://wxt.dev). See [third-party notices and source links](THIRD_PARTY.md) and [store materials](docs/STORE.md).
+
+Not affiliated with, endorsed by, or sponsored by Chess.com.

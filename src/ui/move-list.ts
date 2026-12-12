@@ -37,6 +37,7 @@ export function moveList(plies:Ply[],jump:(index:number)=>void){
       const item=buttons[index-1]
       if(!item){list.scrollTop=0;return}
       item.setAttribute('aria-current','step')
+      if(document.activeElement?.closest(".moves"))item.focus({preventScroll:true})
       const b=item.getBoundingClientRect(),l=list.getBoundingClientRect()
       if(b.bottom>l.bottom||b.top<l.top) list.scrollTop+=b.top-l.top-l.height/2+b.height/2
     }

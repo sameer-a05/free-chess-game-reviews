@@ -19,3 +19,7 @@ Passed npm run verify and independent review with 63 unit and 5 Chromium tests. 
 ## M4 · Build the interactive review and score each move
 
 Passed independent review and npm run verify with 83 unit and five Chromium tests. Screenshots reviewed at start, middle and mate, all 1280 × 800 without scrolling. Trap labels and Bxf7+ verified. Next is caching and release preparation.
+
+## M5 · Cache completed reviews and prepare the release
+
+Passed npm run verify and independent review with 90 unit and seven Chromium tests. The cache reload starts zero workers and changing depth re-analyzes. WXT ZIP integrity passed. Next is mistake practice.

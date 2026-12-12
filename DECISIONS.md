@@ -9,3 +9,6 @@
 - Copy the npm Stockfish 19 lite single worker and same-basename WASM together on installation. Generated files stay out of Git and are always in the extension package.
 - Use the vertical board rail for evaluation, place the detail card next to the controls and keep the graph full-width. The 1280 × 800 layout reserves exactly 286 pixels outside the square board.
 - Screenshot fixtures use example players and the supplied trap. The Chess.com retrieval tests use actual public records.
+- Cache SHA-256 identifiers for pasted games, with a 200-game cap and a 9 MB ceiling so storage remains within the ordinary Chrome quota. Serialize writes with Web Locks.
+- Use one-time session storage transfers. Strip transfer tickets from history and keep only the review ID for repeat visits.
+- Render the original knight icon from scripts/icon.svg using Playwright Chromium at each required size.

@@ -3,8 +3,11 @@ import { NAME } from './src/lib/config'
 export default defineConfig({
   srcDir: 'src',
   manifestVersion: 3,
+  hooks: { 'build:manifestGenerated': (_,manifest) => { if(manifest.action) manifest.action.default_title=NAME } },
   manifest: {
     name: NAME,
+    icons: {16:'icons/16.png',32:'icons/32.png',48:'icons/48.png',128:'icons/128.png'},
+    action: {default_title:NAME},
     description: 'Review finished chess games with Stockfish running locally in your browser.',
     permissions: ['storage'],
     host_permissions: ['https://api.chess.com/*'],

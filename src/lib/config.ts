@@ -17,3 +17,7 @@ export const MISSED_WIN_TO = 60
 export const LOST_BELOW = 3
 export const WON_ABOVE = 97
 export const ACCURACY = { scale: 103.1668, decay: 0.04354, offset: 3.1669, harmonicFloor: 1 } as const
+export const CACHE_MAX_GAMES = 200
+export const CACHE_VERSION = 1
+export const CACHE_BYTES = 9_000_000
+export const DEPTHS = {Quick:DEPTH_QUICK,Standard:DEPTH_STANDARD,Deep:DEPTH_DEEP}

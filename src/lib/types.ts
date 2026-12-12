@@ -22,6 +22,7 @@ export interface Review extends Omit<ParsedGame,'plies'> {
   depth:number
   url?:string
   timeClass?:string
+  pgn?:string
 }
 export function annotate(move:Ply,before:Position,after:Position):ReviewedPly {
   const winBefore=winPercent(before,move.color),winAfter=winPercent(after,move.color)

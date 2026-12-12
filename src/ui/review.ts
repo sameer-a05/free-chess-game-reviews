@@ -3,6 +3,7 @@ import {type Position} from '../lib/analysis'
 import {type ReviewedPly,annotate} from '../lib/types'
 import {formatEval} from '../lib/eval-math'
 import {Chess} from 'chess.js'
+import {DEPTHS} from '../lib/config'
 import {brand,element} from './shared'
 import {graph,drawGraph} from './eval-graph'
 import {evalBar} from './eval-bar'
@@ -18,7 +19,7 @@ function layout(){
   return `<div class="page"><header>${brand}
   <div class="meta"><span>${icon('time',16)}<span id="time"></span></span><span>${icon('date',16)}<span id="date"></span></span>
   <a id="source" target="_blank" rel="noopener noreferrer" hidden>Game ${icon('link',15)}</a></div>
-  <div class="progress"><span id="status"></span><progress></progress></div></header>
+  <select id="depth" aria-label="Analysis depth">${Object.entries(DEPTHS).map(([key,d])=>`<option value="${d}">${key} · ${d}</option>`).join('')}</select><div class="progress"><span id="status"></span><progress></progress></div></header>
   <div class="body"><section class="play"><div class="stage"><div id="bar"><b></b></div><div id="board"></div></div>${controls}</section>
   <div class="insights">${players}
   <div class="breakdown">${summary}
@@ -107,6 +108,11 @@ export function mountReview(game:ParsedGame,username:string,url?:string) {
       status.textContent='Analyzing move '+i+' / '+plies.length
       if(index===i||i===index-1) jump(index)
       else chart()
+    },
+    restore(plies:ReviewedPly[]){
+      positions.push(plies[0]!.evalBefore,...plies.map(m=>m.evalAfter))
+      for(const ply of plies){list.annotate(ply);moves.push(ply)}
+      renderSummary(moves)
     },
     done(){
       status.innerHTML=icon('check',16)+'Analysis complete'

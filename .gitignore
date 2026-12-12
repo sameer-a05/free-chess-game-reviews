@@ -6,3 +6,5 @@ test-results/
 *.log
 .DS_Store
 public/stockfish/
+public/LICENSE
+public/THIRD_PARTY.md

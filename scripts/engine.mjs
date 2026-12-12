@@ -4,3 +4,4 @@ for(const ext of ['js','wasm']){
   const file='stockfish-19-lite-single.'+ext
   copyFileSync('node_modules/stockfish/bin/'+file,'public/stockfish/'+file)
 }
+for(const file of ['LICENSE','THIRD_PARTY.md']) copyFileSync(file,'public/'+file)
