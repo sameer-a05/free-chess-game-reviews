@@ -10,8 +10,15 @@ const { calls, instances } = vi.hoisted(() => ({
 }))
 vi.mock('../src/lib/engine', () => ({
   Engine: class {
-    constructor(public lines = 2, public threaded = false) { instances.push(this) }
-    analyze(fen: string, depth: number) { return calls(this.lines, fen, depth) }
+    constructor(
+      public lines = 2,
+      public threaded = false,
+    ) {
+      instances.push(this)
+    }
+    analyze(fen: string, depth: number) {
+      return calls(this.lines, fen, depth)
+    }
     dispose = vi.fn()
   },
 }))
@@ -20,7 +27,9 @@ function result(depth: number, uci = 'a2a3', score = 15): Search {
   return { scoreType: 'cp', score, depth, bestMoveUci: uci, pv: [uci] }
 }
 
-const game = parsePgn('1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3# 0-1')
+const game = parsePgn(
+  '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3# 0-1',
+)
 
 beforeEach(() => {
   instances.length = 0
@@ -56,7 +65,9 @@ describe('position queue', () => {
     let prioritize!: (index: number) => void
     const task = analyze(game, 18, progress, undefined, false, {
       workers: 2,
-      registerPriority(fn) { prioritize = fn },
+      registerPriority(fn) {
+        prioritize = fn
+      },
       onPosition(_pos, i) {
         visible.push(i)
         if (i === 3) prioritize(11)
@@ -88,7 +99,10 @@ describe('position queue', () => {
     const blocked = Promise.withResolvers<Search>()
     calls.mockReturnValue(blocked.promise)
     const progress = vi.fn()
-    const task = analyze(game, 18, progress, controller.signal, false, { workers: 4, onPosition: progress })
+    const task = analyze(game, 18, progress, controller.signal, false, {
+      workers: 4,
+      onPosition: progress,
+    })
     controller.abort()
     for (const worker of instances) expect(worker.dispose).toHaveBeenCalledOnce()
     blocked.resolve(result(18))
@@ -99,7 +113,9 @@ describe('position queue', () => {
 
   it('stops all lanes after a failed or incomplete search', async () => {
     calls.mockResolvedValueOnce(result(14))
-    await expect(analyze(game, 18, vi.fn(), undefined, false, { workers: 3 })).rejects.toThrow('depth')
+    await expect(analyze(game, 18, vi.fn(), undefined, false, { workers: 3 })).rejects.toThrow(
+      'depth',
+    )
     expect(instances).toHaveLength(3)
     for (const worker of instances) expect(worker.dispose).toHaveBeenCalledOnce()
   })
@@ -110,8 +126,7 @@ describe('independent comparison search', () => {
     calls.mockImplementation(async (lines, fen, depth) => {
       if (fen !== game.initialFen) return result(depth)
       const best = result(depth, 'e2e4', 100)
-      if (lines === 2)
-        best.second = { scoreType: 'cp', score: 100 - gap, depth, pv: ['d2d4'] }
+      if (lines === 2) best.second = { scoreType: 'cp', score: 100 - gap, depth, pv: ['d2d4'] }
       return best
     })
     const positions = await analyze(game, depth, vi.fn(), undefined, false, { workers: 2 })
@@ -128,10 +143,28 @@ describe('independent comparison search', () => {
   it('confirms candidates at full depth before exposing runner-up scores', async () => {
     const first = await compare(200, 18)
     expect(first).toMatchObject({
-      bestMoveUci: 'e2e4', depth: 18, comparisonDepth: 18,
-      pairedBest: { score: 100 }, second: { score: -100 },
+      bestMoveUci: 'e2e4',
+      depth: 18,
+      comparisonDepth: 18,
+      pairedBest: { score: 100 },
+      second: { score: -100 },
     })
     expect(calls.mock.calls.filter(([n]) => n === 2).map(([, , d]) => d)).toEqual([14, 18])
+  })
+
+  it('checks the selected depth when the shallow search underrates the primary line', async () => {
+    calls.mockImplementation(async (lines, fen, depth) => {
+      if (fen !== game.initialFen) return result(depth)
+      const best = result(depth, 'e2e4', depth === 14 ? 20 : 200)
+      if (lines === 2) best.second = { scoreType: 'cp', score: 10, depth, pv: ['d2d4'] }
+      return best
+    })
+    const positions = await analyze(game, 18, vi.fn())
+    expect(positions[0]).toMatchObject({
+      comparisonDepth: 18,
+      pairedBest: { score: 200 },
+      second: { score: 10 },
+    })
   })
 
   it('uses only one comparison for Quick', async () => {
