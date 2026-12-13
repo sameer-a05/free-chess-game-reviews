@@ -1,6 +1,8 @@
 import { summarize } from './trends'
 import { CACHE_BYTES, CACHE_MAX_GAMES, CACHE_VERSION } from './config'
-import type { Review } from './types'
+import { forDisplay, type Review, type ReviewedPly } from './types'
+import { LABELS } from './classify'
+import type { Position } from './analysis'
 
 const prefix = 'review:'
 const encoder = new TextEncoder()
@@ -11,10 +13,10 @@ export async function pgnId(pgn: string): Promise<string> {
   return 'pgn-' + Array.from(new Uint8Array(bytes), (n) => n.toString(16).padStart(2, '0')).join('')
 }
 
-function current(value: unknown): value is Cached {
+function supported(value: unknown): value is Cached {
   const entry = value as Partial<Cached> | null
   return (
-    entry?.version === CACHE_VERSION &&
+    (entry?.version === CACHE_VERSION || entry?.version === 2) &&
     Number.isFinite(entry.createdAt) &&
     Number.isInteger(entry.depth) &&
     Boolean(entry.headers && entry.accuracy && entry.initialFen) &&
@@ -23,18 +25,53 @@ function current(value: unknown): value is Cached {
   )
 }
 
+function hasScore(position: Position | undefined) {
+  return (
+    Number.isFinite(position?.score) &&
+    (position?.scoreType === 'cp' || position?.scoreType === 'mate') &&
+    (position.scoreType !== 'mate' || position.score !== 0 || Boolean(position.winner)) &&
+    Number.isInteger(position.depth) &&
+    Array.isArray(position.pv)
+  )
+}
+
+// Upgrade a 1.2.1 review on read. Leave the source intact until the next normal
+// write so merely opening Trends cannot evict entries or race a fresh analysis.
+function restore(value: unknown): Cached | undefined {
+  if (!supported(value)) return
+  if (value.version === CACHE_VERSION) return value
+  const plies: ReviewedPly[] = []
+  for (const ply of value.plies) {
+    if (
+      !ply ||
+      ply.ply !== plies.length + 1 ||
+      !ply.fenAfter ||
+      !ply.fenBefore ||
+      !ply.bestMoveUci ||
+      !ply.bestSan ||
+      !LABELS.includes(ply.label) ||
+      !Number.isFinite(ply.winBefore) ||
+      !Number.isFinite(ply.winAfter) ||
+      !hasScore(ply.evalBefore) ||
+      !hasScore(ply.evalAfter)
+    ) return
+    plies.push(forDisplay(ply, plies.at(-1)))
+  }
+  return { ...value, version: CACHE_VERSION, plies }
+}
+
 export async function getReview(id: string): Promise<Review | undefined> {
   const key = prefix + id
   const item = (await browser.storage.local.get(key))[key]
-  return current(item) ? item : undefined
+  return restore(item)
 }
 
 export async function listReviews(): Promise<Review[]> {
   const stored = await browser.storage.local.get(null)
   return Object.keys(stored)
     .filter((key) => key.startsWith(prefix))
-    .map((key) => stored[key])
-    .filter(current)
+    .map((key) => restore(stored[key]))
+    .filter((entry): entry is Cached => entry !== undefined)
     .sort((a, b) => b.createdAt - a.createdAt)
 }
 
@@ -57,7 +94,7 @@ async function write(key: string, review: Review) {
     if (name === key) continue
     if (!name.startsWith(prefix))
       bytes += size(name, item) // Reserve settings without evicting them.
-    else if (!current(item)) expired.push(name)
+    else if (!supported(item)) expired.push(name)
     else candidates.push({ key: name, createdAt: item.createdAt, bytes: size(name, item) })
   }
   if (bytes > CACHE_BYTES) throw new Error('This review is too large for the local cache.')
