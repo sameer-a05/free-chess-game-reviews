@@ -38,7 +38,13 @@ export interface AnalysisOptions {
 const PROBE_DEPTH = 14
 const COMPARISON_HASH_MB = 16
 
-async function search(engine: Engine, fen: string, depth: number, index: number, comparison = false) {
+async function search(
+  engine: Engine,
+  fen: string,
+  depth: number,
+  index: number,
+  comparison = false,
+) {
   const start = performance.now()
   const result = normalize(await engine.analyze(fen, depth), fen)
   performance.measure(comparison ? 'stockfish-comparison' : 'stockfish-primary', {
@@ -56,9 +62,10 @@ async function compare(engine: Engine, fen: string, played: Ply, pos: Position) 
   let pair = await search(engine, fen, probe, played.ply - 1, true)
   pos.comparisonDepth = pair.depth
   if (probe < pos.depth) {
-    if (pair.second && pair.scoreType === 'cp' && pair.second.scoreType === 'cp' &&
-        winPercent(pair, played.color) - winPercent(pair.second, played.color) < GREAT_MARGIN / 2)
-      return
+    // A tactical best line can look much weaker in a shallow search. Only
+    // skip verification when both estimates put the runner-up in contention.
+    const best = Math.max(winPercent(pos, played.color), winPercent(pair, played.color))
+    if (pair.second && best - winPercent(pair.second, played.color) < GREAT_MARGIN / 2) return
     pair = await search(engine, fen, pos.depth, played.ply - 1, true)
     pos.comparisonDepth = pair.depth
   }

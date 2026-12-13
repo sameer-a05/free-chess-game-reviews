@@ -28,7 +28,8 @@ export class PositionQueue {
   }
 
   async run(search: (index: number) => Promise<void>) {
-    let cursor = 0, end = 0
+    let cursor = 0,
+      end = 0
     while (true) {
       let index = this.selected.shift()
       if (index === undefined) {
