@@ -2,13 +2,15 @@
 
 Review unlimited finished games in Chrome. Stockfish runs on your device. See how each move changed the evaluation, compare your choice with the engine’s, and jump straight to the moves that changed the game.
 
+**Testing version 1.2.0** · [Install the test build and try a sample game](docs/TESTING.md) · [Privacy](docs/PRIVACY.md)
+
 ![A completed review showing the board, move list, accuracy and evaluation graph](docs/screenshots/mid-game.png)
 
 [See all twelve chess pieces](docs/screenshots/pieces.png) · [View the starting position](docs/screenshots/board.png)
 
 ## Install in Chrome
 
-Extract the **extension ZIP** into a folder you can keep. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. Pin Free Chess Review from Chrome’s Extensions menu for quick access. If you have the source archive, build it first and load `.output/chrome-mv3`.
+For a prebuilt test copy, extract **free-chess-review-1.2.0-chrome.zip** into a folder you can keep. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. Pin Free Chess Review from Chrome’s Extensions menu for quick access. GitHub’s **Code → Download ZIP** contains the source. To install from source, [build it first](#build-and-verify) and load `.output/chrome-mv3`.
 
 ## Automatic reviews on desktop
 

@@ -1,7 +1,5 @@
 # Implementation decisions
 
-- Save two archives per checkpoint because both GitHub GraphQL and REST refused repository creation for this integration.
-
 - Run the extension tests with Playwright Chromium in an isolated persistent profile. Use intercepted site routes to exercise SPA navigation without involving any live board.
 - Keep three verbatim game records from the January 2024 Hikaru monthly archive as a compact fixture. The public game URL has a numeric ID while the Link header can use a UUID.
 - Require a decisive or drawn PGN result or a terminal board. Unfinished scoresheets cannot enter analysis.
@@ -21,7 +19,7 @@
 - On Lichess, retain only the public eight-character game ID. Request metadata with moves suppressed before downloading a PGN for an explicitly completed standard game. Prefix Lichess cache entries with li- to avoid collisions.
 - Keep single-threaded Stockfish as the default for deterministic reviews. Two-thread Lite is opt-in, uses extension-page COOP and COEP and falls back to the single-threaded worker on errors. Reopening a cached review never starts a search.
 - Use Prettier as a one-off development formatter. It is MIT licensed and adds no runtime or build dependency.
-- Distribution uses downloadable archives because the GitHub integration cannot create a repository. The authenticated Cloud download page is a temporary file handoff outside the extension, with no service dependency in the product.
+- Keep generated builds separate from source. The installable Chrome ZIP has its manifest at the root. GitHub’s repository ZIP requires a local build.
 
 ## 1.1 · Interactive analysis
 

@@ -1,6 +1,6 @@
-**Download backups** — GitHub denied creation of both public and private repositories with HTTP 403. No push was possible. To enable a push, create an empty `sameer-a05/free-chess-review` repository and give the connected GitHub integration write access. The full source ZIP includes the Git history. Both source and built extension ZIPs are available for every milestone and stretch item. Save the downloads before this workspace expires.
-
 # Free Chess Review 1.2.0
+
+**Ready for desktop testing** — [Install the Chrome test build and try a sample game](docs/TESTING.md). The source is on [GitHub](https://github.com/sameer-a05/free-chess-game-reviews). There is no Chrome Web Store listing yet.
 
 **What’s new** — Save your Chess.com username once and leave **Auto-review my games** on. Play normally in desktop Chrome. A review opens in a background tab when the public archive confirms your new standard game has ended. Chrome can continue checking for up to ten minutes after the last page signal. Delays are possible. Use **Review my last game** if the game appears later. No live board access or copying moves is required.
 
@@ -16,7 +16,7 @@ All five milestones and seven stretch features are complete. Review finished sta
 
 **Privacy and limits** — No telemetry or developer server. The last-game shortcut searches this month and the previous month on Chess.com. Use PGN for older games. An uploaded scoresheet must include a completed result or a conclusive position. The extension cannot authenticate a self-reported PGN result. Opening coverage, accuracy and tactical labels are estimates. Optional OpenAI explanations use your own key, stored locally without encryption. They may incur costs. Tests simulated permission grants and API responses. No live paid request was made.
 
-**Publication** — The ZIP, listing, privacy statement, icons, third-party notices and screenshots are ready. Chrome Web Store submission still needs a developer account, public URLs for the privacy statement and corresponding GPL source, and submission by the publisher. See [store materials](docs/STORE.md). No store submission was made.
+**Publication** — The ZIP, listing, privacy statement, icons, third-party notices and screenshots are ready. The [privacy statement](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/PRIVACY.md) and GPL source are public. A developer account and publisher submission are still needed. See [store materials](docs/STORE.md). No store submission was made.
 
 ## Verification history
 
