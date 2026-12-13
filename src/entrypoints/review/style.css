@@ -1211,3 +1211,21 @@ dialog .inline {
 .explanation button {
   margin-top: 16px;
 }
+
+/* Next carries the most weight. Alone, it spans the row (for example on Book moves). */
+.coach-actions #review-advance {
+  flex: 1.8;
+}
+.coach-actions #review-advance.wide {
+  flex: 1 1 100%;
+}
+#review-advance.resume {
+  background: linear-gradient(#8fc75a, #5f9a35);
+}
+#start-review:disabled {
+  background: var(--shade);
+  box-shadow: 0 3px 0 #161412;
+  color: var(--muted);
+  text-shadow: none;
+  cursor: progress;
+}

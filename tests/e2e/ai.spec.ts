@@ -19,7 +19,9 @@ test('explanations require an explicit key, host grant and click, and render unt
   await review.locator('#pgn').fill('[SetUp "1"]\n[FEN "7k/5K2/6Q1/8/8/8/8/8 w - - 0 1"]\n\n1. Qg7# 1-0')
   await review.locator('#paste button').click()
   await expect(review.locator('#status')).toHaveText('Analysis complete', { timeout: 30000 })
-  await review.locator('#last').click()
+  // Start Review opens on the first (and here, last) move.
+  await review.locator('#start-review').click()
+  await review.locator('#analysis summary').click()
   await expect(review.locator('#explain')).toBeHidden()
   // Simulate the browser grant UI. Never call a real provider or use a real key.
   await page.locator('#settings summary').click()

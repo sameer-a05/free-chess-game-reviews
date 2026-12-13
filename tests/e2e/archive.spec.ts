@@ -13,8 +13,10 @@ test('validate and persist username, render a real finished game', async ({ cont
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.locator('#validation')).toContainText('✓')
   await page.goto(root + '/review.html?gameId=100122095751&type=live')
-  for (const text of ['Hikaru', 'Goi_Manne', '1-0', 'Nxf7', 'Bxf7#'])
+  for (const text of ['Hikaru', 'Goi_Manne', '1-0'])
     await expect(page.locator('body')).toContainText(text)
+  // The move list shows figurines. Full SAN stays in data and accessible names.
+  for (const san of ['Nxf7', 'Bxf7#']) await expect(page.locator(`[data-san="${san}"]`)).toHaveCount(1)
 })
 test('missing game can retry, change player and use a finished PGN', async ({ page, root, context }) => {
   let calls = 0
@@ -34,5 +36,5 @@ test('missing game can retry, change player and use a finished PGN', async ({ pa
   await expect(page.getByRole('alert')).not.toBeEmpty()
   await page.locator('#pgn').fill('1. f3 e5 2. g4 Qh4# 0-1')
   await page.locator('#paste button').click()
-  await expect(page.locator('body')).toContainText('Qh4#')
+  await expect(page.locator('[data-san="Qh4#"]')).toHaveCount(1)
 })

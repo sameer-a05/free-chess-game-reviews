@@ -4,62 +4,31 @@ import { targets } from '../lib/practice'
 import type { ParsedGame, Ply } from '../lib/pgn'
 import { terminalScore, type Position } from '../lib/analysis'
 import { type ReviewedPly, annotate } from '../lib/types'
-import { DEPTHS, DEPTH_DEEP, LINE_LENGTH } from '../lib/config'
+import { DEPTH_DEEP, LINE_LENGTH } from '../lib/config'
 import { Variation, sanLine } from '../lib/variation'
 import { Explorer } from '../lib/explore'
-import { brand, element, message } from './shared'
-import { graph, drawGraph } from './eval-graph'
+import { element, message } from './shared'
+import { drawGraph } from './eval-graph'
 import { evalBar } from './eval-bar'
-import { player, summary, setPlayers, setMaterial, renderSummary } from './summary'
-import { moveList, numberOf } from './move-list'
+import { setPlayers, setMaterial, renderSummary } from './summary'
+import { moveList } from './move-list'
 import { createBoard } from './board'
 import { icon } from './icons'
-import { renderCoach } from './coach'
+import { renderCoach, type OverlayIntent } from './coach'
 import { connectCoachPicker } from './coach-picker'
+import { layout } from './review-layout'
 
-const controls = `<div class="controls">
-  <button id="first" title="First position (Home)" aria-label="First">${icon('first', 22)}</button>
-  <button id="previous" title="Previous move (←)" aria-label="Previous">${icon('previous', 22)}</button>
-  <button id="next" title="Next move (→)">Next move ${icon('next', 20)}</button>
-  <button id="last" title="Last position (End)" aria-label="Last">${icon('last', 22)}</button>
-  <button id="flip" title="Flip board" aria-label="Flip">${icon('flip', 20)}</button>
-  <label title="Show suggested move arrows"><input id="best" type="checkbox" checked><i></i>Best move</label></div>`
-function layout() {
-  return `<div class="page">
-  <header>${brand}<div class="meta"><span>${icon('time', 16)}<span id="time"></span></span><span>${icon('date', 16)}<span id="date"></span></span>
-    <a id="source" target="_blank" rel="noopener noreferrer" hidden>Game ${icon('link', 15)}</a></div>
-    <button id="practice" hidden>${icon('target')}Practice my mistakes</button>
-    <select id="depth" aria-label="Analysis depth">${Object.entries(DEPTHS)
-      .map(([key, d]) => `<option value="${d}">${key} · ${d}</option>`)
-      .join('')}</select>
-  </header>
-  <div class="body">
-    <section class="play">${player('Black')}
-      <div class="stage"><div id="bar"><b></b></div><div class="frame"><div id="board"></div></div></div>
-      ${player('White')}
-    </section>
-    <div class="insights">
-      <div class="review-head"><h1>${icon('graph', 24)}Game Review</h1><strong class="result"></strong>
-        <div class="progress"><span id="status"></span><progress></progress></div></div>
-      <section class="coach"><button id="coach-picker" aria-haspopup="dialog"></button>
-        <div class="detail" aria-live="polite"><div class="feedback"><h2 id="verdict"></h2><span id="swing"></span></div>
-        <p id="comment"></p><div id="alternatives"></div></div>
-      </section>
-      <div class="advice">
-        <div class="advice-title"><b id="turn-label"></b><small id="search-depth"></small>
-          <button id="deeper" title="Analyze just this position at depth ${DEPTH_DEEP}">${icon('zoom', 15)}Go deeper</button></div>
-        <div class="continuation"><button id="play-reply"></button><span id="pv"></span></div>
-      </div>
-      <section id="variation" hidden><div class="variation-title">${icon('branch')}<b>Variation</b><button id="return-game">${icon('undo', 15)}Back to game</button></div><div class="steps"></div></section>
-      <div class="tabs"><button id="moves-tab" aria-pressed="true">Moves</button><button id="summary-tab" aria-pressed="false">Summary</button>
-        <small id="opening" hidden></small><small id="counter"></small></div>
-      <div class="breakdown">${summary}<div class="moves"></div></div>
-      ${graph}${controls}
-    </div>
-  </div></div>`
+/** Start Review becomes available once this many half-moves have final grades. */
+export const START_READY_PLIES = 10
+const PLAYBACK_MS = 1100
+
+export type ReviewCursor = {
+  index: number
+  variation?: Variation
+  black: boolean
+  guided?: boolean
 }
 
-export type ReviewCursor = { index: number; variation?: Variation; black: boolean }
 export function mountReview(
   game: ParsedGame,
   username: string,
@@ -84,56 +53,89 @@ export function mountReview(
     link.hidden = false
   }
 
+  // ActivePosition: one main-line cursor, an optional private trial branch and
+  // an orientation. OverlayIntent: exactly one of none, explain, best or reply,
+  // cleared on every navigation.
   let black =
     resume?.black ?? Boolean(username && username.toLowerCase() === headers.Black?.toLowerCase())
   let index = resume?.index ?? 0
   let variation = resume?.variation
+  let guided = resume?.guided ?? Boolean(resume && (resume.index || resume.variation))
+  let intent: OverlayIntent = 'none'
   let position: Position | undefined, current: ReviewedPly | undefined
   let targetDepth = depth
   let fen = game.initialFen
   let ply: Ply | undefined
+  let finished = false
+  let shown = ''
+  let playback: ReturnType<typeof setInterval> | undefined
   const positions: Position[] = []
   const moves: ReviewedPly[] = []
   // Results for a requested move can arrive before its neighbors finish.
   // Keep them out of the graph and totals until the contiguous prefix catches up.
   const ready = new Map<number, Position>()
   let prioritize: ((i: number) => void) | undefined
+  const panel = element('.insights')
   const board = createBoard(element('#board'), black, play)
-  const list = moveList(plies, jump)
-  const best = element<HTMLInputElement>('#best')
+  const list = moveList(plies, (n) => {
+    stopPlayback()
+    jump(n)
+  })
   const status = element('#status')
   const progress = element<HTMLProgressElement>('progress')
+  const startButton = element<HTMLButtonElement>('#start-review')
+  const advance = element<HTMLButtonElement>('#review-advance')
+  const explainButton = element<HTMLButtonElement>('#local-explain')
+  const bestButton = element<HTMLButtonElement>('#best')
+  const tryBest = element<HTMLButtonElement>('#try-best')
   const explorer = new Explorer()
   const ai = connectExplanations(() => current)
   const reply = element<HTMLButtonElement>('#play-reply')
+  const requestReply = element<HTMLButtonElement>('#request-reply')
   const deeper = element<HTMLButtonElement>('#deeper')
-  const line = element('#variation')
-  const steps = element('.steps')
   const at = () => variation?.cursor ?? index
   const total = () => variation?.plies.length ?? plies.length
+  const readyCount = () => Math.min(plies.length, START_READY_PLIES)
   progress.max = plies.length + 1
   progress.value = 0
   status.textContent = 'Starting Stockfish…'
   element('.play').classList.toggle('flipped', black)
 
+  function canStart() {
+    return finished || moves.length >= readyCount()
+  }
+  function updateStart() {
+    const enabled = canStart()
+    if (enabled && startButton.disabled) performance.mark('review:start-enabled')
+    startButton.disabled = !enabled
+    startButton.textContent = enabled ? 'Start Review' : 'Preparing review…'
+  }
+  function enterGuided() {
+    if (guided) return
+    guided = true
+    panel.classList.remove('overview')
+  }
+  function showSummary() {
+    stopPlayback()
+    guided = false
+    panel.classList.add('overview')
+    navigate(false)
+    startButton.focus({ preventScroll: true })
+  }
+
   function chart() {
-    drawGraph(positions, moves, variation?.base ?? index, plies.length, jump, { pos: position })
-    element('.graph h2').innerHTML = icon('graph') + (variation ? 'Game graph' : 'Evaluation')
+    drawGraph(positions, moves, variation?.base ?? index, plies.length, jump, {
+      pos: position,
+      overview: !guided,
+    })
+    element('.graph h2').innerHTML = icon('graph', 15) + (variation ? 'Game graph' : 'Evaluation')
   }
-  function tab(report: boolean) {
-    element('.moves').hidden = report
-    element('.counts').hidden = !report
-    element('#moves-tab').setAttribute('aria-pressed', String(!report))
-    element('#summary-tab').setAttribute('aria-pressed', String(report))
-    if (!report) list.select(variation?.base ?? index)
-  }
-  element('#moves-tab').onclick = () => tab(false)
-  element('#summary-tab').onclick = () => tab(true)
 
   // The original index stays put while the variation has its own local cursor.
   function jump(n: number) {
     variation = undefined
     index = Math.max(0, Math.min(plies.length, n))
+    enterGuided()
     navigate()
   }
   function seek(n: number) {
@@ -142,85 +144,161 @@ export function mountReview(
     navigate()
   }
   function play(uci: string) {
+    stopPlayback()
+    // While previewing the better move the board shows the earlier position.
+    if (intent === 'best') return retry(uci)
     variation ??= new Variation(game, index)
     variation.play(uci)
+    enterGuided()
     navigate()
   }
   function retry(uci?: string) {
     if (variation) variation.seek(variation.cursor - 1)
-    else variation = new Variation(game, index - 1)
+    else variation = new Variation(game, Math.max(0, index - 1))
     if (uci) variation.play(uci)
+    enterGuided()
     navigate()
   }
-  function trail() {
-    line.hidden = !variation
-    steps.replaceChildren()
-    if (!variation) return
-    const branch = variation
-    const labels = ['Start', ...branch.plies.map((m) => numberOf(m) + ' ' + m.san)]
-    for (const [i, san] of labels.entries()) {
-      const step = document.createElement('button')
-      step.textContent = san
-      step.dataset.step = String(i)
-      if (i === branch.cursor) step.setAttribute('aria-current', 'step')
-      step.onclick = () => seek(i)
-      steps.append(step)
-    }
-    const active = steps.children[branch.cursor] as HTMLElement
-    steps.scrollLeft = active.offsetLeft - steps.clientWidth / 2 + active.clientWidth / 2
+  function resumeGame() {
+    if (variation) jump(index)
   }
-  function arrows(preview = false) {
-    const alternative = current?.bestMoveUci !== ply?.uci ? current?.bestMoveUci : undefined
-    const suggested =
-      preview || variation ? position?.bestMoveUci : (alternative ?? position?.bestMoveUci)
-    board.annotate(ply?.uci, best.checked ? suggested : undefined, current?.label)
-  }
-  function suggest() {
-    const next = element('#turn-label'),
-      pv = element('#pv')
-    const values = position?.bestMoveUci ? sanLine(fen, position.pv.slice(0, LINE_LENGTH)) : []
-    const color = fen.split(' ')[1] === 'w' ? 'White' : 'Black'
-    next.textContent = ply?.terminal ? 'End of line' : color + ' to move'
-    element('#search-depth').textContent = position?.depth
-      ? 'Stockfish · ' + position.depth + (position.depth < targetDepth ? ' → ' + targetDepth : '')
-      : ''
-    deeper.hidden =
-      Boolean(ply?.terminal) || targetDepth >= DEPTH_DEEP || (position?.depth ?? 0) >= DEPTH_DEEP
-    reply.disabled = !values.length
-    reply.removeAttribute('data-uci')
-    reply.onclick = null
-    pv.textContent = values.slice(1).join('   ')
-    reply.textContent = ply?.terminal
-      ? ply.terminal === 'checkmate'
-        ? 'Checkmate'
-        : 'Draw'
-      : 'Finding a move…'
-    if (values.length && position) {
-      const uci = position.bestMoveUci
-      reply.dataset.uci = uci
-      reply.innerHTML = icon('play', 16) + 'Play ' + values[0]
-      reply.title = 'Play Stockfish’s recommendation for ' + color
-      reply.onclick = () => play(uci)
-    }
-  }
+
   const original = (f: string) => {
     const i = f === game.initialFen ? 0 : plies.findIndex((p) => p.fenAfter === f) + 1
     const pos = i || f === game.initialFen ? (positions[i] ?? ready.get(i)) : undefined
     // A repetition draw belongs to a particular game history, not solely a FEN.
     return variation && pos?.depth === 0 ? undefined : pos
   }
+  function openingAt(n: number) {
+    for (let i = Math.min(n, moves.length); i > 0; i--) {
+      const name = moves[i - 1]?.openingName
+      if (name) return name
+    }
+  }
+  function previousMove() {
+    if (!variation) return plies[index - 2]?.uci
+    return variation.cursor > 1
+      ? variation.plies[variation.cursor - 2]!.uci
+      : plies[variation.base - 1]?.uci
+  }
+
+  /** The optional Analysis drawer: depth, engine line, Go deeper and replies. */
+  function suggest() {
+    const values = position?.bestMoveUci ? sanLine(fen, position.pv.slice(0, LINE_LENGTH)) : []
+    const color = fen.split(' ')[1] === 'w' ? 'White' : 'Black'
+    element('#turn-label').textContent = ply?.terminal ? 'End of line' : color + ' to move'
+    element('#search-depth').textContent = position?.depth
+      ? 'Stockfish · depth ' +
+        position.depth +
+        (position.depth < targetDepth ? ' → ' + targetDepth : '')
+      : ''
+    deeper.hidden =
+      Boolean(ply?.terminal) || targetDepth >= DEPTH_DEEP || (position?.depth ?? 0) >= DEPTH_DEEP
+    element('#pv').textContent = values.join('   ')
+    reply.removeAttribute('data-uci')
+    reply.onclick = null
+    reply.hidden = false
+    reply.disabled = !values.length
+    reply.textContent = ply?.terminal
+      ? ply.terminal === 'checkmate'
+        ? 'Checkmate'
+        : 'Draw'
+      : 'Finding a move…'
+    requestReply.hidden = !values.length
+    requestReply.textContent = 'Show ' + color + '’s best move'
+    requestReply.setAttribute('aria-pressed', String(intent === 'reply'))
+    if (values.length && position) {
+      const uci = position.bestMoveUci
+      reply.dataset.uci = uci
+      reply.innerHTML = icon('play', 15) + 'Play ' + values[0]
+      reply.title = 'Play Stockfish’s recommendation for ' + color
+      reply.onclick = () => {
+        intent = 'none'
+        play(uci)
+      }
+    }
+    const name = current?.openingName ?? openingAt(variation?.base ?? index)
+    const opening = element('#opening')
+    opening.hidden = !name
+    opening.textContent = name ? 'Opening · ' + name : ''
+  }
+
+  /** Show only the actions that help with this move. */
+  function actions() {
+    const grade = current?.displayGrade ?? current?.label
+    const differs = Boolean(current?.bestMoveUci && current.bestMoveUci !== current.uci)
+    const inBook = grade === 'Book'
+    explainButton.hidden =
+      !ply || (inBook && !variation) || ply.terminal === 'draw' || ply.terminal === 'stalemate'
+    explainButton.setAttribute('aria-pressed', String(intent === 'explain'))
+    if (variation) {
+      // Inside a trial line the engine's reply is offered on request.
+      const canReply = Boolean(position?.bestMoveUci && !ply?.terminal)
+      bestButton.hidden = !canReply
+      bestButton.innerHTML = icon('star') + 'Reply'
+      bestButton.title = 'Show the best move for the side to move'
+      bestButton.setAttribute('aria-pressed', String(intent === 'reply'))
+      tryBest.hidden = intent !== 'reply' || !canReply
+      tryBest.innerHTML = icon('play') + 'Play it'
+      advance.innerHTML = icon('undo', 18) + 'Resume'
+      advance.title = 'Return to the game (Escape)'
+      advance.classList.add('resume')
+    } else {
+      bestButton.hidden = !differs || inBook || grade === 'Forced'
+      bestButton.innerHTML = icon('star') + 'Best'
+      bestButton.title = 'Show the better move from the position before'
+      bestButton.setAttribute('aria-pressed', String(intent === 'best'))
+      tryBest.hidden = intent !== 'best' || !differs
+      tryBest.innerHTML = icon('play') + 'Try it'
+      advance.classList.remove('resume')
+      const end = index >= plies.length
+      advance.innerHTML = end
+        ? icon('stats', 18) + 'Summary'
+        : icon('right', 20) + (index ? 'Next' : 'First move')
+      advance.title = end ? 'Back to the game summary' : 'Next move (→)'
+    }
+    advance.classList.toggle('wide', explainButton.hidden && bestButton.hidden && tryBest.hidden)
+  }
+
   function refresh() {
     position = ply?.terminal ? terminalScore(ply) : explorer.lookup(fen, original(fen))
     const before = ply ? explorer.lookup(ply.fenBefore, original(ply.fenBefore)) : undefined
+    const previous = variation
+      ? variation.cursor === 1
+        ? moves[variation.base - 1]
+        : undefined
+      : moves[index - 2]
+    // A main-line grade depends on the grade before it (Book and Miss). Show it
+    // early only once that chain is final, so a visible grade never changes.
+    const chained = variation || index === 1 || Boolean(previous)
     current =
       (!variation && moves[index - 1]) ||
-      (ply && before?.bestMoveUci && position ? annotate(ply, before, position) : undefined)
-    renderCoach(ply, current, position, Boolean(variation), best.checked, () => retry(), retry)
+      (chained && ply && before?.bestMoveUci && position
+        ? annotate(ply, before, position, previous)
+        : undefined)
+    // A best-move preview needs the engine result for the earlier position.
+    if (intent === 'best' && !(current?.bestMoveUci && current.bestMoveUci !== current.uci))
+      intent = 'none'
+    if (intent === 'reply' && (!position?.bestMoveUci || ply?.terminal)) intent = 'none'
+    const preview = intent === 'best' && ply ? ply : undefined
+    const boardFen = preview ? preview.fenBefore : fen
+    const lastMove = preview ? previousMove() : ply?.uci
+    const ended = preview ? false : Boolean(ply?.terminal)
+    // Redraw only when the displayed position changes, so engine updates never
+    // cancel a drag in progress.
+    const key = boardFen + '|' + lastMove + '|' + ended
+    if (key !== shown) {
+      shown = key
+      board.show(boardFen, lastMove, ended)
+    }
+    const arrows = renderCoach(ply, current, position, Boolean(variation), intent, fen)
+    const grade = preview ? undefined : (current?.displayGrade ?? current?.label)
+    board.annotate(lastMove, arrows, grade === 'Forced' ? undefined : grade, intent === 'explain')
     ai.update()
-    arrows()
-    evalBar(position)
+    actions()
+    evalBar(preview ? current?.evalBefore : position)
     suggest()
-    list.select(variation?.base ?? index)
+    if (!variation) list.select(index)
     chart()
   }
 
@@ -248,13 +326,14 @@ export function mountReview(
       reply.removeAttribute('data-uci')
     })
   }
+
   function navigate(interactive = true) {
     targetDepth = depth
+    intent = 'none'
     ply = variation ? variation.plies[variation.cursor - 1] : plies[index - 1]
     fen = variation?.fen ?? ply?.fenAfter ?? game.initialFen
-    board.show(fen, ply?.uci, !!ply?.terminal)
     setMaterial(fen, plies.slice(0, variation?.base ?? index))
-    trail()
+    list.trail(variation, seek)
     element('#counter').textContent = (variation?.base ?? index) + ' / ' + plies.length
     element<HTMLButtonElement>('#previous').disabled = element<HTMLButtonElement>(
       '#first',
@@ -264,22 +343,76 @@ export function mountReview(
     refresh()
     if (interactive) search()
   }
+
+  function overlay(next: OverlayIntent) {
+    stopPlayback()
+    intent = intent === next ? 'none' : next
+    refresh()
+  }
+
+  function stopPlayback() {
+    if (playback === undefined) return
+    clearInterval(playback)
+    playback = undefined
+    const button = element('#playback')
+    button.innerHTML = icon('play', 20)
+    button.setAttribute('aria-label', 'Play moves')
+    button.title = 'Play moves'
+  }
+  function startPlayback() {
+    if (at() >= total()) seek(0)
+    const button = element('#playback')
+    button.innerHTML = icon('pause', 20)
+    button.setAttribute('aria-label', 'Pause')
+    button.title = 'Pause'
+    playback = setInterval(() => {
+      if (at() >= total()) return stopPlayback()
+      seek(at() + 1)
+    }, PLAYBACK_MS)
+  }
+
+  startButton.onclick = () => {
+    if (!canStart()) return
+    jump(Math.max(index, 1))
+    advance.focus({ preventScroll: true })
+  }
+  element('#back-summary').onclick = showSummary
+  advance.onclick = () => {
+    stopPlayback()
+    if (variation) return resumeGame()
+    if (index >= plies.length) return showSummary()
+    seek(at() + 1)
+  }
+  explainButton.onclick = () => overlay('explain')
+  bestButton.onclick = () => overlay(variation ? 'reply' : 'best')
+  requestReply.onclick = () => overlay('reply')
+  tryBest.onclick = () => {
+    const previewing = intent === 'best'
+    const uci = previewing ? current?.bestMoveUci : position?.bestMoveUci
+    intent = 'none'
+    if (!uci) return
+    if (previewing) retry(uci)
+    else play(uci)
+  }
+  element('#retry-ply').onclick = () => {
+    stopPlayback()
+    retry()
+  }
   deeper.onclick = () => {
     targetDepth = DEPTH_DEEP
     suggest()
     search()
   }
-  reply.onmouseenter = () => arrows(true)
-  reply.onmouseleave = () => arrows()
-  best.onchange = () => refresh()
-  element('#return-game').onclick = () => jump(index)
+  element('#playback').onclick = () => (playback === undefined ? startPlayback() : stopPlayback())
+
   const keys: Record<string, () => void> = {
     Home: () => seek(0),
     End: () => seek(total()),
     ArrowLeft: () => seek(at() - 1),
     ArrowRight: () => seek(at() + 1),
     Escape: () => {
-      if (variation) jump(index)
+      if (intent !== 'none') overlay(intent)
+      else if (variation) resumeGame()
     },
   }
   const keyboard = (e: KeyboardEvent) => {
@@ -291,29 +424,39 @@ export function mountReview(
       (e.target as Element)?.matches('select,textarea,input:not([type=checkbox])')
     )
       return
-    if (Object.hasOwn(keys, e.key)) {
-      e.preventDefault()
-      keys[e.key]!()
-    }
+    if (!Object.hasOwn(keys, e.key)) return
+    // The summary stays put until the review can start.
+    if (!guided && (e.key === 'Escape' || !canStart())) return
+    e.preventDefault()
+    stopPlayback()
+    keys[e.key]!()
   }
   document.addEventListener('keydown', keyboard)
   window.addEventListener('resize', chart)
-  element('#first').onclick = keys.Home!
-  element('#previous').onclick = keys.ArrowLeft!
-  element('#next').onclick = keys.ArrowRight!
-  element('#last').onclick = keys.End!
+  const step = (key: string) => () => {
+    stopPlayback()
+    keys[key]!()
+  }
+  element('#first').onclick = step('Home')
+  element('#previous').onclick = step('ArrowLeft')
+  element('#next').onclick = step('ArrowRight')
+  element('#last').onclick = step('End')
   element('#flip').onclick = () => {
     black = !black
     element('.play').classList.toggle('flipped', black)
     board.flip()
-    arrows()
+    refresh()
   }
+  panel.classList.toggle('overview', !guided)
+  updateStart()
+  renderSummary(moves, plies.length)
   navigate(Boolean(resume && (index || variation)))
+
   return {
     moves,
     positions,
     jump,
-    cursor: () => ({ index, variation, black }),
+    cursor: (): ReviewCursor => ({ index, variation, black, guided }),
     registerPriority(fn: (i: number) => void) {
       prioritize = fn
     },
@@ -326,29 +469,33 @@ export function mountReview(
       ready.delete(i)
       positions.push(pos)
       if (i) {
-        const move = annotate(plies[i - 1]!, positions[i - 1]!, pos)
+        const move = annotate(plies[i - 1]!, positions[i - 1]!, pos, moves[i - 2])
         list.annotate(move)
         moves.push(move)
-        renderSummary(moves)
+        renderSummary(moves, plies.length)
       }
       progress.value = i + 1
-      status.textContent = 'Analyzing ' + i + ' / ' + plies.length
+      status.textContent = i + ' of ' + plies.length + ' moves checked'
+      updateStart()
       if (
-        (!variation && index === i) ||
+        (!variation && (index === i || index === i + 1)) ||
         (variation && (fen === plies[i - 1]?.fenAfter || variation.base === i))
       )
         refresh()
       else chart()
     },
-    restore(plies: ReviewedPly[]) {
-      positions.push(plies[0]!.evalBefore, ...plies.map((m) => m.evalAfter))
-      for (const ply of plies) {
-        list.annotate(ply)
-        moves.push(ply)
+    restore(saved: ReviewedPly[]) {
+      positions.push(saved[0]!.evalBefore, ...saved.map((m) => m.evalAfter))
+      for (const move of saved) {
+        list.annotate(move)
+        moves.push(move)
       }
-      renderSummary(moves)
+      renderSummary(moves, plies.length)
+      updateStart()
     },
     done() {
+      finished = true
+      updateStart()
       const exercises = targets(game, moves, username)
       if (exercises.length) {
         element('#practice').hidden = false
@@ -356,9 +503,11 @@ export function mountReview(
       }
       status.innerHTML = icon('check', 16) + 'Analysis complete'
       progress.hidden = true
+      renderSummary(moves, plies.length)
       refresh()
     },
     destroy() {
+      stopPlayback()
       disconnectCoachPicker()
       explorer.cancel()
       board.destroy()

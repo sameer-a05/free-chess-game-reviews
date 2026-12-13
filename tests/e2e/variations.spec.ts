@@ -3,6 +3,7 @@ import { Chess, type Square } from 'chess.js'
 import { DEPTH_QUICK } from '../../src/lib/config'
 import { test, expect } from './extension'
 
+/** Open a finished quick review at the starting position with the Analysis drawer open. */
 async function review(page: Page, root: string, pgn: string) {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(root + '/review.html')
@@ -11,6 +12,9 @@ async function review(page: Page, root: string, pgn: string) {
   await page.locator('#depth').selectOption(String(DEPTH_QUICK))
   await expect(page.locator('#status')).toHaveText('Analysis complete', { timeout: 90000 })
   await expect(page.locator('#board')).toHaveClass(/orientation-white/)
+  await page.locator('#start-review').click()
+  await page.keyboard.press('Home')
+  await page.locator('#analysis summary').click()
 }
 
 async function play(page: Page, from: Square, to: Square, drag = false) {
@@ -48,39 +52,45 @@ async function suggestion(page: Page, position: Chess) {
   return move!
 }
 
+const step = (page: Page, n: number) => page.locator(`.trial [data-step="${n}"]`)
+const resume = (page: Page) => page.locator('#review-advance')
+
 test('explore, follow Stockfish, replace a continuation and restore the recorded game', async ({
   page,
   root,
 }) => {
   test.setTimeout(240000)
   await review(page, root, '1. d4 d5 2. c4 1-0')
-  const step = (n: number) => page.locator(`#variation [data-step="${n}"]`)
-  const current = async (n: number) => expect(step(n)).toHaveAttribute('aria-current', 'step')
+  const current = async (n: number) =>
+    expect(step(page, n)).toHaveAttribute('aria-current', 'step')
   const recorded = page.locator('[data-ply]')
   const original = await recorded.allTextContents()
   expect(original).toHaveLength(3)
   const start = await page.locator('#evaluation').innerText()
-  await expect(page.locator('#return-game')).toBeHidden()
+  await expect(page.locator('.trial')).toHaveCount(0)
+  await expect(resume(page)).not.toContainText('Resume')
 
   const line = new Chess()
   await suggestion(page, line)
   await play(page, 'e2', 'e4', true)
   line.move('e4')
-  await expect(page.locator('#return-game')).toBeVisible()
-  await expect(step(0)).toBeVisible()
+  await expect(resume(page)).toContainText('Resume')
+  await expect(step(page, 0)).toBeVisible()
   await current(1)
-  await expect(step(1)).toContainText('e4')
+  await expect(step(page, 1)).toHaveAttribute('data-san', 'e4')
+  // A trial from the starting position sits above the first game row.
+  await expect(page.locator('.moves > .trial + .pair')).toHaveCount(1)
   await suggestion(page, line)
 
   await play(page, 'e7', 'e5')
   line.move('e5')
   await current(2)
-  await expect(step(2)).toContainText('e5')
+  await expect(step(page, 2)).toHaveAttribute('data-san', 'e5')
   const reply = await suggestion(page, line)
   await page.locator('#play-reply').click()
   line.move(reply.lan)
   await current(3)
-  await expect(step(3)).toContainText(reply.san)
+  await expect(step(page, 3)).toHaveAttribute('data-san', reply.san)
   await suggestion(page, line)
 
   await page.keyboard.press('ArrowLeft')
@@ -93,20 +103,27 @@ test('explore, follow Stockfish, replace a continuation and restore the recorded
   await current(1)
   await page.locator('#next').click()
   await current(2)
-  await step(1).click()
+  await step(page, 1).click()
   await current(1)
   line.undo()
   line.undo()
   await play(page, 'c7', 'c5')
   line.move('c5')
   await current(2)
-  await expect(step(2)).toContainText('c5')
-  await expect(step(3)).toHaveCount(0)
+  await expect(step(page, 2)).toHaveAttribute('data-san', 'c5')
+  await expect(step(page, 3)).toHaveCount(0)
   await expect(page.locator('#next')).toBeDisabled()
   await suggestion(page, line)
 
-  await page.locator('#return-game').click()
-  await expect(page.locator('#return-game')).toBeHidden()
+  // The coach offers the reply on request, then plays it only when asked.
+  await page.locator('#best').click()
+  await expect(page.locator('#verdict')).toContainText('White’s best reply')
+  await expect(page.locator('#board .cg-shapes line')).toHaveCount(1)
+  await expect(step(page, 3)).toHaveCount(0)
+
+  await resume(page).click()
+  await expect(page.locator('.trial')).toHaveCount(0)
+  await expect(page.locator('#board .cg-shapes line')).toHaveCount(0)
   await expect(page.locator('#evaluation')).toHaveText(start)
   await expect(page.locator('#chart')).toHaveAttribute('aria-valuenow', '0')
   await expect(recorded).toHaveText(original)
@@ -119,7 +136,7 @@ test('explore, follow Stockfish, replace a continuation and restore the recorded
   await page.reload()
   await expect(page.locator('#status')).toHaveText('Cached review')
   await expect(recorded).toHaveText(original)
-  await expect(page.locator('#return-game')).toBeHidden()
+  await expect(page.locator('.trial')).toHaveCount(0)
 })
 
 test('a knight underpromotion yields a draw without overwriting the recorded mate', async ({
@@ -132,11 +149,11 @@ test('a knight underpromotion yields a draw without overwriting the recorded mat
   await expect(choice).toBeVisible()
   await choice.locator('[data-promotion="n"]').click()
   await expect(choice).toBeHidden()
-  await expect(page.locator('#variation [data-step="1"]')).toContainText('a8=N')
+  await expect(step(page, 1)).toHaveAttribute('data-san', 'a8=N')
   await expect(page.locator('.detail')).toContainText(/draw|insufficient material/i)
   await expect(page.locator('#evaluation')).toContainText(/0\.0|draw/i)
   await expect(page.locator('#play-reply:visible:enabled')).toHaveCount(0)
-  await page.locator('#return-game').click()
+  await resume(page).click()
   await page.locator('[data-ply="1"]').click()
   await expect(page.locator('.detail')).toContainText('a8=Q#')
   await expect(page.locator('#evaluation')).toContainText('Checkmate, 1-0')
@@ -152,24 +169,27 @@ test('a deeper check applies only to the current position', async ({ page, root 
   await expect(page.locator('#evaluation')).toHaveAttribute('data-depth', '12')
 })
 
-test('moving ahead while the original analysis runs cannot replace an active line', async ({
-  page,
-  root,
-}) => {
+test('a trial started while the original analysis runs keeps its line', async ({ page, root }) => {
   await page.goto(root + '/review.html')
-  await page.locator('#pgn').fill('1. e4 e5 2. Nf3 1-0')
+  await page
+    .locator('#pgn')
+    .fill('1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 1-0')
   await page.locator('#paste button').click()
   await page.locator('#depth').selectOption('12')
-  await page.locator('[data-ply="2"]').click()
-  await play(page, 'b1', 'c3')
-  await expect(page.locator('#variation [data-step="1"]')).toHaveText('2. Nc3')
-  await expect(page.locator('#status')).toHaveText('Analysis complete', { timeout: 30000 })
+  // The board on the summary accepts a move before the review is ready.
+  await play(page, 'd2', 'd4')
+  await expect(page.locator('.insights')).not.toHaveClass(/overview/)
+  await expect(step(page, 1)).toHaveAttribute('data-san', 'd4')
+  await expect(page.locator('#status')).toHaveText('Analysis complete', { timeout: 60000 })
+  await page.locator('#analysis summary').click()
   const position = new Chess()
-  position.loadPgn('1. e4 e5 2. Nc3 *')
+  position.move('d4')
   await suggestion(page, position)
-  await expect(page.locator('#variation [data-step="1"]')).toHaveText('2. Nc3')
-  await page.locator('#return-game').click()
-  await expect(page.locator('[data-ply="2"]')).toHaveAttribute('aria-current', 'step')
+  await expect(step(page, 1)).toHaveAttribute('data-san', 'd4')
+  await expect(step(page, 1)).toHaveAttribute('aria-current', 'step')
+  await resume(page).click()
+  await expect(page.locator('.trial')).toHaveCount(0)
+  await expect(page.locator('#chart')).toHaveAttribute('aria-valuenow', '0')
 })
 
 test('a draw that went unclaimed in the recorded game does not block exploration', async ({
@@ -181,7 +201,7 @@ test('a draw that went unclaimed in the recorded game does not block exploration
   await review(page, root, '1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8 5. e4 1-0')
   await page.locator('[data-ply="8"]').click()
   await play(page, 'd2', 'd4')
-  await expect(page.locator('#variation [data-step="1"]')).toHaveText('5. d4')
+  await expect(step(page, 1)).toHaveText('5. d4')
   const next = new Chess()
   next.move('d4')
   await suggestion(page, next)
