@@ -6,6 +6,7 @@ const names = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: '
 export interface Idea {
   text: string
   arrows: string[]
+  target?: string
 }
 
 // Inspect what this piece can attack if the opponent leaves the position unchanged.
@@ -56,7 +57,12 @@ function idea(board: Chess, move: Move): Idea {
   const [first, second] = useful
   if (direct && first)
     return explain(
-      who + ' checks the king and attacks the ' + first.name + ' on ' + first.square + ' at the same time.',
+      who +
+        ' checks the king and attacks the ' +
+        first.name +
+        ' on ' +
+        first.square +
+        ' at the same time.',
       king,
       first.square,
     )
@@ -75,17 +81,21 @@ function idea(board: Chess, move: Move): Idea {
         )
     }
   }
-  if (first && second)
-    return explain(
-      who + ' forks the ' + first.name + ' on ' + first.square + ' and the ' + second.name + ' on ' + second.square + '.',
-      first.square,
-      second.square,
-    )
-  if (first)
-    return explain(who + ' attacks the ' + first.name + ' on ' + first.square + '.', first.square)
+  if (first) {
+    const target = first.name + ' on ' + first.square
+    const attack = second
+      ? explain(
+          who + ' forks the ' + target + ' and the ' + second.name + ' on ' + second.square + '.',
+          first.square,
+          second.square,
+        )
+      : explain(who + ' attacks the ' + target + '.', first.square)
+    return { ...attack, target }
+  }
   if (move.isKingsideCastle() || move.isQueensideCastle())
     return explain('Castling moves the king off the center files and brings the rook into play.')
-  if (move.promotion) return explain('The pawn promotes to a ' + names[move.promotion] + ' on ' + to + '.')
+  if (move.promotion)
+    return explain('The pawn promotes to a ' + names[move.promotion] + ' on ' + to + '.')
   if (move.isEnPassant()) return explain('The pawn takes en passant and lands on ' + to + '.')
   if (move.captured) return explain(who + ' takes the ' + names[move.captured] + ' on ' + to + '.')
   if (move.before === DEFAULT_POSITION && to === 'e4')
@@ -96,11 +106,18 @@ function idea(board: Chess, move: Move): Idea {
   const rank = color === 'w' ? '1' : '8'
   if ((piece === 'n' || piece === 'b') && from[1] === rank) {
     const kingside = from[0] === 'f' || from[0] === 'g'
-    const castle = next.moves({ square: ('e' + rank) as Square, verbose: true })
-      .find((m) => kingside ? m.isKingsideCastle() : m.isQueensideCastle())
-    if (castle && next.get(((kingside ? 'h' : 'a') + rank) as Square)?.type === 'r')
+    const castle = next
+      .moves({ square: ('e' + rank) as Square, verbose: true })
+      .find((m) => (kingside ? m.isKingsideCastle() : m.isQueensideCastle()))
+    const rook = next.get(((kingside ? 'h' : 'a') + rank) as Square)
+    if (castle && rook?.type === 'r' && rook.color === color)
       return {
-        text: 'Developing the ' + names[piece] + ' clears the way for ' + (kingside ? 'kingside' : 'queenside') + ' castling.',
+        text:
+          'Developing the ' +
+          names[piece] +
+          ' clears the way for ' +
+          (kingside ? 'kingside' : 'queenside') +
+          ' castling.',
         arrows: [castle.lan],
       }
     if (to[1] !== rank) return explain(who + ' develops from the back rank to ' + to + '.')

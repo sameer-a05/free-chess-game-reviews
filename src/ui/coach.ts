@@ -28,8 +28,7 @@ function comment(move: ReviewedPly, played: Idea) {
       const side = reply.move.color === 'w' ? 'White' : 'Black'
       if (reply.move.san.endsWith('#')) return side + ' can now checkmate in one move.'
       if (reply.move.isEnPassant()) return side + ' can capture the pawn en passant.'
-      if (reply.text.includes(' attacks the '))
-        return side + ' can attack the ' + reply.text.split(' attacks the ')[1]
+      if (reply.target) return side + ' can attack the ' + reply.target + '.'
       if (reply.move.captured) return side + ' can capture on ' + reply.move.to + '.'
       if (reply.move.san.endsWith('+')) return side + ' can now give check.'
     }
@@ -46,6 +45,7 @@ export function renderCoach(
   pos: Position | undefined,
   inLine: boolean,
   intent: OverlayIntent,
+  displayedFen?: string,
 ): string[] {
   const title = element('#verdict')
   const copy = element('#comment')
@@ -56,12 +56,13 @@ export function renderCoach(
 
   if (intent === 'best' || intent === 'reply') {
     const best = intent === 'best'
-    const fen = best ? move?.fenBefore : ply?.fenAfter
+    const fen = best ? move?.fenBefore : (displayedFen ?? ply?.fenAfter)
     const uci = best ? move?.bestMoveUci : pos?.bestMoveUci
     const suggestion = fen && uci ? describeMove(fen, uci) : undefined
     if (suggestion) {
       const side = suggestion.move.color === 'w' ? 'White' : 'Black'
-      title.textContent = side + (best ? '’s best move' : '’s best reply') + ' · ' + suggestion.move.san
+      title.textContent =
+        side + (best ? '’s best move' : '’s best reply') + ' · ' + suggestion.move.san
       copy.textContent = suggestion.text
       return [suggestion.move.lan]
     }
@@ -87,7 +88,8 @@ export function renderCoach(
     }
   }
   if (ply.terminal === 'draw' || ply.terminal === 'stalemate') {
-    copy.textContent = ply.terminal === 'draw' ? 'Draw. This ends the line.' : 'Stalemate. The game is drawn.'
+    copy.textContent =
+      ply.terminal === 'draw' ? 'Draw. This ends the line.' : 'Stalemate. The game is drawn.'
     return []
   }
   if (intent === 'explain' && idea) {

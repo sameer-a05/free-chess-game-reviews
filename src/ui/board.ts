@@ -27,7 +27,12 @@ export function createBoard(root: HTMLElement, black: boolean, play: (uci: strin
       duration: BOARD_ANIMATION_MS,
     },
   })
-  api.state.drawable.brushes.explain = { key: 'explain', color: '#f6ad19', opacity: 0.91, lineWidth: 10 }
+  api.state.drawable.brushes.explain = {
+    key: 'explain',
+    color: '#f6ad19',
+    opacity: 0.91,
+    lineWidth: 10,
+  }
   api.state.drawable.brushes.best = { key: 'best', color: '#167951', opacity: 1, lineWidth: 10 }
   const marker = document.createElement('div')
   marker.className = 'move-marker'
@@ -85,10 +90,12 @@ export function createBoard(root: HTMLElement, black: boolean, play: (uci: strin
     })
   }
   function annotate(played?: string, arrows: string[] = [], label?: DisplayGrade, amber = false) {
-    api.setAutoShapes(arrows.map((arrow) => {
-      const [orig, dest] = squares(arrow)
-      return { orig, dest, brush: amber ? 'explain' : 'best' }
-    }))
+    api.setAutoShapes(
+      arrows.map((arrow) => {
+        const [orig, dest] = squares(arrow)
+        return { orig, dest, brush: amber ? 'explain' : 'best' }
+      }),
+    )
     marker.hidden = !label || !played
     if (label && played) {
       const dest = squares(played)[1]
