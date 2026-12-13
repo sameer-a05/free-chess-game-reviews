@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classify, LABELS } from '../src/lib/classify'
+import { classify, displayGrade, LABELS } from '../src/lib/classify'
 
 const move = { legalMoveCount: 15, uci: 'e2e4', bestMoveUci: 'd2d4', winBefore: 50, winAfter: 26 }
 
@@ -54,4 +54,49 @@ it('distinguishes a unique strong move and a sound sacrifice', () => {
   expect(classify({ ...only, sacrifice: true, winBefore: 99 }).label).toBe('Great')
   expect(classify({ ...only, sacrifice: true, secondWin: 40.1 }).label).toBe('Best')
   expect(classify({ ...only, sacrifice: true, legalMoveCount: 1 }).label).toBe('Forced')
+})
+
+describe('Miss display grade', () => {
+  const cp = { scoreType: 'cp' as const }
+  const mate = { scoreType: 'mate' as const }
+  const previous = {
+    ...move, label: 'Mistake' as const, winBefore: 50, winAfter: 35,
+    evalBefore: cp, evalAfter: cp,
+  }
+  const reply = { ...previous, winBefore: 65, winAfter: 50 }
+
+  it.each(['Mistake', 'Blunder', 'Miss'] as const)('detects a returned gift after %s', (grade) => {
+    expect(displayGrade(reply, { ...previous, displayGrade: grade })).toBe('Miss')
+  })
+
+  it('requires an opportunity, a non-best move and the full inaccuracy threshold', () => {
+    expect(displayGrade(reply)).toBe('Mistake')
+    expect(displayGrade(reply, { ...previous, displayGrade: 'Inaccuracy' })).toBe('Mistake')
+    expect(displayGrade({ ...reply, label: 'Best', uci: reply.bestMoveUci }, previous)).toBe('Best')
+    expect(displayGrade({ ...reply, label: 'Inaccuracy', winAfter: 55 }, previous)).toBe('Miss')
+    expect(displayGrade({ ...reply, label: 'Inaccuracy', winAfter: 55.1 }, previous)).toBe('Inaccuracy')
+  })
+
+  it('uses the mover’s pre-gift chances and a five-point tolerance at the boundary', () => {
+    const opponent = { ...previous, winBefore: 40 }
+    expect(displayGrade({ ...reply, winAfter: 55 }, opponent)).toBe('Miss')
+    expect(displayGrade({ ...reply, winAfter: 54.9 }, opponent)).toBe('Mistake')
+    expect(displayGrade({ ...reply, label: 'Blunder', winAfter: 15 }, opponent)).toBe('Blunder')
+  })
+
+  it('distinguishes a returned win from a collapse and preserves the raw label', () => {
+    const missed = { ...reply, label: 'Blunder' as const, winBefore: 90, winAfter: 60 }
+    expect(displayGrade(missed, { ...previous, winBefore: 35 })).toBe('Miss')
+    expect(displayGrade(missed, { ...previous, winBefore: 34 })).toBe('Blunder')
+    expect(missed.label).toBe('Blunder')
+  })
+
+  it('identifies a missed forced mate only when still winning and no mate remains', () => {
+    const missed = { ...reply, evalBefore: mate, label: 'Good' as const, winBefore: 100, winAfter: 95 }
+    expect(displayGrade(missed)).toBe('Miss')
+    expect(displayGrade({ ...missed, evalAfter: mate, winAfter: 100 })).toBe('Good')
+    expect(displayGrade({ ...missed, label: 'Blunder', winAfter: 50 })).toBe('Blunder')
+    expect(displayGrade({ ...missed, winBefore: 0 })).toBe('Good')
+    expect(displayGrade({ ...missed, uci: missed.bestMoveUci, label: 'Best' })).toBe('Best')
+  })
 })

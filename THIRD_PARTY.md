@@ -77,4 +77,4 @@ SOFTWARE.
 
 ## Opening names
 
-[lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) is dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). This package includes a subset of short lines, converted to position keys with chess.js. Run `node scripts/openings.mjs PATH_TO_TSV_DIRECTORY` to regenerate it.
+[lichess-org/chess-openings](https://github.com/lichess-org/chess-openings/tree/48a8c0e733facfdc9a3723fe882e51ec28014074) is dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The five CC0 tables contain 3,865 named lines. This package includes all 3,865 named positions and 4,117 unnamed intermediate positions, keyed by the first four FEN fields using chess.js. Run `node scripts/openings.mjs PATH_TO_TSV_DIRECTORY` to regenerate it.
