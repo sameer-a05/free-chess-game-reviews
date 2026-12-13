@@ -1,8 +1,10 @@
-# Free Chess Review 1.2.0
+# Free Chess Review 1.2.1
 
-**Ready for desktop testing** — [Download the Chrome test build · 1.2.0](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.0-chrome.zip) · [Setup and sample game](docs/TESTING.md). The source is on [GitHub](https://github.com/sameer-a05/free-chess-game-reviews). There is no Chrome Web Store listing yet.
+**Ready for desktop testing** — [Download the Chrome test build · 1.2.1](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.1-chrome.zip) · [Setup and sample game](docs/TESTING.md). The source is on [GitHub](https://github.com/sameer-a05/free-chess-game-reviews). There is no Chrome Web Store listing yet.
 
-**What’s new** — Save your Chess.com username once and leave **Auto-review my games** on. Play normally in desktop Chrome. A review opens in a background tab when the public archive confirms your new standard game has ended. Chrome can continue checking for up to ten minutes after the last page signal. Delays are possible. Use **Review my last game** if the game appears later. No live board access or copying moves is required.
+**What’s new** — Click the portrait beside a move to choose Mira, Jonah, Lin or Theo. The portrait stays selected across reviews in this Chrome profile. [See the four coaches](docs/screenshots/coaches.png) · [Copy the Dots installation prompt](docs/DOTS.md)
+
+**Automatic reviews** — Save your Chess.com username once and leave **Auto-review my games** on. Play normally in desktop Chrome. A review opens in a background tab when the public archive confirms your new standard game has ended. Chrome can continue checking for up to ten minutes after the last page signal. Delays are possible. Use **Review my last game** if the game appears later. No live board access or copying moves is required.
 
 **Mobile** — [Recommended mobile flow](docs/MOBILE.md). The proposed home-screen app checks your newest finished game when you open it. The current ZIP is for desktop Chrome.
 
@@ -10,9 +12,9 @@
 
 All five milestones and seven stretch features are complete. Review finished standard games from Chess.com, Lichess or pasted PGN. Stockfish runs locally with three depth presets, optional two-thread analysis, a replay board, a graph, move labels, accuracy and cached results. Practice mistakes, identify openings and review trends across games.
 
-**Install in Chrome** — Extract the extension ZIP to a permanent folder. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder that contains `manifest.json`. For an existing unpacked installation, replace the contents of the same extension folder and click **Reload**. Refresh open Chess.com tabs after upgrading. Pin the extension and save your Chess.com username. You can still click **Free Review** on a supported game page or paste a finished PGN in the popup.
+**Install in Chrome** — Extract the extension ZIP to a permanent folder. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder that contains `manifest.json`. For an existing unpacked installation, replace the contents of the same extension folder and click **Reload**. Refresh open Chess.com tabs after your game has ended. Chrome’s chooser may hide the files. Verify the folder in Finder or File Explorer and select that same folder in Chrome. Pin the extension and save your Chess.com username. You can still click **Free Review** on a supported game page or paste a finished PGN in the popup.
 
-**Verification** — `npm run verify` passed TypeScript, 178 unit tests, the production build and 23 Playwright tests with the unpacked extension in Chromium. A separate reviewer checked each milestone. Stockfish reached depth 18 at every nonterminal position of the trap, selected Bxf7+ instead of 5.Nxf7 and displayed the final checkmate. The entire review fits 1280 × 800 at start, middle, in a variation and at the end. The browser tests use intercepted routes with real archived games and test fixtures. Real public API responses were downloaded for both sites. A cache hit starts no engine worker.
+**Verification** — `npm run verify` passed TypeScript, 178 unit tests, the production build and 24 Playwright tests with the unpacked extension in Chromium. A separate reviewer checked each milestone. Stockfish reached depth 18 at every nonterminal position of the trap, selected Bxf7+ instead of 5.Nxf7 and displayed the final checkmate. The entire review fits 1280 × 800 at start, middle, in a variation and at the end. The browser tests use intercepted routes with real archived games and test fixtures. Real public API responses were downloaded for both sites. A cache hit starts no engine worker.
 
 **Privacy and limits** — No telemetry or developer server. The last-game shortcut searches this month and the previous month on Chess.com. Use PGN for older games. An uploaded scoresheet must include a completed result or a conclusive position. The extension cannot authenticate a self-reported PGN result. Opening coverage, accuracy and tactical labels are estimates. Optional OpenAI explanations use your own key, stored locally without encryption. They may incur costs. Tests simulated permission grants and API responses. No live paid request was made.
 
@@ -86,3 +88,9 @@ Passed the full suite and independent review. New tests cover delayed publicatio
 ## 1.2.0 · Pre-release package
 
 The public source branch and the test package are separate. The [test build](https://github.com/sameer-a05/free-chess-game-reviews/tree/test-builds) was built from 7cf6102. A fresh installation of the extracted ZIP in Chromium 160 reviewed the sample game from the guide, found the Bxf7+ alternative, played the engine reply and returned to the original checkmate. Reopening the game loaded its cached review. The downloaded copy matched the tested ZIP byte for byte.
+
+## 1.2.1 · Coach portraits and desktop setup
+
+The full verification suite passed with 178 unit tests and 24 Chromium tests. Independent review identified a narrow landscape clipping issue. The move grade and score now wrap, and the extracted ZIP passed the 667 × 320 check. Tested the popup, sample game, coach selection, engine reply, checkmate and saved portrait after a reload in Chromium 160. The picker also updates across tabs and preserves the selected variation.
+
+One manual-review test intermittently failed to find a fixture game with automatic reviews turned off. The flow passed 12 consecutive isolated Chromium checks and the full rerun. The cause remains unconfirmed. No personal Chrome profile was changed.

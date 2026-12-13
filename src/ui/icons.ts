@@ -1,4 +1,5 @@
 const paths = {
+  edit: 'M15 5l4 4M4 20l4-1L20 7a2.83 2.83 0 0 0-4-4L4 15l-1 5Z',
   undo: 'M9 5l-5 5 5 5M4 10h10a5 5 0 0 1 0 10h-3',
   branch: 'M6 5v14m0-6h6a5 5 0 0 0 5-5V5m-3 3 3-3 3 3',
   play: 'M7 4l12 8-12 8Z',

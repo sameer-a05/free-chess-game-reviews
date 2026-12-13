@@ -15,7 +15,7 @@ import { moveList, numberOf } from './move-list'
 import { createBoard } from './board'
 import { icon } from './icons'
 import { renderCoach } from './coach'
-import coach from './coach.svg'
+import { connectCoachPicker } from './coach-picker'
 
 const controls = `<div class="controls">
   <button id="first" title="First position (Home)" aria-label="First">${icon('first', 22)}</button>
@@ -41,7 +41,7 @@ function layout() {
     <div class="insights">
       <div class="review-head"><h1>${icon('graph', 24)}Game Review</h1><strong class="result"></strong>
         <div class="progress"><span id="status"></span><progress></progress></div></div>
-      <section class="coach"><img src="${coach}" alt="">
+      <section class="coach"><button id="coach-picker" aria-haspopup="dialog"></button>
         <div class="detail" aria-live="polite"><div class="feedback"><h2 id="verdict"></h2><span id="swing"></span></div>
         <p id="comment"></p><div id="alternatives"></div></div>
       </section>
@@ -68,6 +68,7 @@ export function mountReview(
   resume?: ReviewCursor,
 ) {
   element('#app').innerHTML = layout()
+  const disconnectCoachPicker = connectCoachPicker()
   const { headers, plies } = game
   setPlayers(headers)
   element('#date').textContent =
@@ -333,6 +334,7 @@ export function mountReview(
       refresh()
     },
     destroy() {
+      disconnectCoachPicker()
       explorer.cancel()
       board.destroy()
       ai.destroy()

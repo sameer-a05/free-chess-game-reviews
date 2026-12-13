@@ -4,7 +4,7 @@
 
 ## Data on your device
 
-- Chrome’s local extension storage holds your saved username, automatic review preference, thread preference and cached reviews. Reviews can contain game identifiers, player names, ratings, game headers, moves, positions, clocks, evaluations, recommended moves, accuracy, a trends summary and search depth.
+- Chrome’s local extension storage holds your saved username, automatic review preference, coach selection, thread preference and cached reviews. Reviews can contain game identifiers, player names, ratings, game headers, moves, positions, clocks, evaluations, recommended moves, accuracy, a trends summary and search depth.
 - The popup and the background worker pass games to the review tab through temporary Chrome session storage. The review tab removes the temporary entry when it reads it. Chrome clears leftover session data when the browser session ends. The extension keeps the PGN text out of the tab URL.
 - Automatic checks use session storage for the saved player, watched game IDs or a Play Online indicator, timestamps, retry timing and IDs already handled. This prevents duplicate tabs. Chrome clears this temporary state when the session ends.
 - The extension stores up to 200 completed reviews. Older reviews may expire sooner to stay within the storage limit. Extension storage does not sync through your Chrome account.

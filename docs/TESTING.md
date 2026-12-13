@@ -1,13 +1,19 @@
-# Try Free Chess Review 1.2.0
+# Try Free Chess Review 1.2.1
 
 Use desktop Chrome. You can try a complete review without a Chess.com account, a subscription or an API key.
 
 ## Install
 
-1. Download [**free-chess-review-1.2.0-chrome.zip**](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.0-chrome.zip) from the [test builds branch](https://github.com/sameer-a05/free-chess-game-reviews/tree/test-builds).
+To let Dots handle installation, [copy this prompt into Dots](DOTS.md). To install manually, follow these steps.
+
+1. Download [**free-chess-review-1.2.1-chrome.zip**](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.1-chrome.zip) from the [test builds branch](https://github.com/sameer-a05/free-chess-game-reviews/tree/test-builds).
 2. Extract the ZIP to a folder you can keep. Open that folder and look for `manifest.json` next to `popup.html`.
 3. Enter `chrome://extensions` in Chrome’s address bar. Turn on **Developer mode**, click **Load unpacked**, and select the folder containing `manifest.json`.
-4. Open Chrome’s extensions menu and pin **Free Chess Review**. Refresh any Chess.com tabs that were open during installation.
+4. Open Chrome’s extensions menu and pin **Free Chess Review**. Wait until any game in progress has ended before refreshing Chess.com tabs.
+
+### Why does the folder look empty?
+
+Chrome asks for a folder and can hide the individual files. In Finder or File Explorer, confirm that `manifest.json`, `popup.html`, `review.html` and the `stockfish` folder are together. In Chrome, select that folder from its parent or click **Select Folder** or **Open** while inside it. If the folder really is empty in Finder or File Explorer, extract the Chrome ZIP again into a fresh folder.
 
 If the folder has `package.json` and `src` instead, you downloaded the source. Use the Chrome ZIP above or [build the extension](../README.md#build-and-verify).
 
@@ -22,6 +28,10 @@ Select the extension icon, paste this completed game into **Paste PGN** and choo
 Once analysis finishes, select **5.Nxf7**. Look for **Blunder** and the suggested **Bxf7+**. Choose **Play Bxf7+ instead** and follow the suggested reply. **Escape** returns to the original mistake. Press **End** to see **Checkmate, 0-1**.
 
 ![Review of the knight capture](screenshots/mid-game.png)
+
+Click the portrait beside the move explanation. Choose **Mira**, **Jonah**, **Lin** or **Theo**. The portrait changes across open reviews and stays selected the next time you use this Chrome profile. The position and Stockfish recommendations stay the same.
+
+![Four coach portraits in the picker](screenshots/coaches.png)
 
 ## Try your own games without copying moves
 

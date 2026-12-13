@@ -2,15 +2,19 @@
 
 Review unlimited finished games in Chrome. Stockfish runs on your device. See how each move changed the evaluation, compare your choice with the engine’s, and jump straight to the moves that changed the game.
 
-**[Download the Chrome test build · 1.2.0](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.0-chrome.zip)** · [Install and try a sample game](docs/TESTING.md) · [Privacy](docs/PRIVACY.md)
+**[Download the Chrome test build · 1.2.1](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.1-chrome.zip)** · [Install and try a sample game](docs/TESTING.md) · [Privacy](docs/PRIVACY.md)
 
 ![A completed review showing the board, move list, accuracy and evaluation graph](docs/screenshots/mid-game.png)
 
-[See all twelve chess pieces](docs/screenshots/pieces.png) · [View the starting position](docs/screenshots/board.png)
+[See all twelve chess pieces](docs/screenshots/pieces.png) · [View the starting position](docs/screenshots/board.png) · [Preview the four coaches](docs/screenshots/coaches.png)
 
 ## Install in Chrome
 
-For a prebuilt test copy, extract **free-chess-review-1.2.0-chrome.zip** into a folder you can keep. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. Pin Free Chess Review from Chrome’s Extensions menu for quick access. GitHub’s **Code → Download ZIP** contains the source. To install from source, [build it first](#build-and-verify) and load `.output/chrome-mv3`.
+Using Dots on your computer? [Copy the installation prompt](docs/DOTS.md) to have it download the build, load the extension in Chrome and verify the popup.
+
+For a prebuilt test copy, extract **free-chess-review-1.2.1-chrome.zip** into a folder you can keep. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. Pin Free Chess Review from Chrome’s Extensions menu for quick access. GitHub’s **Code → Download ZIP** contains the source. To install from source, [build it first](#build-and-verify) and load `.output/chrome-mv3`.
+
+Chrome’s folder chooser can hide files. If you already saw `manifest.json` next to `popup.html` in your file manager, select that folder even if the file names disappear in Chrome.
 
 ## Automatic reviews on desktop
 
@@ -32,6 +36,8 @@ To upgrade an unpacked installation, extract the new ZIP into the same folder, c
 The public archive can lag behind game completion. Use **Retry**, enter the other player’s username or paste the finished PGN. For older games, use the PGN. Variants and unfinished games are unsupported. The extension checks the page URL for a game link and never reads the live board or displays analysis on the site.
 
 ## Read the review
+
+Click the coach’s portrait beside the move explanation to choose Mira, Jonah, Lin or Theo. Your choice applies to all reviews in that Chrome profile. Every coach uses the same Stockfish analysis.
 
 Use **←** and **→** to step through the game, **Home** and **End** to jump to either end, or select a move in the list or graph. Flip the board with the circular arrows. An amber arrow marks the move played. The **Best move** switch controls the green arrow. On a reviewed mistake, green shows what the player could have done instead. Hover the suggested reply to preview the next move. In a variation, green always suggests a move for the side to play.
 

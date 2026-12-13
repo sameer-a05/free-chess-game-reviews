@@ -315,9 +315,48 @@ progress {
   padding: 16px 16px 12px;
   gap: 14px;
 }
-.coach img {
+#coach-picker {
+  position: relative;
+  padding: 0;
+  background: transparent;
   width: 72px;
   flex: none;
+}
+#coach-picker .edit {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--line);
+  color: var(--text);
+  border: 2px solid var(--panel);
+}
+#coach-picker:is(:hover, :focus-visible) .edit {
+  color: var(--ink);
+  background: var(--accent);
+}
+.portrait {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: url('../../ui/coaches.png') no-repeat 0 0 / 200% 200%;
+  --tint: #476655;
+}
+.portrait[data-coach='Jonah'] {
+  background-position: 100% 0;
+  --tint: #395b70;
+}
+.portrait[data-coach='Lin'] {
+  background-position: 0 100%;
+  --tint: #78545a;
+}
+.portrait[data-coach='Theo'] {
+  background-position: 100% 100%;
+  --tint: #72593c;
 }
 .detail {
   flex: 1;
@@ -338,10 +377,12 @@ progress {
   right: calc(100% - 1px);
 }
 .feedback {
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 6px;
 }
 #verdict {
+  flex-wrap: wrap;
   gap: 8px;
   font-size: 18px;
   font-weight: 750;
@@ -772,7 +813,7 @@ progress {
     padding: 9px 12px;
     gap: 10px;
   }
-  .coach img {
+  #coach-picker {
     width: 50px;
   }
   .detail {
@@ -848,11 +889,11 @@ progress {
   }
 }
 @media (max-width: 490px) {
-  .coach img {
-    display: none;
+  #coach-picker {
+    width: 42px;
   }
-  .detail:before {
-    display: none;
+  .feedback {
+    gap: 3px;
   }
   .controls label {
     font-size: 0;
@@ -913,6 +954,70 @@ dialog::backdrop {
 dialog .inline {
   align-items: center;
   justify-content: space-between;
+}
+.coach-dialog {
+  width: min(590px, calc(100vw - 28px));
+  box-shadow: 0 20px 60px #0006;
+}
+.coach-dialog::backdrop {
+  background: #101611b5;
+  backdrop-filter: blur(4px);
+}
+.coach-dialog h2 {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+}
+.coach-dialog .inline button {
+  display: flex;
+  padding: 6px;
+  color: var(--muted);
+  background: transparent;
+}
+.coach-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+@media (max-width: 540px) {
+  .coach-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.coach-options button {
+  position: relative;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 0 0 9px;
+  background: var(--bg);
+  font-size: 16px;
+}
+.coach-options .portrait {
+  background-color: var(--tint);
+  margin: 0 0 2px;
+  box-shadow: inset 0 -14px 20px -14px #0005;
+}
+.coach-options svg {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: var(--accent);
+  color: var(--ink);
+  padding: 2px;
+  border-radius: 50%;
+  stroke-width: 3;
+}
+.coach-options button[aria-pressed='false'] svg {
+  display: none;
+}
+.coach-options button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--ink);
+}
+.coach-dialog p {
+  margin-top: 12px;
 }
 .practice {
   display: grid;

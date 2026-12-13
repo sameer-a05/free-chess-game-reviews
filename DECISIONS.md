@@ -43,3 +43,9 @@
 - Match the exact ID on game pages with a five-minute allowance for post-game redirects. On Play Online, accept new live game finishes only since the watch began. Require the saved player, standard rules, a valid end time and a completed PGN.
 - Use a background tab to avoid interrupting a rematch. Deduplicate across tabs and worker suspension using temporary session markers, cached games and serialized requests. A manual click during an automatic lookup reuses the open review.
 - Recommend automatic archive import on mobile app launch or resume. The phone’s share menu can provide precise game selection later. See docs/MOBILE.md.
+
+## 1.2.1 · Coach portraits
+
+- Bundle four original portraits with the extension so they work offline. Mira is the default. The portrait button opens a native dialog so keyboard navigation and Escape work without moving the board.
+- Save the chosen name in local extension storage and update open review tabs. The choice has no effect on Stockfish, move explanations or review records.
+- Give desktop assistants an explicit link to the packaged extension and directions to verify the manifest in the file manager before using Chrome’s folder picker.
