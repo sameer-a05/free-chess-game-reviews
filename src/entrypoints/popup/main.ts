@@ -111,9 +111,16 @@ async function profile(review: boolean) {
     validation.textContent = '✓ Username saved'
     if (review) {
       last.textContent = 'Finding last game…'
+      const fetchStart = performance.now()
       const game = await lastGame(name)
-      if (!game) throw new Error('No finished games in the last two months. You can paste a PGN below.')
-      await openReview({ pgn: game.pgn, url: game.url, timeClass: game.time_class })
+      if (!game)
+        throw new Error('No finished games in the last two months. You can paste a PGN below.')
+      await openReview({
+        pgn: game.pgn,
+        url: game.url,
+        timeClass: game.time_class,
+        fetchMs: performance.now() - fetchStart,
+      })
     }
   } catch (error) {
     validation.className = ''

@@ -3,6 +3,7 @@ import '../../ui/shared.css'
 import './style.css'
 import { DEPTH_STANDARD, NAME } from '../../lib/config'
 import { findGame } from '../../lib/chesscom-api'
+import type { Transfer } from '../../lib/review-tabs'
 import { getUsername } from '../../lib/storage'
 import { parsePgn, type ParsedGame } from '../../lib/pgn'
 import { parseGameUrl } from '../../lib/game-id'
@@ -37,7 +38,7 @@ function recovery(reason: string, player?: string) {
     void start(undefined, element<HTMLTextAreaElement>('#pgn').value)
   }
 }
-type Transfer = { pgn: string; url?: string; timeClass?: string }
+
 async function takeTransfer(): Promise<Transfer | undefined> {
   const ticket = params.get('ticket')
   if (!ticket) return
@@ -62,11 +63,13 @@ async function start(player?: string, pgn?: string) {
       const old = await previousPgn(id)
       if (old) data = { pgn: old }
     }
+    const fetchStart = performance.now()
     if (!data && id.startsWith('li-')) data = await exportLichess(id.slice(3))
     if (!data) {
       if (id.startsWith('pgn-'))
         return recovery('That review is no longer cached. Paste the game again.')
-      if (!(player || username)) return recovery('Enter a player’s username or paste a completed game.')
+      if (!(player || username))
+        return recovery('Enter a player’s username or paste a completed game.')
       const game = await findGame(player || username, id)
       if (!game)
         return recovery(
@@ -75,6 +78,13 @@ async function start(player?: string, pgn?: string) {
         )
       data = { pgn: game.pgn, url: game.url, timeClass: game.time_class }
     }
+    // Session-local measurements only. Do not include PGN, URL, or player names.
+    performance.mark('review:import', {
+      detail: {
+        archiveWaitMs: data.archiveWaitMs,
+        fetchMs: data.fetchMs ?? (data.url && !transfer ? performance.now() - fetchStart : 0),
+      },
+    })
     const game = {
       ...parsePgn(data.pgn),
       pgn: id.startsWith('pgn-') ? data.pgn : undefined,
@@ -83,7 +93,8 @@ async function start(player?: string, pgn?: string) {
     }
     history.replaceState(null, '', '?gameId=' + id)
     // A manual review can still be computing when the next archive check fires.
-    if (/^\d+$/.test(id)) void browser.storage.session.set({ ['opened:' + id]: true }).catch(() => {})
+    if (/^\d+$/.test(id))
+      void browser.storage.session.set({ ['opened:' + id]: true }).catch(() => {})
     void review(game, username, id, DEPTH_STANDARD)
   } catch (e) {
     recovery(message(e), player)
@@ -99,19 +110,26 @@ async function review(
   singleOnly = false,
   resume?: ReviewCursor,
 ) {
+  const started = performance.now()
   const cancel = new AbortController()
   const ui = mountReview(game, username, depth, game.url, resume)
+  const close = () => {
+    cancel.abort()
+    ui.destroy()
+  }
+  window.addEventListener('pagehide', close, { once: true, signal: cancel.signal })
+  performance.measure('review:layout', { start: started })
   const select = element<HTMLSelectElement>('#depth')
   select.value = String(depth)
   select.onchange = () => {
-    cancel.abort()
-    ui.destroy()
+    close()
     void review(game, username, id, Number(select.value), undefined, false, ui.cursor())
   }
   let threaded = false
   try {
     if (cached) {
       ui.restore(cached.plies)
+      performance.measure('review:cached', { start: started })
       ui.done()
       element('#status').textContent = 'Cached review'
       history.replaceState(null, '', '?gameId=' + id)
@@ -124,7 +142,20 @@ async function review(
         (await browser.storage.local.get('threaded')).threaded,
     )
     if (cancel.signal.aborted) return
-    await analyze(game, depth, ui.accept, cancel.signal, threaded)
+    await analyze(
+      game,
+      depth,
+      (pos, i) => {
+        ui.accept(pos, i)
+        if (i === 1) performance.measure('review:first', { start: started })
+        if (i === Math.min(game.plies.length, 10))
+          performance.measure('review:first-ten', { start: started })
+      },
+      cancel.signal,
+      threaded,
+    )
+    if (cancel.signal.aborted) return
+    performance.measure('review:final', { start: started })
     const record: Review = { ...game, plies: ui.moves, accuracy: accuracy(ui.moves), depth }
     try {
       await saveReview(id, record)
@@ -137,7 +168,7 @@ async function review(
     }
   } catch (e) {
     if (cancel.signal.aborted) return
-    ui.destroy()
+    close()
     if (threaded) {
       console.warn('Retrying with single-threaded Stockfish.')
       void review(game, username, id, depth, undefined, true, ui.cursor())

@@ -45,10 +45,17 @@ async function tick(target?: Target) {
   // Save before fetching so a suspended worker can recover on the next alarm.
   state.nextCheck = now + AUTO_INTERVAL_SECONDS
   await persist(state)
-  const since = Math.max(now - AUTO_LOOKBACK_SECONDS, Math.min(...state.watches.map((w) => w.since)))
+  const since = Math.max(
+    now - AUTO_LOOKBACK_SECONDS,
+    Math.min(...state.watches.map((w) => w.since)),
+  )
   try {
-    const ids = new Set(state.watches.flatMap((w) => (w.target === 'online' ? [] : [w.target.gameId])))
+    const ids = new Set(
+      state.watches.flatMap((w) => (w.target === 'online' ? [] : [w.target.gameId])),
+    )
+    const requestedAt = Date.now()
     const games = await recentGames(username, since, now, ids)
+    const fetchMs = Date.now() - requestedAt
     for (const game of games) {
       const ref = parseGameUrl(game.url)
       if (!ref) continue
@@ -69,7 +76,17 @@ async function tick(target?: Target) {
           continue
         }
         if ((await enabledUsername()) !== username) return
-        await openReview({ pgn: game.pgn, url: game.url, timeClass: game.time_class }, false)
+        await openReview(
+          {
+            pgn: game.pgn,
+            url: game.url,
+            timeClass: game.time_class,
+            fetchMs,
+            // Time from the recorded finish to the successful poll, including any alarm delay.
+            archiveWaitMs: Math.max(0, requestedAt - game.end_time * 1000),
+          },
+          false,
+        )
       }
       markOpened(state, ref.gameId)
       await persist(state)

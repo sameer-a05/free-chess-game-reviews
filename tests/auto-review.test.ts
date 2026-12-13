@@ -71,14 +71,20 @@ it('serializes concurrent page signals and never includes the PGN in a tab URL',
   const target = new URL(details.url)
   expect(target.searchParams.get('gameId')).toBe(live.gameId)
   expect(target.searchParams.has('pgn')).toBe(false)
-  expect(session['transfer:' + target.searchParams.get('ticket')]).toMatchObject({ pgn: record.pgn })
+  expect(session['transfer:' + target.searchParams.get('ticket')]).toMatchObject({
+    pgn: record.pgn,
+    fetchMs: 0,
+    archiveWaitMs: 0,
+  })
   advance(AUTO_INTERVAL_SECONDS + 1)
   await checkGames()
   expect(fetcher).toHaveBeenCalledTimes(2)
   expect(open).toHaveBeenCalledOnce()
 })
 it('waits for a long Retry-After and retries without any further page signals', async () => {
-  fetcher.mockResolvedValueOnce(new Response(null, { status: 429, headers: { 'retry-after': '150' } }))
+  fetcher.mockResolvedValueOnce(
+    new Response(null, { status: 429, headers: { 'retry-after': '150' } }),
+  )
   await checkGames(live)
   advance(149)
   await checkGames()
@@ -87,6 +93,8 @@ it('waits for a long Retry-After and retries without any further page signals', 
   advance(150)
   await checkGames()
   expect(open).toHaveBeenCalledOnce()
+  const ticket = new URL(open.mock.calls[0]![0].url).searchParams.get('ticket')
+  expect(session['transfer:' + ticket]).toMatchObject({ archiveWaitMs: 150000, fetchMs: 0 })
   expect(session.autoState?.watches).toHaveLength(0)
 })
 it('does not flood a failing API or retry beyond the grace period', async () => {

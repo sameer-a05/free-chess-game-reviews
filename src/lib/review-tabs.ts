@@ -38,11 +38,16 @@ export async function focusReview(id: string) {
   }
 }
 
+export interface Transfer {
+  pgn: string
+  url?: string
+  timeClass?: string
+  fetchMs?: number
+  archiveWaitMs?: number
+}
+
 // Pass each PGN to its own tab without putting the moves in history.
-export async function openReview(
-  data: { pgn: string; url?: string; timeClass?: string },
-  active = true,
-) {
+export async function openReview(data: Transfer, active = true) {
   const params = new URLSearchParams()
   if (data.url) {
     const game = parseGameUrl(data.url)
