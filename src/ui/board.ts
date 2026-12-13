@@ -1,10 +1,9 @@
 import { Chess } from 'chess.js'
 import { Chessground } from 'chessground'
 import type { Key } from 'chessground/types'
-import type { DrawShape } from 'chessground/draw'
 import { BOARD_ANIMATION_MS } from '../lib/config'
 import { badge } from './summary'
-import type { Label } from '../lib/classify'
+import type { DisplayGrade } from '../lib/classify'
 import 'chessground/assets/chessground.base.css'
 import './pieces.css'
 import './board.css'
@@ -28,7 +27,12 @@ export function createBoard(root: HTMLElement, black: boolean, play: (uci: strin
       duration: BOARD_ANIMATION_MS,
     },
   })
-  api.state.drawable.brushes.played = { key: 'played', color: '#ea912d', opacity: 0.85, lineWidth: 9 }
+  api.state.drawable.brushes.explain = {
+    key: 'explain',
+    color: '#f6ad19',
+    opacity: 0.91,
+    lineWidth: 10,
+  }
   api.state.drawable.brushes.best = { key: 'best', color: '#167951', opacity: 1, lineWidth: 10 }
   const marker = document.createElement('div')
   marker.className = 'move-marker'
@@ -85,17 +89,13 @@ export function createBoard(root: HTMLElement, black: boolean, play: (uci: strin
       },
     })
   }
-  function annotate(played?: string, best?: string, label?: Label) {
-    const shapes: DrawShape[] = []
-    if (played) {
-      const [orig, dest] = squares(played)
-      shapes.push({ orig, dest, brush: 'played' })
-    }
-    if (best && best !== played) {
-      const [orig, dest] = squares(best)
-      shapes.push({ orig, dest, brush: 'best' })
-    }
-    api.setAutoShapes(shapes)
+  function annotate(played?: string, arrows: string[] = [], label?: DisplayGrade, amber = false) {
+    api.setAutoShapes(
+      arrows.map((arrow) => {
+        const [orig, dest] = squares(arrow)
+        return { orig, dest, brush: amber ? 'explain' : 'best' }
+      }),
+    )
     marker.hidden = !label || !played
     if (label && played) {
       const dest = squares(played)[1]
