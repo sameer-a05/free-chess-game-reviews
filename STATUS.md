@@ -1,6 +1,6 @@
 # Free Chess Review 1.2.0
 
-**Ready for desktop testing** — [Install the Chrome test build and try a sample game](docs/TESTING.md). The source is on [GitHub](https://github.com/sameer-a05/free-chess-game-reviews). There is no Chrome Web Store listing yet.
+**Ready for desktop testing** — [Download the Chrome test build · 1.2.0](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.0-chrome.zip) · [Setup and sample game](docs/TESTING.md). The source is on [GitHub](https://github.com/sameer-a05/free-chess-game-reviews). There is no Chrome Web Store listing yet.
 
 **What’s new** — Save your Chess.com username once and leave **Auto-review my games** on. Play normally in desktop Chrome. A review opens in a background tab when the public archive confirms your new standard game has ended. Chrome can continue checking for up to ten minutes after the last page signal. Delays are possible. Use **Review my last game** if the game appears later. No live board access or copying moves is required.
 
@@ -81,3 +81,8 @@ The visual review and full test suite passed. Chromium confirmed that the starti
 ## 1.2 · Automatic Chess.com reviews
 
 Passed the full suite and independent review. New tests cover delayed publication after leaving the site, duplicate tabs, opening a game while an archive check is pending, saving a username during play, settings changes, service worker state, incomplete games, month boundaries and rate limits. An additional Chromium check replayed the URL and finish time of a completed January 2024 game. The browser fetched the real Chess.com profile and monthly archive and automatically selected Hikaru vs. Goi_Manne, game 100122095751. No live match was played.
+
+
+## 1.2.0 · Pre-release package
+
+The public source branch and the test package are separate. The [test build](https://github.com/sameer-a05/free-chess-game-reviews/tree/test-builds) was built from 7cf6102. A fresh installation of the extracted ZIP in Chromium 160 reviewed the sample game from the guide, found the Bxf7+ alternative, played the engine reply and returned to the original checkmate. Reopening the game loaded its cached review. The downloaded copy matched the tested ZIP byte for byte.

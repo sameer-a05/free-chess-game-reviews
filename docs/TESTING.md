@@ -4,7 +4,7 @@ Use desktop Chrome. You can try a complete review without a Chess.com account, a
 
 ## Install
 
-1. Download **free-chess-review-1.2.0-chrome.zip** from the test package. Repository maintainers can find it under [GitHub Releases](https://github.com/sameer-a05/free-chess-game-reviews/releases) while signed in. Draft assets are visible only to people with write access.
+1. Download [**free-chess-review-1.2.0-chrome.zip**](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.0-chrome.zip) from the [test builds branch](https://github.com/sameer-a05/free-chess-game-reviews/tree/test-builds).
 2. Extract the ZIP to a folder you can keep. Open that folder and look for `manifest.json` next to `popup.html`.
 3. Enter `chrome://extensions` in Chrome’s address bar. Turn on **Developer mode**, click **Load unpacked**, and select the folder containing `manifest.json`.
 4. Open Chrome’s extensions menu and pin **Free Chess Review**. Refresh any Chess.com tabs that were open during installation.

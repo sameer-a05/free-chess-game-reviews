@@ -2,7 +2,7 @@
 
 Review unlimited finished games in Chrome. Stockfish runs on your device. See how each move changed the evaluation, compare your choice with the engine’s, and jump straight to the moves that changed the game.
 
-**Testing version 1.2.0** · [Install the test build and try a sample game](docs/TESTING.md) · [Privacy](docs/PRIVACY.md)
+**[Download the Chrome test build · 1.2.0](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.0-chrome.zip)** · [Install and try a sample game](docs/TESTING.md) · [Privacy](docs/PRIVACY.md)
 
 ![A completed review showing the board, move list, accuracy and evaluation graph](docs/screenshots/mid-game.png)
 
