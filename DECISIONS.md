@@ -49,3 +49,9 @@
 - Bundle four original portraits with the extension so they work offline. Mira is the default. The portrait button opens a native dialog so keyboard navigation and Escape work without moving the board.
 - Save the chosen name in local extension storage and update open review tabs. The choice has no effect on Stockfish, move explanations or review records.
 - Give desktop assistants an explicit link to the packaged extension and directions to verify the manifest in the file manager before using Chrome’s folder picker.
+
+## 1.3 · Review redesign
+
+- Measure three public finished games with 40, 80 and 110 half-moves. Use a fresh browser profile per run. Compare against the unmodified 1.2.1 package. Keep all measurement local.
+- Accept final position results by index and publish a contiguous prefix for grades. Grade readiness depends on both adjacent positions and on the preceding grade. Never count a trial in the recorded game.
+- Preserve the raw engine label separately from one display grade. Retain one mainline cursor, a private trial branch and an orientation. Only one overlay can be active at a time, chosen from none, explain, best and reply.

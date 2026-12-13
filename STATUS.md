@@ -1,3 +1,21 @@
+# Free Chess Review · 1.3 in progress
+
+[Implementation plan](docs/NEXT_SESSION.md) · [Last installable build, 1.2.1](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.1-chrome.zip)
+
+**Checkpoint 1.** Captured nine cold runs of 1.2.1. The working branches are `v13/engine`, `v13/grades`, `v13/panel` and `v13/tactics`. Integration and verification happen on main. Resume with M1, the worker pool. No 1.3 package yet.
+
+### Standard depth 18 baseline
+
+| Real game length | Searches (including comparisons) | First 10 plies, median | Final, median | Final, slowest |
+| --- | ---: | ---: | ---: | ---: |
+| 40 half-moves | 62 (21) | 13.65 s | 88.84 s | 97.38 s |
+| 80 half-moves | 113 (32) | 5.95 s | 99.11 s | 100.36 s |
+| 110 half-moves | 163 (52) | 14.41 s | 185.24 s | 185.87 s |
+
+The same three completed January 2024 games ran three times each in new Chromium profiles on a cloud AMD EPYC 9V74 with three logical processors visible and a two-CPU quota. Times start at PGN submission and exclude network delays. Position difficulty matters. 1.2.1 has no Start Review button, so its first-ten figure is when the tenth result was delivered. See [raw timings and per-position depths](docs/benchmarks/1.2.1.jsonl). Run `node scripts/benchmark.mjs` after building to repeat.
+
+---
+
 # Free Chess Review 1.2.1
 
 **Ready for desktop testing** — [Download the Chrome test build · 1.2.1](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.1-chrome.zip) · [Setup and sample game](docs/TESTING.md). The source is on [GitHub](https://github.com/sameer-a05/free-chess-game-reviews). There is no Chrome Web Store listing yet.
