@@ -1,162 +1,104 @@
-import { Chess } from 'chess.js'
-import { GREAT_MARGIN } from '../lib/config'
 import type { Position } from '../lib/analysis'
 import type { Ply } from '../lib/pgn'
 import type { ReviewedPly } from '../lib/types'
+import { describeMove, type Idea } from '../lib/tactics'
 import { formatEval } from '../lib/eval-math'
-import { opening } from '../lib/opening'
 import { numberOf } from './move-list'
 import { badge } from './summary'
 import { element } from './shared'
-import { icon } from './icons'
 
-const names = { p: 'pawn', n: 'knight', r: 'rook', b: 'bishop', q: 'queen', k: 'king' }
-function description(move: ReviewedPly, position = move.evalAfter) {
-  if (move.terminal === 'checkmate') return formatEval(move.evalAfter) + '. The king has no escape.'
-  if (move.terminal === 'draw') return 'Draw. This position ends the line.'
-  if (move.terminal === 'stalemate') return 'Stalemate. There are no legal moves, so the game is drawn.'
-  const afterReply = new Chess(move.fenAfter)
-  const reply = afterReply.move(position.bestMoveUci)
-  const responder = move.color === 'w' ? 'Black' : 'White'
-  const played = new Chess(move.fenBefore).move(move.uci)
-  if (reply.san.endsWith('#'))
-    return responder + ' can deliver checkmate immediately with ' + reply.san + '.'
-  if (move.note) return 'Missed win. ' + move.bestSan + ' kept the advantage.'
-  if (move.label === 'Forced') return 'The only legal move in this position.'
-  if (move.label === 'Brilliant')
-    return 'A strong sacrifice. Taking the ' + names[played.piece] + ' does not refute the idea.'
-  if (move.label === 'Great')
-    return (
-      'The only strong choice. The next option was at least ' +
-      GREAT_MARGIN +
-      ' win percentage points worse.'
-    )
-  if (move.uci !== move.bestMoveUci) {
-    if (reply.isEnPassant())
-      return responder + ' can capture the pawn en passant with ' + reply.san + '.'
-    const target = afterReply
-      .board()
-      .flat()
-      .find(
-        (piece) =>
-          piece &&
-          piece.color === move.color &&
-          (piece.type === 'q' || piece.type === 'r') &&
-          afterReply.attackers(piece.square, reply.color).includes(reply.to),
-      )
-    if (target) {
-      const check = move.bestSan.endsWith('+') ? ' ' + move.bestSan + ' would give check.' : ''
-      return (
-        'After ' +
-        reply.san +
-        ', the ' +
-        names[reply.promotion ?? reply.piece] +
-        ' attacks the ' +
-        names[target.type] +
-        ' on ' +
-        target.square +
-        '.' +
-        check
-      )
+export type OverlayIntent = 'none' | 'explain' | 'best' | 'reply'
+
+function comment(move: ReviewedPly, played: Idea) {
+  const grade = move.displayGrade ?? move.label
+  if (grade === 'Book') return (move.openingName ?? 'Opening theory') + '. ' + played.text
+  if (grade === 'Forced') return 'Only legal move. ' + played.text
+  if (move.terminal) return played.text
+  if (grade === 'Miss')
+    return move.evalBefore.scoreType === 'mate' && move.evalAfter.scoreType !== 'mate'
+      ? 'There was a forced mate here. Try to find the first move.'
+      : 'This lets a chance slip away. See how you could have used it.'
+  if (grade === 'Brilliant') return 'A strong sacrifice. ' + played.text
+  if (grade === 'Great') return played.text
+
+  // Describe the consequence without revealing the suggested move.
+  if (move.bestMoveUci !== move.uci) {
+    const reply = describeMove(move.fenAfter, move.evalAfter.bestMoveUci)
+    if (reply) {
+      const side = reply.move.color === 'w' ? 'White' : 'Black'
+      if (reply.move.san.endsWith('#')) return side + ' can now checkmate in one move.'
+      if (reply.move.isEnPassant()) return side + ' can capture the pawn en passant.'
+      if (reply.text.includes(' attacks the '))
+        return side + ' can attack the ' + reply.text.split(' attacks the ')[1]
+      if (reply.move.captured) return side + ' can capture on ' + reply.move.to + '.'
+      if (reply.move.san.endsWith('+')) return side + ' can now give check.'
     }
-    if (reply.captured)
-      return (
-        responder +
-        ' can take the ' +
-        names[reply.captured] +
-        ' on ' +
-        reply.to +
-        ' with ' +
-        reply.san +
-        '.'
-      )
-    if (reply.san.endsWith('+')) return responder + ' can give check with ' + reply.san + '.'
-    if (move.winBefore - move.winAfter > 0)
-      return 'Stockfish prefers ' + move.bestSan + '. Try it to compare the two positions.'
+    if (grade === 'Blunder' || grade === 'Mistake' || grade === 'Inaccuracy')
+      return 'There was a stronger move here. Compare the two positions with Best.'
   }
-  if (played.isKingsideCastle() || played.isQueensideCastle())
-    return 'Castling moves the king to safety and brings the rook into play.'
-  if (played.san.endsWith('+')) return 'Check! ' + responder + ' must deal with the threat to the king.'
-  if (played.isEnPassant()) return 'The pawn captures en passant and lands on ' + played.to + '.'
-  if (played.captured)
-    return (
-      'The ' + names[played.piece] + ' takes the ' + names[played.captured] + ' on ' + played.to + '.'
-    )
-  if (move.uci === move.bestMoveUci)
-    return 'Stockfish agrees. Play out the best reply below to see how the line continues.'
-  return 'Try another move from the same position to compare the result.'
+  return played.text
 }
 
+/** Return only the arrows requested for this position. Rendering never plays a move. */
 export function renderCoach(
   ply: Ply | undefined,
   move: ReviewedPly | undefined,
   pos: Position | undefined,
   inLine: boolean,
-  showBest: boolean,
-  retry: () => void,
-  replace: (uci: string) => void,
-) {
-  const title = element('#verdict'),
-    copy = element('#comment'),
-    actions = element('#alternatives')
+  intent: OverlayIntent,
+): string[] {
+  const title = element('#verdict')
+  const copy = element('#comment')
   const meta = element('#swing')
-  const book = element('#opening')
-  const name = ply && opening(ply)
-  book.hidden = !name
-  book.textContent = name ? 'Book · ' + name : ''
-  book.title = name ?? ''
-  actions.replaceChildren()
-  title.replaceChildren()
-  meta.textContent = ''
+  const score = intent === 'best' ? move?.evalBefore : pos
+  meta.textContent = score ? formatEval(score) : ''
+  meta.title = 'Evaluation from White’s perspective'
+
+  if (intent === 'best' || intent === 'reply') {
+    const best = intent === 'best'
+    const fen = best ? move?.fenBefore : ply?.fenAfter
+    const uci = best ? move?.bestMoveUci : pos?.bestMoveUci
+    const suggestion = fen && uci ? describeMove(fen, uci) : undefined
+    if (suggestion) {
+      const side = suggestion.move.color === 'w' ? 'White' : 'Black'
+      title.textContent = side + (best ? '’s best move' : '’s best reply') + ' · ' + suggestion.move.san
+      copy.textContent = suggestion.text
+      return [suggestion.move.lan]
+    }
+  }
+
   if (!ply) {
-    title.textContent = inLine ? 'Try a different move' : 'Let’s review your game'
+    title.textContent = inLine ? 'Try another move' : 'Starting position'
     copy.textContent = inLine
-      ? 'Drag a piece or click two squares. I’ll check your move and suggest a reply.'
-      : 'Step through the game or move any piece to explore a different line.'
-    return
+      ? 'Move a piece to explore a different line.'
+      : 'Step through the game or try a move on the board.'
+    return []
   }
-  const stem = numberOf(ply) + ' ' + ply.san
-  title.textContent = stem
+  title.textContent = numberOf(ply) + ' ' + ply.san
+  const idea = describeMove(ply.fenBefore, ply.uci)
   if (move) {
-    title.insertAdjacentHTML('afterbegin', badge(move.label))
-    const verdict = document.createElement('span')
-    verdict.className = move.label
-    verdict.textContent = move.label
-    title.append(verdict)
-    copy.textContent = description(move, pos)
-    meta.textContent = formatEval(move.evalBefore) + ' → ' + formatEval(move.evalAfter)
-    meta.title = 'Move review at depth ' + move.evalBefore.depth + ' from White’s perspective'
+    const grade = move.displayGrade ?? move.label
+    if (grade !== 'Forced') {
+      title.insertAdjacentHTML('afterbegin', badge(grade))
+      const verdict = document.createElement('span')
+      verdict.className = grade
+      verdict.textContent = grade
+      title.append(verdict)
+    }
+  }
+  if (ply.terminal === 'draw' || ply.terminal === 'stalemate') {
+    copy.textContent = ply.terminal === 'draw' ? 'Draw. This ends the line.' : 'Stalemate. The game is drawn.'
+    return []
+  }
+  if (intent === 'explain' && idea) {
+    copy.textContent = idea.text
+    return idea.arrows
+  }
+  if (move && idea) {
+    const opening = move.openingName && move.displayGrade !== 'Book' ? move.openingName + '. ' : ''
+    copy.textContent = opening + comment(move, idea)
   } else {
-    copy.textContent =
-      ply.terminal === 'checkmate' && pos
-        ? formatEval(pos)
-        : ply.terminal
-          ? 'Draw'
-          : 'Checking this move with Stockfish…'
+    copy.textContent = ply.terminal === 'checkmate' ? 'Checkmate.' : 'Checking this move…'
   }
-  const again = document.createElement('button')
-  again.id = 'retry-ply'
-  again.innerHTML = icon('undo', 15) + 'Retry'
-  again.title = 'Return to the position before this move'
-  again.onclick = retry
-  actions.append(again)
-  if (showBest && move && move.bestMoveUci !== move.uci) {
-    const best = document.createElement('button')
-    best.id = 'try-best'
-    best.textContent = 'Play ' + move.bestSan + ' instead'
-    best.onclick = () => replace(move.bestMoveUci)
-    actions.append(best)
-  }
-  if (move) {
-    const delta = document.createElement('small')
-    delta.textContent =
-      (ply.color === 'w' ? 'White' : 'Black') +
-      ' ' +
-      Math.round(move.winBefore) +
-      '% → ' +
-      Math.round(move.winAfter) +
-      '%'
-    delta.title = 'Estimated win chance before and after'
-    actions.append(delta)
-  }
+  return []
 }
