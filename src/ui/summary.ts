@@ -93,27 +93,31 @@ export function setMaterial(fen: string, history: Ply[]) {
     element(balance > 0 ? '#White .captured' : '#Black .captured').append(' +' + Math.abs(balance))
 }
 
-export function renderSummary(moves: ReviewedPly[], totalPlies = moves.length) {
+/** Counts reconcile per side: graded + forced + pending = that side's half-moves. */
+export function renderSummary(moves: ReviewedPly[], game: Ply[]) {
   const graded = moves.filter(Boolean)
-  const complete = graded.length === totalPlies
+  const complete = graded.length === game.length
   const { white, black } = accuracy(graded)
   const forced: string[] = []
+  let pending = 0
   for (const [idx, side] of sides.entries()) {
-    const plies = graded.filter((move) => move.color === (idx === 0 ? 'w' : 'b'))
+    const color = idx === 0 ? 'w' : 'b'
+    const plies = graded.filter((move) => move.color === color)
     const score = plies.length ? (idx === 0 ? white : black).toFixed(1) : '–'
     element(`#${side} .accuracy b`).textContent = score
     element(`#accuracy-${side}`).textContent = score
-    const { counts, forced: only } = gradeCounts(graded, graded, idx === 0 ? 'w' : 'b')
-    if (only) forced.push(side + ' ' + only)
+    const result = gradeCounts(graded, game, color)
+    pending += result.pending
+    if (result.forced) forced.push(side + ' ' + result.forced)
     for (const grade of DISPLAY_GRADES) {
       const cell = element(`#count-${grade} b:nth-of-type(${idx + 1})`)
-      cell.textContent = plies.length || complete ? String(counts[grade]) : '–'
+      cell.textContent = plies.length || complete ? String(result.counts[grade]) : '–'
     }
   }
   const note = element('.summary-note')
   note.hidden = complete && !forced.length
   note.textContent = [
-    !complete && 'Accuracy and counts so far',
+    !complete && 'Accuracy and counts so far · ' + pending + ' moves still being checked',
     forced.length && 'Only legal move · ' + forced.join(', '),
   ]
     .filter(Boolean)

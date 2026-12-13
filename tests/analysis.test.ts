@@ -42,6 +42,11 @@ describe('position queue', () => {
     expect(workerCount(NaN, 110)).toBe(1)
     expect(workerCount(24, 2)).toBe(1)
     expect(workerCount(24, 10, 2)).toBe(2)
+    // Device memory decides the ceiling: 6 lanes at 8 GB, 4 unknown or mid, 2 at 4 GB.
+    expect([4, 8, 12, 16].map((cores) => workerCount(cores, 110, undefined, 8))).toEqual([3, 6, 6, 6])
+    expect(workerCount(16, 110, undefined, 6)).toBe(4)
+    expect(workerCount(16, 110, undefined, 4)).toBe(2)
+    expect(workerCount(16, 110, undefined, NaN)).toBe(4)
   })
 
   it('moves both sides of a selected move ahead of unstarted work, even inside a chunk', async () => {

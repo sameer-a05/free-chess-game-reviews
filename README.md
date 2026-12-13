@@ -2,7 +2,7 @@
 
 Review unlimited finished games in Chrome. Stockfish runs on your device. See how each move changed the evaluation, compare your choice with the engine’s, and jump straight to the moves that changed the game.
 
-**[Download the Chrome test build · 1.2.1](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.1-chrome.zip)** · [Install and try a sample game](docs/TESTING.md) · [Privacy](docs/PRIVACY.md)
+**[Download the Chrome test build · 1.3.0](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.3.0-chrome.zip)** · [Install and try a sample game](docs/TESTING.md) · [Privacy](docs/PRIVACY.md)
 
 ![A completed review showing the board, move list, accuracy and evaluation graph](docs/screenshots/mid-game.png)
 
@@ -12,7 +12,7 @@ Review unlimited finished games in Chrome. Stockfish runs on your device. See ho
 
 Using Dots on your computer? [Copy the installation prompt](docs/DOTS.md) to have it download the build, load the extension in Chrome and verify the popup.
 
-For a prebuilt test copy, extract **free-chess-review-1.2.1-chrome.zip** into a folder you can keep. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. Pin Free Chess Review from Chrome’s Extensions menu for quick access. GitHub’s **Code → Download ZIP** contains the source. To install from source, [build it first](#build-and-verify) and load `.output/chrome-mv3`.
+For a prebuilt test copy, extract **free-chess-review-1.3.0-chrome.zip** into a folder you can keep. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. Pin Free Chess Review from Chrome’s Extensions menu for quick access. GitHub’s **Code → Download ZIP** contains the source. To install from source, [build it first](#build-and-verify) and load `.output/chrome-mv3`.
 
 Chrome’s folder chooser can hide files. If you already saw `manifest.json` next to `popup.html` in your file manager, select that folder even if the file names disappear in Chrome.
 

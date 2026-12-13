@@ -1,18 +1,65 @@
-# Free Chess Review · 1.3 in progress
+# Free Chess Review 1.3.0
 
-[Implementation plan](docs/NEXT_SESSION.md) · [Last installable build, 1.2.1](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.1-chrome.zip)
+**Ready for desktop testing** · [Download the Chrome test build · 1.3.0](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.3.0-chrome.zip) · [Setup and sample game](docs/TESTING.md) · [Install with Dots](docs/DOTS.md) · SHA-256 `2028082967a9c17005fe97c321eb1076be37133a05b57fce2c4b73045dbaf169`
 
-**M1 · Worker scheduling.** The first verification run passed 178 unit and 24 Chromium tests. The isolated background check also passed cancellation on depth changes and position prioritization. Added ten scheduler tests and tightened screening for tactical candidates. Rechecking with the grade changes. Timing the finished UI follows integration. Current work is on main and v13/flow.
+No Chrome Web Store submission was made.
 
-### Standard depth 18 baseline
+## What changed on screen
 
-| Real game length | Searches (including comparisons) | First 10 plies, median | Final, median | Final, slowest |
-| --- | ---: | ---: | ---: | ---: |
-| 40 half-moves | 62 (21) | 13.65 s | 88.84 s | 97.38 s |
-| 80 half-moves | 113 (32) | 5.95 s | 99.11 s | 100.36 s |
-| 110 half-moves | 163 (52) | 14.41 s | 185.24 s | 185.87 s |
+- **Summary first.** When a game loads, the summary appears at once: graph, both players, accuracy and the ten grade rows (Brilliant through Blunder). It fills in live, with "so far" and the number of moves still being checked. **Start Review** turns green when the first ten half-moves have final grades. A cached game opens with Start Review already active.
+- **One calm coach panel.** Each move gets one grade and one coach message, with **Explain**, **Best** and **Next**. Only the useful buttons show, so a Book move shows only Next. There are no automatic arrows. **Best** shows the better move from the position before, with one green arrow, and **Try it** plays it as a trial line. **Explain** draws amber arrows for what the move attacks; on 41.Qh6+ these are the check and the d6 pawn.
+- **Variations inside the move list.** A trial line appears indented under the move it branches from. Next becomes a green **Resume**, and Resume or Escape returns to the exact move and board orientation. Trial lines never change the saved review.
+- **Book, Miss and figurines.** 1.e4 is now Book. The opening index has 3,865 named positions plus 4,117 positions between them, with no eight-move cutoff. Miss means failing to punish the opponent's error. The move list uses figurine notation, filled for White and outlined for Black (♘f3).
+- **Analysis drawer.** Depth, the engine line, Go deeper, the best reply and the optional OpenAI explanation sit in a collapsed **Analysis** drawer.
 
-The same three completed January 2024 games ran three times each in new Chromium profiles on a cloud AMD EPYC 9V74 with three logical processors visible and a two-CPU quota. Times start at PGN submission and exclude network delays. Position difficulty matters. 1.2.1 has no Start Review button, so its first-ten figure is when the tenth result was delivered. See [raw timings and per-position depths](docs/benchmarks/1.2.1.jsonl). Run `node scripts/benchmark.mjs` after building to repeat.
+![Summary](docs/screenshots/summary.png)
+![Guided review with Best](docs/screenshots/variation.png)
+
+More screenshots: [1920 × 1080 summary](docs/screenshots/summary-desktop-1080.png) · [1920 × 1080 review](docs/screenshots/review-desktop-1080.png) · [mid-game](docs/screenshots/mid-game.png) · [phone portrait](docs/screenshots/review-portrait.png) · [phone landscape](docs/screenshots/review-landscape.png)
+
+## Speed: before and after
+
+Standard depth 18 on the same three real games, 3 cold runs each in fresh Chromium profiles. Machine: AMD Ryzen 5 5600, 12 logical processors (`navigator.hardwareConcurrency` = 12), 32 GB. Times start at PGN submission and exclude network delays.
+
+| Game | 1.2.1 final, median (slowest) | **1.3.0 final, median (slowest)** | 1.3.0 summary visible | 1.3.0 Start Review active, median (slowest) | 1.3.0 searches |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 40 half-moves | 113.7 s (126.7 s) | **33.1 s (36.1 s)** | 0.08 s | 4.4 s (4.9 s) | 69–70 |
+| 80 half-moves (typical) | 123.8 s (140.8 s) | **21.6 s (22.1 s)** | 0.10 s | 3.0 s (3.1 s) | 119–120 |
+| 110 half-moves (long) | 221.7 s (230.5 s) | **33.4 s (44.9 s)** | 0.11 s | 6.8 s (7.4 s) | 180–184 |
+
+On this machine all targets were met: summary under 1 s, Start Review under 10 s, typical game under 30 s, long game under 45 s. The slowest long-game run, 44.9 s, was just inside the limit. Every non-terminal position reached depth 18. Raw data: [1.2.1](docs/benchmarks/1.2.1-ryzen.jsonl) · [1.3.0](docs/benchmarks/1.3.0.jsonl). Repeat with `node scripts/benchmark.mjs` after `npm run build`.
+
+The 40-move game is slower than the 80-move one because its positions are harder. **Speed depends on the machine.** Chrome uses (logical processors − 1) analysis lanes, up to 6 when it reports at least 8 GB of memory, 4 otherwise, and 2 at 4 GB or less. A 4-core laptop will be noticeably slower than these numbers. The earlier cloud baseline, with 2 CPUs, is in [1.2.1.jsonl](docs/benchmarks/1.2.1.jsonl).
+
+**Where the speed came from:** analysis lanes running in parallel, front to back (M1), plus a fix this session. All lanes had been queuing behind one shared comparison search for Great and Brilliant, which was busy 85–90% of the time. Each lane now has its own.
+
+## Remaining limitations
+
+- **Memory while analyzing.** Each Stockfish worker uses about 145 MB. During a review Chrome uses about 1.2 GB more with 4 lanes and 1.7 GB more with 6. It all goes away when the review finishes, about 30 s here.
+- **Unchecked moves.** If you jump far ahead before analysis reaches a move, the coach says "Checking this move…" until the moves before it are graded. Book and Miss depend on the previous move, so a grade shown early could otherwise change later.
+- **Phone landscape.** Narrow landscape stacks the board above the panel and scrolls vertically. It is usable, but it doesn't fit on one screen like the desktop layout.
+- **Screen readers.** The coach bubble is a live region and can be re-announced when engine results update.
+- **Labels are estimates.** Book, Miss, Great and Brilliant follow documented local rules. They don't claim to match Chess.com exactly.
+
+## Verification
+
+`npm run verify` passed: TypeScript, 215 unit tests, the production build and 26 Chromium tests with the unpacked extension. The tests cover:
+
+- the summary-first flow, Start Review, Back without restarting, and a cached review opening on the summary with no engine worker
+- Best, Try it, Reply, Explain arrows and stale-arrow clearing
+- inline trial lines with Resume and Escape, knight underpromotion, and unclaimed draws
+- layouts at 1280 × 800, 1920 × 1080, 390 × 844 and 844 × 390
+
+Trap regression: 3...Nd4 is Book, 4.Nxe5 is a Mistake, 5.Nxf7 is a Blunder with Bxf7+ as the best move, 4...Qg5 is Great, and the final position shows Checkmate, 0-1. The ZIP was extracted fresh, the manifest checked as version 1.3.0, and a complete depth-18 review ran from the extracted folder.
+
+An independent read-only reviewer checked the integration. Their findings were fixed before release:
+- a grade could change after Go deeper or a trial preview
+- the summary board accepted moves
+- Back kept the trial line
+- Resume didn't restore orientation and scroll
+- the pending count was missing
+
+The intermittent manual-archive lookup failure noted in 1.2.1 did not recur in the three full runs this session. Its cause is still unconfirmed.
 
 ---
 

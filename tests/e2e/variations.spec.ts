@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 import { Chess, type Square } from 'chess.js'
 import { DEPTH_QUICK } from '../../src/lib/config'
 import { test, expect } from './extension'
@@ -171,16 +172,22 @@ test('a deeper check applies only to the current position', async ({ page, root 
 
 test('a trial started while the original analysis runs keeps its line', async ({ page, root }) => {
   await page.goto(root + '/review.html')
-  await page
-    .locator('#pgn')
-    .fill('1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 1-0')
+  await page.locator('#pgn').fill(readFileSync('tests/fixtures/benchmark/40.pgn', 'utf8'))
   await page.locator('#paste button').click()
   await page.locator('#depth').selectOption('12')
-  // The board on the summary accepts a move before the review is ready.
+  // The summary board is view-only: a move there neither starts a line nor the review.
   await play(page, 'd2', 'd4')
-  await expect(page.locator('.insights')).not.toHaveClass(/overview/)
+  await expect(page.locator('.insights')).toHaveClass(/overview/)
+  await expect(page.locator('.trial')).toHaveCount(0)
+  await expect(page.locator('.summary-note')).toContainText('still being checked')
+  await page.locator('#start-review').click({ timeout: 60000 })
+  await page.keyboard.press('Home')
+  await play(page, 'd2', 'd4')
   await expect(step(page, 1)).toHaveAttribute('data-san', 'd4')
-  await expect(page.locator('#status')).toHaveText('Analysis complete', { timeout: 60000 })
+  // Flip inside the line. Resume restores the orientation and the original move.
+  await page.locator('#flip').click()
+  await expect(page.locator('#board')).toHaveClass(/orientation-black/)
+  await expect(page.locator('#status')).toHaveText('Analysis complete', { timeout: 90000 })
   await page.locator('#analysis summary').click()
   const position = new Chess()
   position.move('d4')
@@ -189,7 +196,15 @@ test('a trial started while the original analysis runs keeps its line', async ({
   await expect(step(page, 1)).toHaveAttribute('aria-current', 'step')
   await resume(page).click()
   await expect(page.locator('.trial')).toHaveCount(0)
+  await expect(page.locator('#board')).toHaveClass(/orientation-white/)
   await expect(page.locator('#chart')).toHaveAttribute('aria-valuenow', '0')
+  // Back from a trial line leaves it, and the summary board stays on the game.
+  await page.locator('[data-ply="2"]').click()
+  await play(page, 'g1', 'f3')
+  await expect(page.locator('.trial')).toHaveCount(1)
+  await page.locator('#back-summary').click()
+  await expect(page.locator('.trial')).toHaveCount(0)
+  await expect(page.locator('.summary-note')).toBeHidden()
 })
 
 test('a draw that went unclaimed in the recorded game does not block exploration', async ({

@@ -117,10 +117,13 @@ export function mountReview(
   }
   function showSummary() {
     stopPlayback()
+    // Back leaves any trial line, exactly like Resume.
+    if (variation) restoreTrialView()
+    variation = undefined
     guided = false
     panel.classList.add('overview')
     navigate(false)
-    startButton.focus({ preventScroll: true })
+    if (!startButton.disabled) startButton.focus({ preventScroll: true })
   }
 
   function chart() {
@@ -145,22 +148,42 @@ export function mountReview(
   }
   function play(uci: string) {
     stopPlayback()
+    // The summary board is view-only (see refresh); ignore a stray callback.
+    if (!guided) return
     // While previewing the better move the board shows the earlier position.
     if (intent === 'best') return retry(uci)
-    variation ??= new Variation(game, index)
+    if (!variation) {
+      saveTrialView()
+      variation = new Variation(game, index)
+    }
     variation.play(uci)
-    enterGuided()
     navigate()
   }
   function retry(uci?: string) {
     if (variation) variation.seek(variation.cursor - 1)
-    else variation = new Variation(game, Math.max(0, index - 1))
+    else {
+      saveTrialView()
+      variation = new Variation(game, Math.max(0, index - 1))
+    }
     if (uci) variation.play(uci)
     enterGuided()
     navigate()
   }
+  // Resume returns to the exact orientation and move-list scroll position.
+  let trialView: { black: boolean; scroll: number } | undefined
+  function saveTrialView() {
+    trialView = { black, scroll: element('.moves').scrollTop }
+  }
+  function restoreTrialView() {
+    if (trialView && trialView.black !== black) flip()
+  }
   function resumeGame() {
-    if (variation) jump(index)
+    if (!variation) return
+    const view = trialView
+    restoreTrialView()
+    jump(index)
+    if (view) element('.moves').scrollTop = view.scroll
+    trialView = undefined
   }
 
   const original = (f: string) => {
@@ -258,24 +281,39 @@ export function mountReview(
       advance.title = end ? 'Back to the game summary' : 'Next move (→)'
     }
     advance.classList.toggle('wide', explainButton.hidden && bestButton.hidden && tryBest.hidden)
+    // Keep keyboard focus in the panel when the focused action disappears.
+    const focused = document.activeElement
+    if (focused instanceof HTMLElement && focused.closest('.coach-actions') && focused.hidden)
+      advance.focus({ preventScroll: true })
+  }
+
+  /** A recorded move's grade, built only from the game analysis (never from
+   * Explorer or Go deeper results) and only once the grade before it is final,
+   * because Book and Miss depend on it. A grade on screen never changes. */
+  function gameGrade(): ReviewedPly | undefined {
+    if (!index) return
+    if (moves[index - 1]) return moves[index - 1]
+    const previous = moves[index - 2]
+    if (index > 1 && !previous) return
+    const before = positions[index - 1] ?? ready.get(index - 1)
+    const after = ply?.terminal ? terminalScore(ply) : (positions[index] ?? ready.get(index))
+    if (!ply || !before?.bestMoveUci || !after) return
+    return annotate(ply, before, after, previous)
+  }
+  /** A trial move is graded only at the selected depth, never from the quick preview. */
+  function trialGrade(before: Position | undefined): ReviewedPly | undefined {
+    if (!variation || !ply || !before?.bestMoveUci || !position) return
+    if (before.depth < depth || (!ply.terminal && position.depth < depth)) return
+    const first = variation.cursor === 1
+    const previous = first ? moves[variation.base - 1] : undefined
+    if (first && variation.base > 0 && !previous) return
+    return annotate(ply, before, position, previous)
   }
 
   function refresh() {
     position = ply?.terminal ? terminalScore(ply) : explorer.lookup(fen, original(fen))
     const before = ply ? explorer.lookup(ply.fenBefore, original(ply.fenBefore)) : undefined
-    const previous = variation
-      ? variation.cursor === 1
-        ? moves[variation.base - 1]
-        : undefined
-      : moves[index - 2]
-    // A main-line grade depends on the grade before it (Book and Miss). Show it
-    // early only once that chain is final, so a visible grade never changes.
-    const chained = variation || index === 1 || Boolean(previous)
-    current =
-      (!variation && moves[index - 1]) ||
-      (chained && ply && before?.bestMoveUci && position
-        ? annotate(ply, before, position, previous)
-        : undefined)
+    current = variation ? trialGrade(before) : gameGrade()
     // A best-move preview needs the engine result for the earlier position.
     if (intent === 'best' && !(current?.bestMoveUci && current.bestMoveUci !== current.uci))
       intent = 'none'
@@ -283,7 +321,8 @@ export function mountReview(
     const preview = intent === 'best' && ply ? ply : undefined
     const boardFen = preview ? preview.fenBefore : fen
     const lastMove = preview ? previousMove() : ply?.uci
-    const ended = preview ? false : Boolean(ply?.terminal)
+    // The summary board is view-only until the player starts the review.
+    const ended = preview ? false : Boolean(ply?.terminal) || !guided
     // Redraw only when the displayed position changes, so engine updates never
     // cancel a drag in progress.
     const key = boardFen + '|' + lastMove + '|' + ended
@@ -441,15 +480,18 @@ export function mountReview(
   element('#previous').onclick = step('ArrowLeft')
   element('#next').onclick = step('ArrowRight')
   element('#last').onclick = step('End')
-  element('#flip').onclick = () => {
+  function flip() {
     black = !black
     element('.play').classList.toggle('flipped', black)
     board.flip()
+  }
+  element('#flip').onclick = () => {
+    flip()
     refresh()
   }
   panel.classList.toggle('overview', !guided)
   updateStart()
-  renderSummary(moves, plies.length)
+  renderSummary(moves, plies)
   navigate(Boolean(resume && (index || variation)))
 
   return {
@@ -472,7 +514,7 @@ export function mountReview(
         const move = annotate(plies[i - 1]!, positions[i - 1]!, pos, moves[i - 2])
         list.annotate(move)
         moves.push(move)
-        renderSummary(moves, plies.length)
+        renderSummary(moves, plies)
       }
       progress.value = i + 1
       status.textContent = i + ' of ' + plies.length + ' moves checked'
@@ -490,7 +532,7 @@ export function mountReview(
         list.annotate(move)
         moves.push(move)
       }
-      renderSummary(moves, plies.length)
+      renderSummary(moves, plies)
       updateStart()
     },
     done() {
@@ -503,7 +545,7 @@ export function mountReview(
       }
       status.innerHTML = icon('check', 16) + 'Analysis complete'
       progress.hidden = true
-      renderSummary(moves, plies.length)
+      renderSummary(moves, plies)
       refresh()
     },
     destroy() {

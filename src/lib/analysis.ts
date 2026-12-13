@@ -86,22 +86,26 @@ export async function analyze(
   signal?.throwIfAborted()
   const count = game.plies.length + 1
   const queue = new PositionQueue(count)
-  const size = threaded ? 1 : workerCount(navigator.hardwareConcurrency, count, options.workers)
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory
+  const size = threaded
+    ? 1
+    : workerCount(navigator.hardwareConcurrency, count, options.workers, memory)
   const positions: Position[] = new Array(count)
   const workers: Engine[] = []
-  let comparison: Engine | undefined
   let published = 0
   let stopped = false
   function stop() {
     if (stopped) return
     stopped = true
     for (const worker of workers) worker.dispose()
-    comparison?.dispose()
   }
 
   async function run() {
     const worker = new Engine(1, threaded)
     workers.push(worker)
+    // Each lane owns its comparison session. A lane still waits for its own
+    // comparison, so at most one search per lane runs at a time.
+    let comparison: Engine | undefined
     await queue.run(async (i) => {
       signal?.throwIfAborted()
       const last = game.plies[i - 1]
@@ -112,9 +116,10 @@ export async function analyze(
         throw new Error('Stockfish stopped before the selected depth. Please retry.')
       const played = game.plies[i]
       if (played && played.legalMoveCount > 1 && played.uci === pos.bestMoveUci) {
-        // Share one comparison worker between lanes; keep its hash isolated.
-        // A lane waits here so comparisons never increase active concurrency.
-        comparison ??= new Engine(2, threaded, COMPARISON_HASH_MB)
+        if (!comparison) {
+          comparison = new Engine(2, threaded, COMPARISON_HASH_MB)
+          workers.push(comparison)
+        }
         await compare(comparison, fen, played, pos)
       }
       if (stopped) return

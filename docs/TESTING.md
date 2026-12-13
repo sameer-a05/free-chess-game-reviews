@@ -1,4 +1,4 @@
-# Try Free Chess Review 1.2.1
+# Try Free Chess Review 1.3.0
 
 Use desktop Chrome. You can try a complete review without a Chess.com account, a subscription or an API key.
 
@@ -6,7 +6,7 @@ Use desktop Chrome. You can try a complete review without a Chess.com account, a
 
 To let Dots handle installation, [copy this prompt into Dots](DOTS.md). To install manually, follow these steps.
 
-1. Download [**free-chess-review-1.2.1-chrome.zip**](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.1-chrome.zip) from the [test builds branch](https://github.com/sameer-a05/free-chess-game-reviews/tree/test-builds).
+1. Download [**free-chess-review-1.3.0-chrome.zip**](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.3.0-chrome.zip) from the [test builds branch](https://github.com/sameer-a05/free-chess-game-reviews/tree/test-builds).
 2. Extract the ZIP to a folder you can keep. Open that folder and look for `manifest.json` next to `popup.html`.
 3. Enter `chrome://extensions` in Chrome’s address bar. Turn on **Developer mode**, click **Load unpacked**, and select the folder containing `manifest.json`.
 4. Open Chrome’s extensions menu and pin **Free Chess Review**. Wait until any game in progress has ended before refreshing Chess.com tabs.
@@ -25,7 +25,9 @@ Select the extension icon, paste this completed game into **Paste PGN** and choo
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3# 0-1
 ```
 
-Once analysis finishes, select **5.Nxf7**. Look for **Blunder** and the suggested **Bxf7+**. Choose **Play Bxf7+ instead** and follow the suggested reply. **Escape** returns to the original mistake. Press **End** to see **Checkmate, 0-1**.
+The game summary appears right away and fills in while Stockfish works. When **Start Review** turns green, click it. Select **5.Nxf7** in the move list and look for **Blunder**. Click **Best** to see **Bxf7+** on the board from the position before the mistake, then **Try it**. The trial line appears under move 4 in the list. Click **Reply** to see Black's best answer. **Resume** or **Escape** returns to the original mistake. Press **End** to see **Checkmate, 0-1**, and **Summary** to go back to the counts.
+
+![Game summary](screenshots/summary.png)
 
 ![Review of the knight capture](screenshots/mid-game.png)
 
