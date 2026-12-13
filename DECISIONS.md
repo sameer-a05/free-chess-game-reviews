@@ -55,3 +55,9 @@
 - Measure three public finished games with 40, 80 and 110 half-moves. Use a fresh browser profile per run. Compare against the unmodified 1.2.1 package. Keep all measurement local.
 - Accept final position results by index and publish a contiguous prefix for grades. Grade readiness depends on both adjacent positions and on the preceding grade. Never count a trial in the recorded game.
 - Preserve the raw engine label separately from one display grade. Retain one mainline cursor, a private trial branch and an orientation. Only one overlay can be active at a time, chosen from none, explain, best and reply.
+
+### M1 · Scheduling
+
+- Use one to four single-threaded primary workers with three adjacent positions per chunk. The default leaves one logical processor available. A selected position and its predecessor can jump ahead of unstarted jobs. Each active lane waits for its comparison, keeping concurrent work bounded. The separately selectable threaded mode retains a single primary lane.
+- A single shared comparison session uses 16 MB of hash. A depth-14 probe screens closely grouped alternatives. If either best-line estimate suggests a gap of at least five percentage points, confirm at the selected depth. Great and Brilliant require agreement at the selected depth. A short screen could miss a deep only move. Searching every position with MultiPV 2 changed the trap recommendation to O-O. Keep primary searches single-line.
+- Time import and searches in the local Performance timeline. Archive wait estimates the gap from the server finish timestamp to our successful poll. The browser stores no telemetry or long-term timing history.

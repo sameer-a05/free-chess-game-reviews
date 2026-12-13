@@ -2,7 +2,7 @@
 
 [Implementation plan](docs/NEXT_SESSION.md) · [Last installable build, 1.2.1](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.1-chrome.zip)
 
-**Checkpoint 1.** Captured nine cold runs of 1.2.1. The working branches are `v13/engine`, `v13/grades`, `v13/panel` and `v13/tactics`. Integration and verification happen on main. Resume with M1, the worker pool. No 1.3 package yet.
+**M1 · Worker scheduling.** The first verification run passed 178 unit and 24 Chromium tests. The isolated background check also passed cancellation on depth changes and position prioritization. Added ten scheduler tests and tightened screening for tactical candidates. Rechecking with the grade changes. Timing the finished UI follows integration. Current work is on main and v13/flow.
 
 ### Standard depth 18 baseline
 
