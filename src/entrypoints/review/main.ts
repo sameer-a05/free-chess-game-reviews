@@ -153,6 +153,7 @@ async function review(
       },
       cancel.signal,
       threaded,
+      { onPosition: ui.onPosition, registerPriority: ui.registerPriority },
     )
     if (cancel.signal.aborted) return
     performance.measure('review:final', { start: started })

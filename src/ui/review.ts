@@ -94,6 +94,10 @@ export function mountReview(
   let ply: Ply | undefined
   const positions: Position[] = []
   const moves: ReviewedPly[] = []
+  // Results for a requested move can arrive before its neighbors finish.
+  // Keep them out of the graph and totals until the contiguous prefix catches up.
+  const ready = new Map<number, Position>()
+  let prioritize: ((i: number) => void) | undefined
   const board = createBoard(element('#board'), black, play)
   const list = moveList(plies, jump)
   const best = element<HTMLInputElement>('#best')
@@ -201,7 +205,7 @@ export function mountReview(
   }
   const original = (f: string) => {
     const i = f === game.initialFen ? 0 : plies.findIndex((p) => p.fenAfter === f) + 1
-    const pos = i || f === game.initialFen ? positions[i] : undefined
+    const pos = i || f === game.initialFen ? (positions[i] ?? ready.get(i)) : undefined
     // A repetition draw belongs to a particular game history, not solely a FEN.
     return variation && pos?.depth === 0 ? undefined : pos
   }
@@ -222,9 +226,20 @@ export function mountReview(
 
   function search() {
     const jobs: { fen: string; depth: number }[] = []
-    if (!ply?.terminal && (position?.depth ?? 0) < targetDepth) jobs.push({ fen, depth: targetDepth })
-    if (ply && (explorer.lookup(ply.fenBefore, original(ply.fenBefore))?.depth ?? 0) < depth)
-      jobs.push({ fen: ply.fenBefore, depth })
+    function request(f: string, target: number) {
+      if ((explorer.lookup(f, original(f))?.depth ?? 0) >= target) return
+      const i = f === game.initialFen ? 0 : plies.findIndex((p) => p.fenAfter === f) + 1
+      if (
+        prioritize &&
+        target <= depth &&
+        (i || f === game.initialFen) &&
+        !plies[i - 1]?.terminal
+      ) {
+        prioritize(i)
+      } else jobs.push({ fen: f, depth: target })
+    }
+    if (ply) request(ply.fenBefore, depth)
+    if (!ply?.terminal) request(fen, targetDepth)
     void explorer.search(jobs, refresh, (e) => {
       reply.textContent = 'Retry search'
       reply.title = message(e)
@@ -241,8 +256,9 @@ export function mountReview(
     setMaterial(fen, plies.slice(0, variation?.base ?? index))
     trail()
     element('#counter').textContent = (variation?.base ?? index) + ' / ' + plies.length
-    element<HTMLButtonElement>('#previous').disabled = element<HTMLButtonElement>('#first').disabled =
-      at() === 0
+    element<HTMLButtonElement>('#previous').disabled = element<HTMLButtonElement>(
+      '#first',
+    ).disabled = at() === 0
     element<HTMLButtonElement>('#next').disabled = element<HTMLButtonElement>('#last').disabled =
       at() === total()
     refresh()
@@ -298,7 +314,16 @@ export function mountReview(
     positions,
     jump,
     cursor: () => ({ index, variation, black }),
+    registerPriority(fn: (i: number) => void) {
+      prioritize = fn
+    },
+    onPosition(pos: Position, i: number) {
+      ready.set(i, pos)
+      const f = i ? plies[i - 1]!.fenAfter : game.initialFen
+      if (i > positions.length && (fen === f || ply?.fenBefore === f)) refresh()
+    },
     accept(pos: Position, i: number) {
+      ready.delete(i)
       positions.push(pos)
       if (i) {
         const move = annotate(plies[i - 1]!, positions[i - 1]!, pos)
