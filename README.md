@@ -1,6 +1,8 @@
 # Free Chess Review · Desktop Chrome test builds
 
-[**Download the Chrome extension ZIP · 1.2.0**](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.0-chrome.zip) · [Installation and sample game](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/TESTING.md)
+[**Download the Chrome extension ZIP · 1.2.1**](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.2.1-chrome.zip) · [Installation and sample game](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/TESTING.md)
+
+[Install with Dots](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/DOTS.md) · [Preview the new coach picker](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/screenshots/coaches.png)
 
 Extract the extension ZIP, open `chrome://extensions`, enable **Developer mode** and choose **Load unpacked**. Select the extracted folder containing `manifest.json`. Keep the folder in place while testing.
 
@@ -8,6 +10,7 @@ This branch holds a development build for local testing. The ZIP has the Chrome 
 
 | Version | Matching source and build instructions | Verification |
 | --- | --- | --- |
+| 1.2.1 | [8d8ac94](https://github.com/sameer-a05/free-chess-game-reviews/tree/8d8ac944984f667b5818c032e253c6cc38ca06b8) | [SHA-256 checksum](SHA256SUMS.txt) |
 | 1.2.0 | [7cf6102](https://github.com/sameer-a05/free-chess-game-reviews/tree/7cf610259017db4fcc23b6b06eb31101de7a4148) | [SHA-256 checksum](SHA256SUMS.txt) |
 
 [Privacy](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/PRIVACY.md) · [GPL-3.0 license](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/LICENSE) · [Third-party notices and corresponding sources](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/THIRD_PARTY.md)
