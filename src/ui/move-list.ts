@@ -72,7 +72,9 @@ export function moveList(plies: Ply[], jump: (index: number) => void) {
       button.dataset.label = grade
       button.dataset.best = move.bestSan
       button.setAttribute('aria-label', `${numberOf(move)} ${move.san} · ${label}`)
-      button.title = [label, move.openingName, formatEval(move.evalAfter)].filter(Boolean).join(' · ')
+      button.title = [label, move.openingName, formatEval(move.evalAfter)]
+        .filter(Boolean)
+        .join(' · ')
       button.querySelector('.badge')?.remove()
       // Keep routine moves quiet. A full grade is still available on focus or hover.
       if (['Excellent', 'Good', 'Forced'].includes(grade)) {

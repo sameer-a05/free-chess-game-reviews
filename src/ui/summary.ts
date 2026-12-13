@@ -1,7 +1,7 @@
 import { DISPLAY_GRADES, type DisplayGrade } from '../lib/classify'
 import type { ReviewedPly } from '../lib/types'
 import type { Ply } from '../lib/pgn'
-import { accuracy } from '../lib/types'
+import { accuracy, gradeCounts } from '../lib/types'
 import { element } from './shared'
 import { icon } from './icons'
 import { PIECE_VALUE } from '../lib/config'
@@ -43,8 +43,9 @@ export const summary = `<section class="counts" role="table" aria-label="Game su
     <b role="cell" id="accuracy-White">–</b><b role="cell" id="accuracy-Black">–</b>
   </div>
   <div class="grade-rows" role="rowgroup">
-  ${DISPLAY_GRADES.map((grade) =>
-    `<div class="count-row ${grade}" id="count-${grade}" role="row">
+  ${DISPLAY_GRADES.map(
+    (grade) =>
+      `<div class="count-row ${grade}" id="count-${grade}" role="row">
       <span role="rowheader">${grade}</span>
       <b role="cell">–</b><span aria-hidden="true">${badge(grade)}</span><b role="cell">–</b>
     </div>`,
@@ -102,16 +103,11 @@ export function renderSummary(moves: ReviewedPly[], totalPlies = moves.length) {
     const score = plies.length ? (idx === 0 ? white : black).toFixed(1) : '–'
     element(`#${side} .accuracy b`).textContent = score
     element(`#accuracy-${side}`).textContent = score
-    const counts = new Map<DisplayGrade, number>()
-    for (const move of plies) {
-      const grade = move.displayGrade ?? move.label
-      counts.set(grade, (counts.get(grade) ?? 0) + 1)
-    }
-    const only = counts.get('Forced')
+    const { counts, forced: only } = gradeCounts(graded, graded, idx === 0 ? 'w' : 'b')
     if (only) forced.push(side + ' ' + only)
     for (const grade of DISPLAY_GRADES) {
       const cell = element(`#count-${grade} b:nth-of-type(${idx + 1})`)
-      cell.textContent = plies.length || complete ? String(counts.get(grade) ?? 0) : '–'
+      cell.textContent = plies.length || complete ? String(counts[grade]) : '–'
     }
   }
   const note = element('.summary-note')
@@ -119,5 +115,7 @@ export function renderSummary(moves: ReviewedPly[], totalPlies = moves.length) {
   note.textContent = [
     !complete && 'Accuracy and counts so far',
     forced.length && 'Only legal move · ' + forced.join(', '),
-  ].filter(Boolean).join('  ·  ')
+  ]
+    .filter(Boolean)
+    .join('  ·  ')
 }
