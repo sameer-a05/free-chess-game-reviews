@@ -33,8 +33,9 @@ function parseInfo(message: string): Line | undefined {
   }
 }
 
-/** One UCI session per review, with one active search at a time. */
+/** One UCI session per engine, with one active search at a time. */
 export class Engine {
+  private readonly started = performance.now()
   private worker: Worker
   private queue: Job[] = []
   private stage: 'uci' | 'ready' | 'idle' | 'searching' | 'closed' = 'uci'
@@ -45,6 +46,7 @@ export class Engine {
   constructor(
     private variations = MULTIPV,
     private threaded = false,
+    private hashMb = HASH_MB,
   ) {
     this.worker = new Worker(
       browser.runtime.getURL(
@@ -89,11 +91,15 @@ export class Engine {
     if (this.stage === 'uci' && message === 'uciok') {
       this.stage = 'ready'
       if (this.threaded) this.worker.postMessage('setoption name Threads value ' + ENGINE_THREADS)
-      this.worker.postMessage('setoption name Hash value ' + HASH_MB)
+      this.worker.postMessage('setoption name Hash value ' + this.hashMb)
       this.worker.postMessage('setoption name MultiPV value ' + this.variations)
       this.worker.postMessage('isready')
     } else if (this.stage === 'ready' && message === 'readyok') {
       clearTimeout(this.timer)
+      performance.measure('stockfish-ready', {
+        start: this.started,
+        detail: { lines: this.variations, threaded: this.threaded, hashMb: this.hashMb },
+      })
       if (this.threaded) console.debug('Stockfish ready with threads', ENGINE_THREADS)
       this.worker.postMessage('ucinewgame')
       this.stage = 'idle'
