@@ -1,8 +1,11 @@
 import openings from './openings.json'
-import { BOOK_PLIES } from './config'
 import type { Ply } from './pgn'
+
 const index: Record<string, string> = openings
-export function opening(move: Ply): string | undefined {
-  if (move.ply > BOOK_PLIES) return
-  return index[move.fenAfter.split(' ').slice(0, 4).join(' ')]
+
+/** The position lookup is independent of the game's previous display grades.
+ *  An unnamed prefix inherits the last known opening, never a future variation. */
+export function opening(move: Ply, lastName?: string): string | undefined {
+  const name = index[move.fenAfter.split(' ').slice(0, 4).join(' ')]
+  return name === '' ? lastName ?? 'Opening theory' : name
 }

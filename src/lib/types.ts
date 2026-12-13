@@ -3,7 +3,8 @@ import { sacrifices } from './exchange'
 import { Chess } from 'chess.js'
 import type { Ply, ParsedGame } from './pgn'
 import type { Position } from './analysis'
-import { classify, type Label } from './classify'
+import { classify, displayGrade, DISPLAY_GRADES, type DisplayGrade, type Label } from './classify'
+import { opening } from './opening'
 import { gameAccuracy, moveAccuracy } from './accuracy'
 import { winPercent } from './eval-math'
 
@@ -15,6 +16,8 @@ export interface ReviewedPly extends Ply {
   winBefore: number
   winAfter: number
   label: Label
+  displayGrade?: DisplayGrade
+  openingName?: string
   note?: string
   moveAccuracy: number
 }
@@ -27,12 +30,17 @@ export interface Review extends Omit<ParsedGame, 'plies'> {
   pgn?: string
   summary?: GameSummary
 }
-export function annotate(move: Ply, before: Position, after: Position): ReviewedPly {
+export function annotate(
+  move: Ply,
+  before: Position,
+  after: Position,
+  previous?: ReviewedPly,
+): ReviewedPly {
   const winBefore = winPercent(before, move.color),
     winAfter = winPercent(after, move.color)
   const bestMoveUci = before.bestMoveUci
   const bestSan = new Chess(move.fenBefore).move(bestMoveUci).san
-  return {
+  const reviewed: ReviewedPly = {
     ...move,
     evalBefore: before,
     evalAfter: after,
@@ -51,7 +59,34 @@ export function annotate(move: Ply, before: Position, after: Position): Reviewed
     }),
     moveAccuracy: moveAccuracy(winBefore, winAfter),
   }
+  return forDisplay(reviewed, previous)
 }
+
+/** Apply in order to new analyses and older reviews. A break in the chain is permanent. */
+export function forDisplay(move: ReviewedPly, previous?: ReviewedPly): ReviewedPly {
+  const inBook = move.ply === 1 || previous?.displayGrade === 'Book'
+  const openingName = inBook ? opening(move, previous?.openingName) : undefined
+  const result = { ...move, openingName }
+  return { ...result, displayGrade: displayGrade(result, previous) }
+}
+
+export function gradeCounts(moves: ReviewedPly[], plies: Ply[], color: Ply['color']) {
+  const counts = Object.fromEntries(DISPLAY_GRADES.map((grade) => [grade, 0])) as Record<
+    Exclude<DisplayGrade, 'Forced'>,
+    number
+  >
+  let forced = 0
+  let pending = plies.filter((ply) => ply.color === color).length
+  for (const move of moves) {
+    if (move?.color !== color) continue
+    const grade = move.displayGrade ?? move.label
+    if (grade === 'Forced') forced++
+    else counts[grade]++
+    pending--
+  }
+  return { counts, forced, pending }
+}
+
 export function accuracy(plies: ReviewedPly[]) {
   const side = (c: string) => gameAccuracy(plies.filter((p) => p.color === c).map((p) => p.moveAccuracy))
   return { white: side('w'), black: side('b') }

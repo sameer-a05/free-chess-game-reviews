@@ -55,12 +55,48 @@ describe('review cache', () => {
   })
 
   it('ignores obsolete and incomplete records and removes them on the next save', async () => {
-    data['review:expired'] = { ...review, createdAt: 1, version: CACHE_VERSION - 1 }
+    data['review:expired'] = { ...review, createdAt: 1, version: 1 }
     data['review:partial'] = { version: CACHE_VERSION }
     expect(await getReview('expired')).toBeUndefined()
     expect(await listReviews()).toEqual([])
     await saveReview('42', review)
     expect(Object.keys(data).sort()).toEqual(['review:42', 'username'])
+  })
+
+  it('upgrades 1.2.1 reviews in memory without rerunning Stockfish, changing raw scores or evicting them', async () => {
+    const old = parsePgn('1. e4 e5 1-0')
+    const plies = old.plies.map((move, i) => {
+      const ply = annotate(move, i === 0 ? before : after, after)
+      delete ply.displayGrade
+      delete ply.openingName
+      return ply
+    })
+    const legacy = { ...review, plies, createdAt: 1, version: 2 }
+    data['review:old'] = legacy
+    const restored = await getReview('old')
+    expect(restored).toMatchObject({ ...legacy, version: 3 })
+    expect(restored?.plies.map((ply) => ply.displayGrade)).toEqual(['Book', 'Book'])
+    expect(restored?.plies.map((ply) => ply.label)).toEqual(['Best', 'Best'])
+    expect(plies[0]?.displayGrade).toBeUndefined()
+    expect(await listReviews()).toEqual([restored])
+    await saveReview('new', review)
+    expect(data['review:old']).toEqual(legacy)
+    expect(await getReview('old')).toEqual(restored)
+    expect(await listReviews()).toHaveLength(2)
+  })
+
+  it('falls back to reanalysis when a v2 raw score is missing and keeps the pasted PGN', async () => {
+    const { previousPgn } = await import('../src/lib/cache')
+    const pgn = '1. e4 1-0'
+    const id = await pgnId(pgn)
+    data['review:' + id] = {
+      ...review, createdAt: 1, version: 2, pgn,
+      plies: [{ ...review.plies[0], evalAfter: undefined }],
+    }
+    expect(await getReview(id)).toBeUndefined()
+    expect(await listReviews()).toEqual([])
+    await saveReview('new', review)
+    expect(await previousPgn(id)).toBe(pgn)
   })
 
   it('evicts by timestamp, independent of insertion order, and preserves settings', async () => {
