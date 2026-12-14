@@ -50,7 +50,9 @@ The 40-move game is slower than the 80-move one because its positions are harder
 - inline trial lines with Resume and Escape, knight underpromotion, and unclaimed draws
 - layouts at 1280 × 800, 1920 × 1080, 390 × 844 and 844 × 390
 
-Trap regression: 3...Nd4 is Book, 4.Nxe5 is a Mistake, 5.Nxf7 is a Blunder with Bxf7+ as the best move, 4...Qg5 is Great, and the final position shows Checkmate, 0-1. The ZIP was extracted fresh, the manifest checked as version 1.3.0, and a complete depth-18 review ran from the extracted folder.
+In the Blackburne trap, 3...Nd4 is in the opening index. It earns Book when Black’s winning chances drop by at most 10 percentage points. The original run showed Book. A second machine measured a drop from 48.62% to 38.43% at depth 18, so the move earned Mistake. The browser test checks both the saved and displayed grade against the measured drop and practices White’s mistakes as the player in the sample game. The test also checks 4.Nxe5 for Mistake or Blunder, 4...Qg5 for Great, 5.Nxf7 for Blunder with Bxf7+ as the best move, and the final checkmate for 0-1. The ZIP was extracted fresh, the manifest checked as version 1.3.0, and a complete depth-18 review ran from the extracted folder.
+
+An in-place update from the public 1.2.1 ZIP to 1.3.0 in a temporary Chromium profile kept the extension ID, saved username, coach and auto-review setting. A saved review reopened without starting a Stockfish worker. [Update instructions](docs/TESTING.md#update-or-remove)
 
 An independent read-only reviewer checked the integration. Their findings were fixed before release:
 - a grade could change after Go deeper or a trial preview

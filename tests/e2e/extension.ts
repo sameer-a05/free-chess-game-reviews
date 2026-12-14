@@ -9,6 +9,9 @@ export const test = base.extend<{ root: string }>({
       executablePath: process.env.CHROMIUM_PATH,
       headless: true,
       viewport: { width: 1280, height: 800 },
+      // Block external traffic from the test profile. Extension tabs can issue
+      // requests before Playwright attaches its route handlers.
+      proxy: { server: 'http://127.0.0.1:1' },
       args: [`--disable-extensions-except=${dir}`, `--load-extension=${dir}`],
     })
     await use(context)

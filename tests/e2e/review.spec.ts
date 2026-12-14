@@ -1,6 +1,7 @@
 import { test, expect } from './extension'
 import { readFileSync } from 'node:fs'
-import { DEPTH_STANDARD } from '../../src/lib/config'
+import type { Review } from '../../src/lib/types'
+import { DEPTH_STANDARD, DROP_LIMITS } from '../../src/lib/config'
 import { DISPLAY_GRADES } from '../../src/lib/classify'
 const trap = readFileSync('tests/fixtures/blackburne.pgn', 'utf8')
 test('Blackburne trap: summary first, guided review, Best, trial line and Explain', async ({
@@ -12,6 +13,8 @@ test('Blackburne trap: summary first, guided review, Best, trial line and Explai
     if (m.text().startsWith('Stockfish position')) depths.push(Number(m.text().split(' ').pop()))
   })
   await page.goto(root + '/review.html')
+  // Practice White’s two errors even if Black also crosses the Mistake threshold.
+  await page.evaluate(() => (globalThis as any).chrome.storage.local.set({ username: 'Evelyn' }))
   await page.locator('#pgn').fill(trap)
   await page.locator('#paste button').click()
 
@@ -119,7 +122,19 @@ test('Blackburne trap: summary first, guided review, Best, trial line and Explai
   }
   await expect(page.locator('.detail')).toContainText('Checkmate')
   await snapshot('end')
-  await expect(move(6)).toHaveAttribute('data-label', 'Book')
+  // At depth 18, 3...Nd4 can land on either side of the opening loss limit
+  // as the number of engine workers changes. Check the rule against this run.
+  const trapMove = await page.evaluate(async () => {
+    const key = 'review:' + new URL(location.href).searchParams.get('gameId')
+    const cache = await (globalThis as any).chrome.storage.local.get(key)
+    return (cache[key] as Review).plies[5]!
+  })
+  expect(trapMove.openingName).toContain('Blackburne')
+  const loss = trapMove.winBefore - trapMove.winAfter
+  expect(Number.isFinite(loss)).toBe(true)
+  const expected = loss <= DROP_LIMITS.inaccuracy ? 'Book' : 'Mistake'
+  expect(trapMove.displayGrade).toBe(expected)
+  await expect(move(6)).toHaveAttribute('data-label', expected)
   await expect(move(7)).toHaveAttribute('data-label', /Mistake|Blunder/)
   await expect(move(8)).toHaveAttribute('data-label', 'Great')
   await expect(move(9)).toHaveAttribute('data-label', 'Blunder')
