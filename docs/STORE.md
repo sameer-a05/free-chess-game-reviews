@@ -1,10 +1,39 @@
-# Chrome Web Store materials
+# Publish Free Chess Review on the Chrome Web Store
+
+**Start with Unlisted for friends.** Anyone with the link can install it, and Chrome handles updates. Choose Private with trusted testers if you need to limit access by account. Choose Public when you want the extension to appear in search. Google [reviews all three options](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution).
+
+## First submission
+
+1. Enable Google 2-Step Verification on an account you plan to keep. [Register as a developer](https://developer.chrome.com/docs/webstore/register), pay the one-time registration fee and complete the publisher, verification and contact fields.
+2. In the [Developer Dashboard](https://chrome.google.com/webstore/devconsole/), select **Add new item**. Upload [free-chess-review-1.3.0-chrome.zip](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.3.0-chrome.zip) intact. The package contains `manifest.json` at the root. Keep the GitHub source archive separate.
+3. Extract the [listing materials](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.3.0-store-assets.zip) on your computer. In **Store listing**, add the description, language, category, support contact, icon and screenshots. The materials ZIP is only for filling out these fields.
+4. Complete **Privacy practices** using the [disclosures below](#dashboard-disclosures). Check the answers against the extension and enter the public privacy policy link. Add the [test instructions](#test-instructions) to help Google reproduce a review without an account.
+5. Set **Distribution** to free, select your regions and choose visibility. Choose **Submit for Review**. To control the launch date, deselect automatic publishing and publish manually within [Google’s stated window](https://developer.chrome.com/docs/webstore/publish).
+6. Once published, open the listing and test **Add to Chrome** in a fresh profile. For an unlisted test, give friends the listing URL. To launch publicly, change **Distribution** on the same item to **Public**, submit the change and publish when approved.
+
+**Moving your own installation** — Disable your unpacked copy before installing from the store. It can have a different extension ID, so save your username again. Chrome keeps reviews and settings separate by ID. Keep the old copy disabled for access to its history. Removing it erases its local data.
+
+## Future releases
+
+1. Increase the extension version, for example from 1.3.0 to 1.3.1. Follow the [build and verification instructions](../README.md#build-and-verify), test the new ZIP, and retain a public link to the matching source and [third-party notices](../THIRD_PARTY.md). The [1.3.0 source](https://github.com/sameer-a05/free-chess-game-reviews/tree/09a0a03f448a27333cc32eafd3825df7cbcd68c0) is pinned for this build.
+2. Open the **same item** in the dashboard, choose **Package → Upload New Package**, update the listing and disclosures as needed, then [submit for review and publish](https://developer.chrome.com/docs/webstore/update). GitHub pushes alone do not update the store.
+3. [Chrome checks for updates](https://developer.chrome.com/docs/extensions/develop/concepts/extensions-update-lifecycle) at startup and every few hours. Close active review tabs to let an update finish. For a manual check, enable **Developer mode** at `chrome://extensions` and click **Update**. [Unpacked copies have a different process](TESTING.md#update-or-remove).
+
+## Test instructions
+
+Open the extension popup. Under **Paste PGN**, paste this completed game and choose **Review PGN**. No account, login or API key is required.
+
+```pgn
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3# 0-1
+```
+
+Wait for the summary, choose **Start Review**, select **5.Nxf7** and click **Best**. The board should show **Bxf7+**. Choose **Try it**, then **Resume** to return to the game.
 
 ## Listing
 
 **Free Chess Review**
 
-Free post-game review for your Chess.com games using Stockfish in your browser.
+Review finished chess games with Stockfish running locally in your browser.
 
 ### Description
 
@@ -20,7 +49,7 @@ See where a finished chess game turned. Open Free Review from a Chess.com or Lic
 - See accuracy by time class and find common blunder patterns across locally cached games.
 - Choose Quick, Standard or Deep analysis and reopen past reviews from the local cache.
 
-Optional explanations require your own OpenAI API key and may incur charges. Stockfish runs on your device. The extension supports finished standard chess games only. It never reads a live board or adds evaluation arrows to a game site.
+Built-in move explanations work locally. Optional AI explanations require your own OpenAI API key and may incur charges. Stockfish runs on your device. The extension supports finished standard chess games only. It never reads a live board or adds evaluation arrows to a game site.
 
 Free software under GNU GPL version 3. Powered by Stockfish and chessground.
 
@@ -30,16 +59,17 @@ Not affiliated with, endorsed by, or sponsored by Chess.com.
 
 ## Screenshots
 
-Use these 1280 × 800 PNGs in the order below.
+Use the [128 × 128 icon](../public/icons/128.png) and one to five [screenshots](https://developer.chrome.com/docs/webstore/images). These PNGs are 1280 × 800.
 
-1. [Compare a move with the engine’s choice](screenshots/mid-game.png)
-2. [Explore an alternative](screenshots/variation.png)
-3. [Explore the whole game from the start](screenshots/start.png)
-4. [See the checkmate and final accuracy](screenshots/end.png)
+1. [Compare both players in the summary](screenshots/summary.png)
+2. [Review a blunder](screenshots/mid-game.png)
+3. [Explore an alternative](screenshots/variation.png)
+4. [Review the opening](screenshots/start.png)
+5. [See the checkmate and final accuracy](screenshots/end.png)
 
 ## Dashboard disclosures
 
-**Single purpose** — Free post-game review for your Chess.com games using Stockfish in your browser.
+**Single purpose** — Review finished chess games with Stockfish running locally in your browser.
 
 | Access | Why the extension needs it |
 | --- | --- |
@@ -50,14 +80,10 @@ Use these 1280 × 800 PNGs in the order below.
 | `https://lichess.org/*` | Show the floating button on game links and use the public game export API to check completion and fetch finished games. |
 | Optional `https://api.openai.com/*` | Only when the user saves a personal key, for on-demand explanations of individual moves. |
 
-**Privacy** — The developer collects no data. The extension sends usernames directly to the public API for manual and automatic archive checks. Review the dashboard disclosures for authentication information and user-provided content. With permission and only on request, a personal key and selected move context go directly to OpenAI. See the [privacy statement](PRIVACY.md).
+**Privacy** — [Use this public policy URL](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/PRIVACY.md). The developer operates no server or telemetry. Review all data categories in the current dashboard, including identifiers, authentication information and user content. Account for outgoing requests even when they go directly to another service.
+
+- The Chess.com public API receives a username for manual and automatic lookups. Lichess receives a public game ID for export.
+- Chrome stores the username, preferences and review history locally. An optional personal OpenAI API key is stored locally without encryption.
+- With permission, an on-demand AI explanation sends that key for authentication and the selected position, move and engine line to OpenAI. The feature is optional. Never include a real key in the listing, screenshots or reviewer instructions.
 
 **Remote code** — None. JavaScript, WebAssembly, styles and images are bundled. The extension allows local WebAssembly compilation for Stockfish.
-
-## Submission checklist
-
-- Register and verify a Chrome Web Store developer account.
-- Enter the [public privacy statement](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/PRIVACY.md) in the dashboard.
-- Provide public access to the matching GPL source, build instructions and [third-party notices](../THIRD_PARTY.md) for every distributed version. Use the source link in the listing above and keep a matching Git revision for each release.
-- Use the production extension ZIP generated by `npm run zip`, the 128 px icon and the four screenshots above. Keep the source backup separate.
-- Review the live dashboard disclosures and contact details, then submit for store review.

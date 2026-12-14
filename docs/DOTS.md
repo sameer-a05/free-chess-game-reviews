@@ -1,4 +1,18 @@
-# Install Free Chess Review with Dots
+# Install or update Free Chess Review with Dots
+
+## Update an existing copy
+
+Save this prompt for repeat updates. It uses the latest published test ZIP, so you can reuse it on the next version.
+
+```text
+Update my existing unpacked Free Chess Review in the desktop Chrome profile I use for Chess.com. At chrome://extensions, find its version and the exact “Loaded from” folder in Details. If it came from the Chrome Web Store, use Chrome’s Update button instead and stop. If the existing copy or folder is unclear, stop and tell me.
+
+Check https://github.com/sameer-a05/free-chess-game-reviews/tree/test-builds for the latest free-chess-review-VERSION-chrome.zip. Compare numeric versions. Skip if already up to date. Verify the ZIP against SHA256SUMS.txt on that branch, then extract to a temporary folder. Check manifest.json at the root for Free Chess Review, the expected version, and Manifest V3. Stop on a mismatch.
+
+Close finished review tabs when safe. Back up the existing dedicated unpacked extension folder outside that folder. Leave any unrelated files, source repositories, and browser data alone. Put the new extension files at the same path with manifest.json in the same place. Use the circular Reload button on the existing extension card in Developer mode. Never click Remove or Load unpacked. Verify one enabled copy, the new version, no errors, and that my saved settings are intact. Leave games in progress alone. Report the result and backup path without exposing private settings.
+```
+
+## Install version 1.3.0
 
 Copy this entire block into Dots on the computer where you use desktop Chrome.
 

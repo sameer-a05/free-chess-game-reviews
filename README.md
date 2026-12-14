@@ -16,6 +16,8 @@ For a prebuilt test copy, extract **free-chess-review-1.3.0-chrome.zip** into a 
 
 Chrome’s folder chooser can hide files. If you already saw `manifest.json` next to `popup.html` in your file manager, select that folder even if the file names disappear in Chrome.
 
+**Already installed?** [Update the existing folder](docs/TESTING.md#update-or-remove) or [give Dots this reusable prompt](docs/DOTS.md#update-an-existing-copy). For automatic updates through the Chrome Web Store, see [testing with friends and publishing](docs/STORE.md).
+
 ## Automatic reviews on desktop
 
 Save your Chess.com username once in the extension popup. **Auto-review my games** is on by default. Play normally on Chess.com in that Chrome profile. A separate background tab opens and starts Stockfish as soon as the public archive check finds a completed standard game. The game tab keeps focus. You do not have to copy a PGN or click a button after each match.

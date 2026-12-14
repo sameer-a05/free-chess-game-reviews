@@ -43,4 +43,12 @@ Archive publication can take time. Leave Chrome open while you wait. If the auto
 
 ## Update or remove
 
-For an update, replace the files in the same folder, click **Reload** on the extension at `chrome://extensions`, then refresh open Chess.com tabs. **Remove** uninstalls the extension and clears local settings and saved reviews.
+**Already installed from a ZIP?** [Let Dots update it](DOTS.md#update-an-existing-copy) or follow these steps. You can skip Git and the build tools.
+
+1. Open `chrome://extensions` in the same profile, enable **Developer mode**, and open **Details** on Free Chess Review. Check the version and **Loaded from** path. Skip the update if you already have the latest version.
+2. Close finished review tabs. Extract the [latest Chrome ZIP](https://github.com/sameer-a05/free-chess-game-reviews/tree/test-builds) to a temporary folder. Back up the existing extension folder and replace its contents at the **same path**. Keep `manifest.json` directly inside that folder.
+3. On the existing card, click the circular **Reload** arrow. Check the version, open the popup, and refresh Chess.com or Lichess tabs when any live game has finished. If needed, put the backup files back at the same path and reload.
+
+**Remove** clears local settings and saved reviews. **Load unpacked** is for the first installation. Chrome’s **Update** checks the Web Store. It cannot download new builds from GitHub.
+
+**After a [store release](STORE.md)**, disable the unpacked copy before installing the store listing once. Expect a different extension ID. Save your username again and keep the old copy disabled if you want access to its history. Chrome automatically updates store installations as new versions are published.
