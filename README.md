@@ -22,6 +22,6 @@ Not affiliated with, endorsed by, or sponsored by Chess.com.
 
 ## For the publisher
 
-[Store listing materials for 1.3.0](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.3.0-store-assets.zip) · [Publishing guide](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/STORE.md)
+[Chrome Web Store submission kit for 1.3.0](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.3.0-store-assets.zip) · [Publishing guide](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/STORE.md)
 
-Extract the listing materials for the icon, five screenshots, description, privacy notes and reviewer instructions. Use the separate **-chrome.zip** above for installation or as the store package.
+Extract the kit once. Upload the enclosed **UPLOAD-1.3.0.zip** intact in the Developer Dashboard. The kit also contains the icon, five screenshots, description, privacy notes and reviewer instructions. The store package has the same executable files and permissions as the original test ZIP and includes the corrected opening dataset notice from the repository. The original test ZIP and its checksum are unchanged.
