@@ -1,3 +1,4 @@
 b45695f155b406b23a5036db8e5afb1e3385561319c2362bac07ef3ce23efec1  free-chess-review-1.2.0-chrome.zip
 a833d134d8cac241bd8482f256c8f7bbb43aaff7c2f6276255b9a7a36af6124e  free-chess-review-1.2.1-chrome.zip
 2028082967a9c17005fe97c321eb1076be37133a05b57fce2c4b73045dbaf169  free-chess-review-1.3.0-chrome.zip
+2692c05ef721ec2138e1d8e136950506cb1e00c7733d3a915183350441dbf1bc  free-chess-review-1.3.0-store-assets.zip

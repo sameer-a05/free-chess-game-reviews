@@ -4,7 +4,9 @@
 
 [Install with Dots](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/DOTS.md) · [What changed in 1.3.0](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/STATUS.md)
 
-Extract the extension ZIP, open `chrome://extensions`, enable **Developer mode** and choose **Load unpacked**. Select the extracted folder containing `manifest.json`. Keep the folder in place while testing.
+Already installed? [Update in place with Dots](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/DOTS.md#update-an-existing-copy). Keep the existing extension and reload it after replacing the files in the same folder.
+
+For a first installation, extract the extension ZIP, open `chrome://extensions`, enable **Developer mode** and choose **Load unpacked**. Select the extracted folder containing `manifest.json`. Keep the folder in place while testing.
 
 This branch holds a development build for local testing. The ZIP has the Chrome Manifest V3 files at its root. It is separate from the GitHub source archive. There is no Chrome Web Store release yet.
 
@@ -17,3 +19,9 @@ This branch holds a development build for local testing. The ZIP has the Chrome 
 [Privacy](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/PRIVACY.md) · [GPL-3.0 license](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/LICENSE) · [Third-party notices and corresponding sources](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/THIRD_PARTY.md)
 
 Not affiliated with, endorsed by, or sponsored by Chess.com.
+
+## For the publisher
+
+[Store listing materials for 1.3.0](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.3.0-store-assets.zip) · [Publishing guide](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/STORE.md)
+
+Extract the listing materials for the icon, five screenshots, description, privacy notes and reviewer instructions. Use the separate **-chrome.zip** above for installation or as the store package.
