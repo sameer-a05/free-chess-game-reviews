@@ -26,6 +26,11 @@ const analysis = `<details id="analysis">
       <button id="play-reply" hidden></button>
       <span id="pv"></span>
     </div>
+    <div id="top-choices" hidden>
+      <div class="top-head"><strong>Top choices</strong><small id="top-depth"
+        title="A separate 3-line search. The best move comes from the single-line search, like the main review, so the order can differ."></small></div>
+      <ol id="top-list"></ol>
+    </div>
     <div class="analysis-actions">
       <button id="retry-ply">${icon('undo', 16)}Retry</button>
       <button id="explain" hidden>Explain with OpenAI</button>
@@ -63,7 +68,16 @@ export function layout() {
           <button id="coach-picker" aria-haspopup="dialog"></button>
           <div class="detail" aria-live="polite">
             <div class="feedback"><h2 id="verdict"></h2><span id="swing"></span></div>
-            <p id="comment"></p><div id="alternatives"></div>
+            <p id="comment"></p>
+            <div id="advice" aria-live="off" hidden>
+              <div class="best-here">
+                <span id="best-text"></span>
+                <button id="advice-retry" hidden>${icon('undo', 14)}Retry</button>
+                <button id="show-line" aria-controls="best-line" aria-expanded="false" hidden></button>
+                <button id="play-best" title="Play Stockfish’s best move here" disabled>${icon('play', 14)}Play best</button>
+              </div>
+              <div id="best-line" role="group" aria-label="Best line" hidden></div>
+            </div>
           </div>
         </section>
         <div class="coach-actions">

@@ -17,16 +17,24 @@ const figurines: Record<string, string> = {
   K: 'M12 2v6M9 4h6M6 18C-1 10 5 5 12 10c7-5 13 0 6 8ZM4 21h16',
 }
 
+const figurine = (code: string, color: Ply['color']) =>
+  `<svg aria-hidden="true" class="figurine ${color}" viewBox="0 0 24 24"
+      stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+      <path d="${figurines[code]}"/></svg>`
+
+/** A SAN move with the same figurine as the move list, as markup. */
+export function sanMarkup(san: string, color: Ply['color']) {
+  const path = figurines[san[0]!]
+  const text = (path ? san.slice(1) : san).replace(/[^\w+#=-]/g, '')
+  return `<span class="san">${path ? figurine(san[0]!, color) : ''}${text}</span>`
+}
+
 function notation(button: HTMLButtonElement, move: Ply) {
   const code = move.san[0]!
   const path = figurines[code]
   const san = document.createElement('span')
   san.className = 'san'
-  if (path) {
-    san.innerHTML = `<svg aria-hidden="true" class="figurine ${move.color}" viewBox="0 0 24 24"
-      stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
-      <path d="${path}"/></svg>`
-  }
+  if (path) san.innerHTML = figurine(code, move.color)
   // Only the leading letter is replaced. Keep disambiguation, capture,
   // check/mate and the entire pawn promotion suffix such as bxa8=N+.
   san.append(path ? move.san.slice(1) : move.san)
@@ -64,27 +72,41 @@ export function moveList(plies: Ply[], jump: (index: number) => void) {
       list.scrollTop += box.top - bounds.top - bounds.height / 2 + box.height / 2
   }
 
+  /** Badge a button. Main-game and trial moves share one look. */
+  function mark(button: HTMLButtonElement, move: ReviewedPly) {
+    const grade = move.displayGrade ?? move.label
+    const label = grade === 'Forced' ? 'Only legal move' : grade
+    button.dataset.label = grade
+    button.dataset.best = move.bestSan
+    button.setAttribute('aria-label', `${numberOf(move)} ${move.san} · ${label}`)
+    button.title = [label, move.openingName, formatEval(move.evalAfter)]
+      .filter(Boolean)
+      .join(' · ')
+    button.querySelector('.badge')?.remove()
+    // Keep routine moves quiet. A full grade is still available on focus or hover.
+    if (['Excellent', 'Good', 'Forced'].includes(grade)) {
+      button.className = ''
+    } else {
+      button.className = grade
+      button.querySelector('.san')!.insertAdjacentHTML('beforebegin', badge(grade))
+    }
+  }
+
   return {
     annotate(move: ReviewedPly) {
-      const button = buttons[move.ply - 1]!
-      const grade = move.displayGrade ?? move.label
-      const label = grade === 'Forced' ? 'Only legal move' : grade
-      button.dataset.label = grade
-      button.dataset.best = move.bestSan
-      button.setAttribute('aria-label', `${numberOf(move)} ${move.san} · ${label}`)
-      button.title = [label, move.openingName, formatEval(move.evalAfter)]
-        .filter(Boolean)
-        .join(' · ')
-      button.querySelector('.badge')?.remove()
-      // Keep routine moves quiet. A full grade is still available on focus or hover.
-      if (['Excellent', 'Good', 'Forced'].includes(grade)) {
-        button.className = ''
-      } else {
-        button.className = grade
-        button.insertAdjacentHTML('afterbegin', badge(grade))
-      }
+      mark(buttons[move.ply - 1]!, move)
     },
-    trail(variation: Variation | undefined, seek: (n: number) => void) {
+    /** Badge one trial step. Trial grades never reach the recorded game's buttons. */
+    gradeTrial(step: number, move: ReviewedPly) {
+      const button = trial?.querySelector<HTMLButtonElement>(`[data-step="${step}"]`)
+      if (!button || button.dataset.label) return
+      mark(button, move)
+    },
+    trail(
+      variation: Variation | undefined,
+      seek: (n: number) => void,
+      graded?: (ply: Ply) => ReviewedPly | undefined,
+    ) {
       const focused = trial?.contains(document.activeElement)
       trial?.remove()
       trial = undefined
@@ -104,6 +126,8 @@ export function moveList(plies: Ply[], jump: (index: number) => void) {
         } else step.textContent = 'Start'
         if (index === variation.cursor) step.setAttribute('aria-current', 'step')
         trial!.append(step)
+        const move = ply && graded?.(ply)
+        if (move) mark(step, move)
       })
       const parent = buttons[variation.base - 1]?.parentElement
       if (parent) parent.after(trial)

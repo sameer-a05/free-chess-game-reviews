@@ -14,7 +14,7 @@ import { setPlayers, setMaterial, renderSummary } from './summary'
 import { moveList } from './move-list'
 import { createBoard } from './board'
 import { icon } from './icons'
-import { renderCoach, type OverlayIntent } from './coach'
+import { renderAdvice, renderCoach, renderTopChoices, legal, type OverlayIntent } from './coach'
 import { connectCoachPicker } from './coach-picker'
 import { layout } from './review-layout'
 
@@ -75,6 +75,13 @@ export function mountReview(
   // Keep them out of the graph and totals until the contiguous prefix catches up.
   const ready = new Map<number, Position>()
   let prioritize: ((i: number) => void) | undefined
+  // CPU sharing (V14_CONTRACTS §1): hold back a pool lane while the interactive lane searches.
+  let reserve: (lanes: number) => void = () => {}
+  // Trial grades live only here, keyed by the trial's own plies. They never reach
+  // `moves`, the counts, accuracy, graph, practice, trends or the cache.
+  const trialGrades = new WeakMap<Ply, ReviewedPly>()
+  let lineOpen = false
+  let searchError: string | undefined
   const panel = element('.insights')
   const board = createBoard(element('#board'), black, play)
   const list = moveList(plies, (n) => {
@@ -88,7 +95,13 @@ export function mountReview(
   const explainButton = element<HTMLButtonElement>('#local-explain')
   const bestButton = element<HTMLButtonElement>('#best')
   const tryBest = element<HTMLButtonElement>('#try-best')
-  const explorer = new Explorer()
+  const explorer = new Explorer({
+    known: (f) => original(f),
+    onBusy: (busy) => reserve(busy ? 1 : 0),
+    // TODO(lead): flavor: the main review's engine flavor once analysis options carry it.
+  })
+  const drawer = element<HTMLDetailsElement>('#analysis')
+  const playBest = element<HTMLButtonElement>('#play-best')
   const ai = connectExplanations(() => current)
   const reply = element<HTMLButtonElement>('#play-reply')
   const requestReply = element<HTMLButtonElement>('#request-reply')
@@ -173,6 +186,7 @@ export function mountReview(
   let trialView: { black: boolean; scroll: number } | undefined
   function saveTrialView() {
     trialView = { black, scroll: element('.moves').scrollTop }
+    lineOpen = false
   }
   function restoreTrialView() {
     if (trialView && trialView.black !== black) flip()
@@ -210,13 +224,11 @@ export function mountReview(
     const values = position?.bestMoveUci ? sanLine(fen, position.pv.slice(0, LINE_LENGTH)) : []
     const color = fen.split(' ')[1] === 'w' ? 'White' : 'Black'
     element('#turn-label').textContent = ply?.terminal ? 'End of line' : color + ' to move'
-    element('#search-depth').textContent = position?.depth
-      ? 'Stockfish · depth ' +
-        position.depth +
-        (position.depth < targetDepth ? ' → ' + targetDepth : '')
-      : ''
     deeper.hidden =
       Boolean(ply?.terminal) || targetDepth >= DEPTH_DEEP || (position?.depth ?? 0) >= DEPTH_DEEP
+    // In a trial line Best here, Play best and Best line live in the coach
+    // bubble, and the drawer lists Top choices instead of repeating them.
+    element('.continuation').hidden = Boolean(variation)
     element('#pv').textContent = values.join('   ')
     reply.removeAttribute('data-uci')
     reply.onclick = null
@@ -255,14 +267,14 @@ export function mountReview(
       !ply || (inBook && !variation) || ply.terminal === 'draw' || ply.terminal === 'stalemate'
     explainButton.setAttribute('aria-pressed', String(intent === 'explain'))
     if (variation) {
-      // Inside a trial line the engine's reply is offered on request.
-      const canReply = Boolean(position?.bestMoveUci && !ply?.terminal)
+      // Inside a trial line Best shows the best move for the side to move.
+      // Play best in the coach bubble plays it, so there is no separate Play it.
+      const canReply = Boolean(legal(fen, settled(fen)?.bestMoveUci) && !ply?.terminal)
       bestButton.hidden = !canReply
-      bestButton.innerHTML = icon('star') + 'Reply'
+      bestButton.innerHTML = icon('star') + 'Best'
       bestButton.title = 'Show the best move for the side to move'
       bestButton.setAttribute('aria-pressed', String(intent === 'reply'))
-      tryBest.hidden = intent !== 'reply' || !canReply
-      tryBest.innerHTML = icon('play') + 'Play it'
+      tryBest.hidden = true
       advance.innerHTML = icon('undo', 18) + 'Resume'
       advance.title = 'Return to the game (Escape)'
       advance.classList.add('resume')
@@ -300,24 +312,89 @@ export function mountReview(
     if (!ply || !before?.bestMoveUci || !after) return
     return annotate(ply, before, after, previous)
   }
-  /** A trial move is graded only at the selected depth, never from the quick preview. */
-  function trialGrade(before: Position | undefined): ReviewedPly | undefined {
-    if (!variation || !ply || !before?.bestMoveUci || !position) return
-    if (before.depth < depth || (!ply.terminal && position.depth < depth)) return
-    const first = variation.cursor === 1
-    const previous = first ? moves[variation.base - 1] : undefined
-    if (first && variation.base > 0 && !previous) return
-    return annotate(ply, before, position, previous)
+  /**
+   * The result a trial grade and "Best here" may use: the main analysis (which
+   * grades the game itself, whatever depth it published) or a completed
+   * interactive search at the selected depth or deeper. Never a quick preview.
+   */
+  function settled(f: string): Position | undefined {
+    const main = original(f)
+    const local = explorer.final(f)
+    const own = local && local.depth >= depth ? local : undefined
+    return main && (!own || main.depth >= own.depth) ? main : own
+  }
+  /** Grade every trial move whose two positions are settled, like a game move.
+   * A trial grade is computed once and then kept, so it never changes on screen. */
+  function gradeTrial() {
+    if (!variation) return
+    const line = variation.plies
+    line.forEach((step, k) => {
+      if (trialGrades.has(step)) return
+      const before = settled(step.fenBefore)
+      const after = step.terminal ? terminalScore(step) : settled(step.fenAfter)
+      if (!before?.bestMoveUci || !after || !legal(step.fenBefore, before.bestMoveUci)) return
+      // Book and Miss depend on the move before: the game move at the branch
+      // point, then the previous trial move once it has a grade.
+      const previous = k ? trialGrades.get(line[k - 1]!) : moves[variation!.base - 1]
+      if (!k && variation!.base > 0 && !previous) return
+      const graded = annotate(step, before, after, previous)
+      trialGrades.set(step, graded)
+      list.gradeTrial(k + 1, graded)
+    })
+  }
+  /** One green arrow for the best move, only while Best or Play best is hovered. */
+  let marks: [string | undefined, string[], ReviewedPly['displayGrade'], boolean] = [
+    undefined,
+    [],
+    undefined,
+    false,
+  ]
+  function paint() {
+    const [lastMove, arrows, grade, amber] = marks
+    const uci = playBest.dataset.fen === fen ? playBest.dataset.uci : undefined
+    // Read the live hover state, so walking the line with repeated Play best
+    // clicks keeps showing the next move while the pointer stays on the button.
+    const hover = [playBest, bestButton].some((b) => b.matches(':hover, :focus-visible'))
+    const extra = hover && variation && !arrows.length && uci ? [uci] : arrows
+    board.annotate(lastMove, extra, grade, amber)
+  }
+  /** Cheap updates for every completed depth: Thinking, Best here and Top choices. */
+  function live() {
+    if (!variation || ply?.terminal) {
+      renderAdvice(undefined)
+      renderTopChoices(undefined, undefined, undefined)
+    } else {
+      renderAdvice({
+        fen,
+        best: settled(fen),
+        thinking: explorer.status(fen),
+        failed: searchError,
+        open: lineOpen,
+      })
+      renderTopChoices(
+        drawer.open ? fen : undefined,
+        explorer.topLines(fen),
+        explorer.status(fen),
+      )
+    }
+    const thinking = explorer.status(fen)
+    const shownDepth = Math.max(position?.depth ?? 0, thinking && !thinking.lines ? thinking.depth : 0)
+    element('#search-depth').textContent = shownDepth
+      ? 'Stockfish · depth ' + shownDepth + (shownDepth < targetDepth ? ' → ' + targetDepth : '')
+      : ''
+    paint()
   }
 
   function refresh() {
-    position = ply?.terminal ? terminalScore(ply) : explorer.lookup(fen, original(fen))
-    const before = ply ? explorer.lookup(ply.fenBefore, original(ply.fenBefore)) : undefined
-    current = variation ? trialGrade(before) : gameGrade()
+    position = ply?.terminal ? terminalScore(ply) : explorer.lookup(fen)
+    gradeTrial()
+    current = variation ? ply && trialGrades.get(ply) : gameGrade()
+    const best = variation ? settled(fen) : undefined
     // A best-move preview needs the engine result for the earlier position.
     if (intent === 'best' && !(current?.bestMoveUci && current.bestMoveUci !== current.uci))
       intent = 'none'
-    if (intent === 'reply' && (!position?.bestMoveUci || ply?.terminal)) intent = 'none'
+    const replyPos = variation ? best : position
+    if (intent === 'reply' && (!legal(fen, replyPos?.bestMoveUci) || ply?.terminal)) intent = 'none'
     const preview = intent === 'best' && ply ? ply : undefined
     const boardFen = preview ? preview.fenBefore : fen
     const lastMove = preview ? previousMove() : ply?.uci
@@ -329,14 +406,16 @@ export function mountReview(
     if (key !== shown) {
       shown = key
       board.show(boardFen, lastMove, ended)
+      element('#board').dataset.fen = boardFen
     }
-    const arrows = renderCoach(ply, current, position, Boolean(variation), intent, fen)
+    const arrows = renderCoach(ply, current, position, Boolean(variation), intent, fen, best)
     const grade = preview ? undefined : (current?.displayGrade ?? current?.label)
-    board.annotate(lastMove, arrows, grade === 'Forced' ? undefined : grade, intent === 'explain')
+    marks = [lastMove, arrows, grade === 'Forced' ? undefined : grade, intent === 'explain']
     ai.update()
-    actions()
     evalBar(preview ? current?.evalBefore : position)
     suggest()
+    live()
+    actions()
     if (!variation) list.select(index)
     chart()
   }
@@ -355,15 +434,27 @@ export function mountReview(
         prioritize(i)
       } else jobs.push({ fen: f, depth: target })
     }
-    if (ply) request(ply.fenBefore, depth)
+    // The displayed position first (Best here), then the one before it (the grade).
     if (!ply?.terminal) request(fen, targetDepth)
-    void explorer.search(jobs, refresh, (e) => {
-      reply.textContent = 'Retry search'
-      reply.title = message(e)
-      reply.disabled = false
-      reply.onclick = search
-      reply.removeAttribute('data-uci')
-    })
+    if (ply) request(ply.fenBefore, depth)
+    searchError = undefined
+    const lines = variation && drawer.open && !ply?.terminal ? { fen, depth } : undefined
+    void explorer.search(
+      jobs,
+      refresh,
+      (e) => {
+        if (variation) {
+          searchError = 'Search failed. ' + message(e)
+          return live()
+        }
+        reply.textContent = 'Retry search'
+        reply.title = message(e)
+        reply.disabled = false
+        reply.onclick = search
+        reply.removeAttribute('data-uci')
+      },
+      { fen, lines, progress: live },
+    )
   }
 
   function navigate(interactive = true) {
@@ -372,7 +463,7 @@ export function mountReview(
     ply = variation ? variation.plies[variation.cursor - 1] : plies[index - 1]
     fen = variation?.fen ?? ply?.fenAfter ?? game.initialFen
     setMaterial(fen, plies.slice(0, variation?.base ?? index))
-    list.trail(variation, seek)
+    list.trail(variation, seek, (step) => trialGrades.get(step))
     element('#counter').textContent = (variation?.base ?? index) + ' / ' + plies.length
     element<HTMLButtonElement>('#previous').disabled = element<HTMLButtonElement>(
       '#first',
@@ -433,6 +524,48 @@ export function mountReview(
     if (previewing) retry(uci)
     else play(uci)
   }
+  /** Play a line from the displayed position, up to the chosen move. */
+  function playLine(from: string, ucis: string[]) {
+    stopPlayback()
+    if (!guided || from !== fen || !ucis.length) return
+    if (!variation) {
+      saveTrialView()
+      variation = new Variation(game, index)
+    }
+    intent = 'none'
+    for (const uci of ucis) {
+      if (variation.terminal || !legal(variation.fen, uci)) break
+      variation.play(uci)
+    }
+    navigate()
+  }
+  playBest.onclick = () => {
+    const uci = playBest.dataset.uci
+    if (uci && playBest.dataset.fen === fen) playLine(fen, [uci])
+  }
+  element('#best-line').onclick = (e) => {
+    const target = (e.target as Element).closest<HTMLButtonElement>('button[data-count]')
+    const pv = settled(fen)?.pv
+    if (!target || !pv || element('#advice').dataset.fen !== fen) return
+    playLine(fen, pv.slice(0, Number(target.dataset.count)))
+  }
+  element('#show-line').onclick = () => {
+    lineOpen = !lineOpen
+    live()
+  }
+  element('#advice-retry').onclick = search
+  element('#top-list').onclick = (e) => {
+    const target = (e.target as Element).closest<HTMLButtonElement>('button[data-uci]')
+    if (target && element('#top-choices').dataset.fen === fen) playLine(fen, [target.dataset.uci!])
+  }
+  // Top choices run only while the drawer is open, after the best move.
+  drawer.addEventListener('toggle', () => {
+    if (variation && guided) search()
+    live()
+  })
+  for (const button of [playBest, bestButton])
+    for (const type of ['pointerenter', 'pointerleave', 'focus', 'blur'])
+      button.addEventListener(type, () => requestAnimationFrame(paint))
   element('#retry-ply').onclick = () => {
     stopPlayback()
     retry()
@@ -501,6 +634,12 @@ export function mountReview(
     cursor: (): ReviewCursor => ({ index, variation, black, guided }),
     registerPriority(fn: (i: number) => void) {
       prioritize = fn
+    },
+    /** V14 AnalysisControl: priority plus lane reservation for the interactive lane.
+     * TODO(lead): pass `registerControl: ui.registerControl` to analyze() in main.ts. */
+    registerControl(control: { prioritize(index: number): void; reserve(lanes: number): void }) {
+      prioritize = control.prioritize
+      reserve = control.reserve
     },
     onPosition(pos: Position, i: number) {
       ready.set(i, pos)

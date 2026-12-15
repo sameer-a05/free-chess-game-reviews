@@ -20,10 +20,13 @@ async function review(page: Page, root: string, pgn: string) {
 
 async function play(page: Page, from: Square, to: Square, drag = false) {
   const box = (await page.locator('#board cg-board').boundingBox())!
+  const black = /orientation-black/.test((await page.locator('#board').getAttribute('class')) ?? '')
   function center(square: Square): [number, number] {
+    const file = square.charCodeAt(0) - 'a'.charCodeAt(0) + 0.5
+    const rank = 8.5 - Number(square[1])
     return [
-      box.x + ((square.charCodeAt(0) - 'a'.charCodeAt(0) + 0.5) * box.width) / 8,
-      box.y + ((8.5 - Number(square[1])) * box.height) / 8,
+      box.x + ((black ? 8 - file : file) * box.width) / 8,
+      box.y + ((black ? 8 - rank : rank) * box.height) / 8,
     ]
   }
   if (drag) {
@@ -50,6 +53,20 @@ async function suggestion(page: Page, position: Chess) {
   const move = position.moves({ verbose: true }).find((candidate) => candidate.lan === uci)
   expect(move, 'Legal recommendation ' + uci + ' for ' + position.fen()).toBeDefined()
   await expect(button).toContainText(move!.san)
+  return move!
+}
+
+/** "Best here" in a trial line: a legal move for the side to move in the displayed position. */
+async function bestHere(page: Page, position: Chess) {
+  const button = page.locator('#play-best')
+  await expect(button).toBeEnabled({ timeout: 45000 })
+  await expect(page.locator('#board')).toHaveAttribute('data-fen', position.fen())
+  await expect(button).toHaveAttribute('data-fen', position.fen())
+  const uci = await button.getAttribute('data-uci')
+  const move = position.moves({ verbose: true }).find((candidate) => candidate.lan === uci)
+  expect(move, 'Legal best move ' + uci + ' for ' + position.fen()).toBeDefined()
+  await expect(page.locator('#best-text')).toContainText('Best here:')
+  await expect(page.locator('#best-text')).toContainText(move!.san.replace(/^[NBRQK]/, ''))
   return move!
 }
 
@@ -81,18 +98,20 @@ test('explore, follow Stockfish, replace a continuation and restore the recorded
   await expect(step(page, 1)).toHaveAttribute('data-san', 'e4')
   // A trial from the starting position sits above the first game row.
   await expect(page.locator('.moves > .trial + .pair')).toHaveCount(1)
-  await suggestion(page, line)
+  await bestHere(page, line)
 
   await play(page, 'e7', 'e5')
   line.move('e5')
   await current(2)
   await expect(step(page, 2)).toHaveAttribute('data-san', 'e5')
-  const reply = await suggestion(page, line)
-  await page.locator('#play-reply').click()
+  const reply = await bestHere(page, line)
+  // The drawer no longer repeats the bubble's Play best inside a trial line.
+  await expect(page.locator('#play-reply')).toBeHidden()
+  await page.locator('#play-best').click()
   line.move(reply.lan)
   await current(3)
   await expect(step(page, 3)).toHaveAttribute('data-san', reply.san)
-  await suggestion(page, line)
+  await bestHere(page, line)
 
   await page.keyboard.press('ArrowLeft')
   await current(2)
@@ -114,9 +133,11 @@ test('explore, follow Stockfish, replace a continuation and restore the recorded
   await expect(step(page, 2)).toHaveAttribute('data-san', 'c5')
   await expect(step(page, 3)).toHaveCount(0)
   await expect(page.locator('#next')).toBeDisabled()
-  await suggestion(page, line)
+  await bestHere(page, line)
 
   // The coach offers the reply on request, then plays it only when asked.
+  await page.mouse.move(0, 0)
+  await expect(page.locator('#board .cg-shapes line')).toHaveCount(0)
   await page.locator('#best').click()
   await expect(page.locator('#verdict')).toContainText('White’s best reply')
   await expect(page.locator('#board .cg-shapes line')).toHaveCount(1)
@@ -154,6 +175,7 @@ test('a knight underpromotion yields a draw without overwriting the recorded mat
   await expect(page.locator('.detail')).toContainText(/draw|insufficient material/i)
   await expect(page.locator('#evaluation')).toContainText(/0\.0|draw/i)
   await expect(page.locator('#play-reply:visible:enabled')).toHaveCount(0)
+  await expect(page.locator('#advice')).toBeHidden()
   await resume(page).click()
   await page.locator('[data-ply="1"]').click()
   await expect(page.locator('.detail')).toContainText('a8=Q#')
@@ -191,7 +213,7 @@ test('a trial started while the original analysis runs keeps its line', async ({
   await page.locator('#analysis summary').click()
   const position = new Chess()
   position.move('d4')
-  await suggestion(page, position)
+  await bestHere(page, position)
   await expect(step(page, 1)).toHaveAttribute('data-san', 'd4')
   await expect(step(page, 1)).toHaveAttribute('aria-current', 'step')
   await resume(page).click()
@@ -218,9 +240,230 @@ test('a draw that went unclaimed in the recorded game does not block exploration
   await play(page, 'd2', 'd4')
   await expect(step(page, 1)).toHaveText('5. d4')
   const next = new Chess()
-  next.move('d4')
-  await suggestion(page, next)
+  for (const san of ['Nf3', 'Nf6', 'Ng1', 'Ng8', 'Nf3', 'Nf6', 'Ng1', 'Ng8', 'd4']) next.move(san)
+  await bestHere(page, next)
   await page.keyboard.press('Escape')
   await expect(page.locator('[data-ply="9"]')).toContainText('e4')
   expect(errors).toEqual([])
+})
+
+const savedReview = (page: Page) =>
+  page.evaluate(async () => {
+    const key = 'review:' + new URL(location.href).searchParams.get('gameId')
+    const store = (globalThis as any).chrome.storage.local
+    return JSON.stringify(await store.get(key))
+  })
+
+/** A legal move other than the engine's suggestion, so the grades vary. */
+function another(position: Chess, avoid?: string) {
+  const moves = position.moves({ verbose: true }).filter((m) => m.lan !== avoid && !m.promotion)
+  return moves.find((m) => !m.captured && m.piece !== 'k') ?? moves[0]!
+}
+
+test('a trial line keeps coaching: grades, legal Best here, Play best, best line and Top choices', async ({
+  page,
+  root,
+}) => {
+  test.setTimeout(240000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(root + '/review.html')
+  await page.locator('#pgn').fill(readFileSync('tests/fixtures/benchmark/40.pgn', 'utf8'))
+  await page.locator('#paste button').click()
+  await page.locator('#depth').selectOption(String(DEPTH_QUICK))
+  await expect(page.locator('#status')).toHaveText('Analysis complete', { timeout: 120000 })
+  await expect(page.locator('#status')).toHaveText('Analysis complete')
+  const saved = await savedReview(page)
+  expect(saved.length).toBeGreaterThan(1000)
+  const labels = () =>
+    page.locator('[data-ply]').evaluateAll((nodes) => nodes.map((n) => (n as HTMLElement).dataset.label))
+  const recordedLabels = await labels()
+  const counts = await page.locator('.grade-rows').textContent()
+
+  await page.locator('#start-review').click()
+  await page.locator('[data-ply="24"]').click()
+  await page.locator('#flip').click()
+  await expect(page.locator('#board')).toHaveClass(/orientation-black/)
+  const moves = page.locator('.moves')
+  const scroll = await moves.evaluate((list) => list.scrollTop)
+  expect(scroll).toBeGreaterThan(0)
+  const arrows = page.locator('#board .cg-shapes line')
+
+  const line = new Chess((await page.locator('#board').getAttribute('data-fen'))!)
+  // Main-line positions show no trial advice.
+  await expect(page.locator('#advice')).toBeHidden()
+  const grade = async (n: number) => {
+    await expect(step(page, n)).toHaveAttribute('aria-current', 'step')
+    await expect(step(page, n)).toHaveAttribute('data-label', /^[A-Z]/, { timeout: 45000 })
+    const label = (await step(page, n).getAttribute('data-label'))!
+    if (label !== 'Forced') await expect(page.locator('#verdict')).toContainText(label)
+    return label
+  }
+
+  // 1. A move on the board.
+  let best = await page.locator('#play-reply').getAttribute('data-uci')
+  let move = another(line, best ?? undefined)
+  await play(page, move.from, move.to, true)
+  line.move(move.lan)
+  await expect(step(page, 1)).toHaveAttribute('data-san', move.san)
+  await grade(1)
+  // No automatic arrows: one appears only while Play best or Best is hovered.
+  await page.mouse.move(0, 0)
+  await expect(arrows).toHaveCount(0)
+  const first = await bestHere(page, line)
+  await page.locator('#play-best').hover()
+  await expect(arrows).toHaveCount(1)
+  await page.mouse.move(0, 0)
+  await expect(arrows).toHaveCount(0)
+  await page.locator('#best').hover()
+  await expect(arrows).toHaveCount(1)
+  await page.mouse.move(0, 0)
+  await expect(arrows).toHaveCount(0)
+
+  // 2. Play best plays it as the next trial move.
+  await page.locator('#play-best').click()
+  line.move(first.lan)
+  await expect(step(page, 2)).toHaveAttribute('data-san', first.san)
+  await grade(2)
+  const second = await bestHere(page, line)
+
+  // 3. Another move on the board.
+  await page.mouse.move(0, 0)
+  move = another(line, second.lan)
+  await play(page, move.from, move.to)
+  line.move(move.lan)
+  await expect(step(page, 3)).toHaveAttribute('data-san', move.san)
+  await grade(3)
+  await expect(arrows).toHaveCount(0)
+  const third = await bestHere(page, line)
+
+  // Top choices: a separate 3-line search for exactly this position.
+  await page.locator('#analysis summary').click()
+  const top = page.locator('#top-list button')
+  await expect(page.locator('#top-depth')).toContainText('3-line search · depth', { timeout: 45000 })
+  await expect(page.locator('#top-choices')).toHaveAttribute('data-fen', line.fen())
+  const choices = await top.evaluateAll((nodes) => nodes.map((n) => (n as HTMLElement).dataset.uci))
+  expect(choices.length).toBeGreaterThanOrEqual(1)
+  expect(choices.length).toBeLessThanOrEqual(3)
+  for (const uci of choices)
+    expect(line.moves({ verbose: true }).some((m) => m.lan === uci), uci).toBe(true)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: 'docs/screenshots/trial-coach.png' })
+  await page.locator('#analysis summary').click()
+
+  // Best line, collapsed by default: a click plays the line up to that move.
+  await expect(page.locator('#best-line')).toBeHidden()
+  await page.locator('#show-line').click()
+  const lineButtons = page.locator('#best-line button')
+  await expect(lineButtons.first()).toBeVisible()
+  const pv = await lineButtons.evaluateAll((nodes) => nodes.map((n) => (n as HTMLElement).dataset.uci!))
+  expect(pv[0]).toBe(third.lan)
+  expect(pv.length).toBeGreaterThanOrEqual(2)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.waitForTimeout(300)
+  await page.locator('.coach').scrollIntoViewIfNeeded()
+  await page.screenshot({ path: 'docs/screenshots/trial-coach-mobile.png' })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await lineButtons.nth(1).click()
+  for (const uci of pv.slice(0, 2)) line.move(uci)
+  await expect(step(page, 5)).toHaveAttribute('aria-current', 'step')
+  await expect(page.locator('#board')).toHaveAttribute('data-fen', line.fen())
+  await bestHere(page, line)
+
+  // Resume restores the exact move, orientation and scroll position.
+  await page.locator('#flip').click()
+  await expect(page.locator('#board')).toHaveClass(/orientation-white/)
+  await page.locator('#review-advance').click()
+  await expect(page.locator('.trial')).toHaveCount(0)
+  await expect(page.locator('[data-ply="24"]')).toHaveAttribute('aria-current', 'step')
+  await expect(page.locator('#board')).toHaveClass(/orientation-black/)
+  expect(await moves.evaluate((list) => list.scrollTop)).toBe(scroll)
+  await expect(page.locator('#advice')).toBeHidden()
+
+  // Trial grades never touched the game: labels, counts and the saved review.
+  expect(await labels()).toEqual(recordedLabels)
+  expect(await page.locator('.grade-rows').textContent()).toBe(counts)
+  expect(await savedReview(page)).toBe(saved)
+})
+
+test('fast navigation inside a trial never shows a suggestion from another position', async ({
+  page,
+  root,
+}) => {
+  test.setTimeout(240000)
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await review(page, root, '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 1-0')
+  await page.locator('[data-ply="6"]').click()
+  await expect(page.locator('[data-ply="6"]')).toHaveAttribute('aria-current', 'step')
+  // Log every visible suggestion together with the board position on screen.
+  await page.evaluate(() => {
+    const log: unknown[] = ((globalThis as any).__suggestions = [])
+    const board = document.querySelector<HTMLElement>('#board')!
+    const advice = document.querySelector<HTMLElement>('#advice')!
+    const top = document.querySelector<HTMLElement>('#top-choices')!
+    const record = () =>
+      log.push({
+        board: board.dataset.fen,
+        advice: advice.hidden ? undefined : advice.dataset.fen,
+        uci: advice.hidden ? undefined : document.querySelector<HTMLElement>('#play-best')!.dataset.uci,
+        line: [...document.querySelectorAll<HTMLElement>('#best-line button')].map((b) => b.dataset.uci),
+        topFen: top.hidden ? undefined : top.dataset.fen,
+        top: top.hidden
+          ? []
+          : [...document.querySelectorAll<HTMLElement>('#top-list button')].map((b) => b.dataset.uci),
+      })
+    new MutationObserver(record).observe(document.querySelector('.page')!, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      characterData: true,
+    })
+  })
+  const keys = async (...names: string[]) => {
+    for (const name of names) await page.keyboard.press(name)
+  }
+  await play(page, 'b5', 'a4')
+  await expect(step(page, 1), errors.join('\n')).toHaveAttribute('data-san', 'Ba4')
+  await play(page, 'g8', 'f6')
+  await play(page, 'e1', 'g1')
+  await keys('ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'ArrowRight')
+  await keys('ArrowLeft')
+  await play(page, 'd2', 'd3')
+  await keys('ArrowLeft', 'ArrowRight', 'Home', 'End', 'ArrowLeft', 'ArrowRight')
+  for (let i = 0; i < 3; i++) {
+    await expect(page.locator('#play-best')).toBeEnabled({ timeout: 45000 })
+    await page.locator('#play-best').click()
+    await keys('ArrowLeft', 'ArrowRight')
+  }
+  await expect(page.locator('#play-best')).toBeEnabled({ timeout: 45000 })
+  await page.locator('#show-line').click()
+  await page.locator('#best-line button').nth(1).click()
+  await keys('ArrowLeft', 'ArrowLeft', 'End')
+  await expect(page.locator('#play-best')).toBeEnabled({ timeout: 45000 })
+  await expect(page.locator('#top-list button').first()).toBeVisible({ timeout: 45000 })
+
+  const log: {
+    board: string
+    advice?: string
+    uci?: string
+    line: string[]
+    topFen?: string
+    top: string[]
+  }[] = await page.evaluate(() => (globalThis as any).__suggestions)
+  const legal = (fen: string, uci: string) =>
+    new Chess(fen).moves({ verbose: true }).some((m) => m.lan === uci)
+  let checked = 0
+  for (const entry of log) {
+    if (entry.advice !== undefined) expect(entry.advice).toBe(entry.board)
+    if (entry.uci) {
+      checked++
+      expect(legal(entry.board, entry.uci), entry.uci + ' in ' + entry.board).toBe(true)
+    }
+    if (entry.line[0]) expect(entry.line[0]).toBe(entry.uci)
+    if (entry.top.length) expect(entry.topFen).toBe(entry.board)
+    for (const uci of entry.top) expect(legal(entry.board, uci), uci + ' in ' + entry.board).toBe(true)
+  }
+  expect(checked).toBeGreaterThan(5)
+  expect(log.filter((e) => e.top.length).length).toBeGreaterThan(0)
 })

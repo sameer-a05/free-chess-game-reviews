@@ -361,6 +361,100 @@ header {
   margin: 6px 0 0;
   min-height: 38px;
 }
+/* Trial lines: Best here, Play best and the optional best line, inside the bubble. */
+#advice {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid #e8e2d8;
+}
+.best-here {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 28px;
+}
+#best-text {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: auto;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.best-label,
+.best-eval,
+#best-text.thinking {
+  color: #625b52;
+}
+.best-eval {
+  font-variant-numeric: tabular-nums;
+}
+#best-text b {
+  font-size: 15px;
+  font-weight: 750;
+}
+#advice button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+#play-best {
+  background: #5f9a35;
+  color: white;
+  box-shadow: 0 2px 0 #3f6b22;
+}
+#play-best:disabled {
+  background: #ebe6de;
+  color: #6f685f;
+  box-shadow: none;
+  opacity: 1;
+}
+#show-line,
+#advice-retry {
+  background: #eeeae3;
+  color: #37332e;
+}
+#show-line svg {
+  transition: transform 0.15s;
+}
+#show-line[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+#best-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: 5px;
+}
+#advice #best-line button {
+  height: 26px;
+  padding: 0 5px;
+  font-size: 14px;
+  background: transparent;
+  color: #222821;
+}
+#advice #best-line button:hover {
+  background: #eeeae3;
+  filter: none;
+}
+.detail .san {
+  display: inline-flex;
+  align-items: center;
+}
+/* On the light bubble, invert the move list's figurine fills. */
+.detail .figurine.w {
+  fill: none;
+}
+.detail .figurine.b {
+  fill: currentColor;
+}
 #flip {
   background: transparent;
   color: var(--muted);
@@ -785,6 +879,52 @@ progress {
   font-weight: 600;
 }
 
+#top-choices {
+  display: grid;
+  gap: 4px;
+}
+.top-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.top-head strong {
+  color: var(--text);
+  font-size: 12px;
+}
+#top-depth {
+  font-size: 12px;
+}
+#top-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#top-list li {
+  display: grid;
+  grid-template-columns: auto 46px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+#analysis #top-list button {
+  min-width: 58px;
+  background: var(--shade);
+  font-size: 13px;
+}
+#top-list b {
+  color: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+#top-list span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
 /* Both main line and exploration share this scrollport. */
 .moves {
   padding: 4px 10px;
@@ -1018,6 +1158,15 @@ progress {
   }
   .graph {
     padding-bottom: 5px;
+  }
+}
+@container (max-width: 480px) {
+  /* Best here on its own line, then Best line and Play best together. */
+  .best-here {
+    justify-content: flex-end;
+  }
+  #best-text {
+    flex-basis: 100%;
   }
 }
 @container (max-width: 420px) {
