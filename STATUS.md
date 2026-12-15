@@ -1,3 +1,5 @@
+> **1.4 in progress, paused.** Work in progress is saved on four branches. None of it is merged yet. See [the checkpoint](docs/CHECKPOINT-1.4.md). The release below is still the current one.
+
 # Free Chess Review 1.3.0
 
 **Ready for desktop testing** · [Download the Chrome test build · 1.3.0](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.3.0-chrome.zip) · [Setup and sample game](docs/TESTING.md) · [Install with Dots](docs/DOTS.md) · SHA-256 `2028082967a9c17005fe97c321eb1076be37133a05b57fce2c4b73045dbaf169`
