@@ -7,7 +7,23 @@ export type Search = {
   bestMoveUci: string
   pv: string[]
   second?: { scoreType: 'cp' | 'mate'; score: number; depth: number; pv: string[] }
+  /** Stopped by the time budget: `depth` is the deepest completed iteration. */
+  capped?: boolean
 }
+
+/** 'lite' is the small-network build that ships. 'full' is the large-network
+ * build, loaded only if its files are present in /stockfish (see V14_CONTRACTS §2). */
+export type EngineFlavor = 'lite' | 'full'
+
+export function engineUrl(flavor: EngineFlavor, threaded: boolean) {
+  const base = flavor === 'full' ? 'stockfish-19' : 'stockfish-19-lite'
+  return '/stockfish/' + base + (threaded ? '' : '-single') + '.js'
+}
+
+/** C2 per-search budget. After `budgetMs` the search is stopped as soon as an
+ * iteration of at least `minDepth` has completed, and resolves with the deepest
+ * completed iteration and `capped: true`. It never claims a depth it didn't finish. */
+export type Limits = { budgetMs?: number; minDepth?: number }
 
 type Job = {
   fen: string
@@ -15,6 +31,11 @@ type Job = {
   preview?: (search: Search) => void
   resolve: (search: Search) => void
   reject: (error: Error) => void
+  limits?: Limits
+  /** The budget ran out; stop at the next completed iteration of minDepth or more. */
+  expired?: boolean
+  /** `stop` was sent. Lines after it can describe an unfinished iteration. */
+  halted?: boolean
 }
 
 type Line = Omit<Search, 'bestMoveUci' | 'second'>
@@ -42,17 +63,17 @@ export class Engine {
   private latest?: Line
   private runnerUp?: Line
   private timer?: ReturnType<typeof setTimeout>
+  private budget?: ReturnType<typeof setTimeout>
 
   constructor(
     private variations = MULTIPV,
     private threaded = false,
     private hashMb = HASH_MB,
+    private flavor: EngineFlavor = 'lite',
   ) {
-    this.worker = new Worker(
-      browser.runtime.getURL(
-        threaded ? '/stockfish/stockfish-19-lite.js' : '/stockfish/stockfish-19-lite-single.js',
-      ),
-    )
+    // The full build is not a typed public path until M3 decides to bundle it.
+    type Path = Parameters<typeof browser.runtime.getURL>[0]
+    this.worker = new Worker(browser.runtime.getURL(engineUrl(flavor, threaded) as Path))
     this.worker.onerror = () => this.stop(new Error('Could not start the local Stockfish engine.'))
     this.worker.onmessage = ({ data }) => {
       for (const message of String(data).split(/\r?\n/)) this.receive(message.trim())
@@ -61,12 +82,29 @@ export class Engine {
     this.worker.postMessage('uci')
   }
 
-  analyze(fen: string, depth: number, preview?: Job['preview']): Promise<Search> {
+  analyze(fen: string, depth: number, preview?: Job['preview'], limits?: Limits): Promise<Search> {
     return new Promise((resolve, reject) => {
       if (this.stage === 'closed') return reject(new Error('Engine closed.'))
-      this.queue.push({ fen, depth, preview, resolve, reject })
+      this.queue.push({ fen, depth, preview, resolve, reject, limits })
       this.next()
     })
+  }
+
+  /** Stop at the current completed iteration if it is deep enough, else at the
+   * first one that is. Only the deepest *completed* lines are ever returned. */
+  private expire(job: Job) {
+    if (job !== this.queue[0] || this.stage !== 'searching') return
+    job.expired = true
+    this.haltIfDeepEnough(job)
+  }
+
+  private haltIfDeepEnough(job: Job) {
+    if (!job.expired || job.halted || !this.latest) return
+    if (this.latest.depth < (job.limits?.minDepth ?? 1)) return
+    // With two lines, wait until the runner-up of the same iteration is in.
+    if (this.variations > 1 && this.runnerUp?.depth !== this.latest.depth) return
+    job.halted = true
+    this.worker.postMessage('stop')
   }
 
   private watch() {
@@ -83,6 +121,8 @@ export class Engine {
     this.stage = 'searching'
     this.latest = this.runnerUp = undefined
     this.watch()
+    clearTimeout(this.budget)
+    if (job.limits?.budgetMs) this.budget = setTimeout(() => this.expire(job), job.limits.budgetMs)
     this.worker.postMessage('position fen ' + job.fen)
     this.worker.postMessage('go depth ' + job.depth)
   }
@@ -98,35 +138,54 @@ export class Engine {
       clearTimeout(this.timer)
       performance.measure('stockfish-ready', {
         start: this.started,
-        detail: { lines: this.variations, threaded: this.threaded, hashMb: this.hashMb },
+        detail: {
+          lines: this.variations,
+          threaded: this.threaded,
+          hashMb: this.hashMb,
+          flavor: this.flavor,
+        },
       })
       if (this.threaded) console.debug('Stockfish ready with threads', ENGINE_THREADS)
+      if (this.flavor !== 'lite') console.debug('Stockfish flavor', this.flavor)
       this.worker.postMessage('ucinewgame')
       this.stage = 'idle'
       this.next()
     } else if (this.stage === 'searching') {
+      const job = this.queue[0]!
       if (message.startsWith('info ')) {
+        // After `stop`, Stockfish reports the unfinished iteration as if it
+        // were complete. Ignore everything from then on.
+        if (job.halted) return
         const line = parseInfo(message)
         if (!line) return
         const rank = Number(/\bmultipv (\d+)/.exec(message)?.[1] ?? 1)
         if (rank === 1 && (!this.latest || line.depth >= this.latest.depth)) {
           this.latest = line
-          const job = this.queue[0]!
           if (line.depth < job.depth && line.pv[0]) job.preview?.({ ...line, bestMoveUci: line.pv[0] })
         }
         if (rank === 2 && (!this.runnerUp || line.depth >= this.runnerUp.depth)) this.runnerUp = line
+        this.haltIfDeepEnough(job)
       } else if (message.startsWith('bestmove ')) {
         clearTimeout(this.timer)
-        const job = this.queue.shift()!
+        clearTimeout(this.budget)
+        this.queue.shift()
         const bestMoveUci = message.split(/\s+/)[1]!
-        if (!this.latest || this.latest.depth !== job.depth || this.latest.pv[0] !== bestMoveUci) {
+        const capped = Boolean(job.halted && this.latest && this.latest.depth < job.depth)
+        if (
+          !this.latest ||
+          (capped
+            ? this.latest.depth < (job.limits?.minDepth ?? 1)
+            : this.latest.depth !== job.depth || this.latest.pv[0] !== bestMoveUci)
+        ) {
           job.reject(new Error('Stockfish did not return a complete search at depth ' + job.depth + '.'))
         } else {
           console.debug('Stockfish reached depth', this.latest.depth)
           job.resolve({
             ...this.latest,
-            bestMoveUci,
-            ...(this.runnerUp?.depth === job.depth && { second: this.runnerUp }),
+            // A stopped search's bestmove can come from the unfinished iteration.
+            bestMoveUci: capped ? this.latest.pv[0]! : bestMoveUci,
+            ...(this.runnerUp?.depth === this.latest.depth && { second: this.runnerUp }),
+            ...(capped && { capped }),
           })
         }
         this.stage = 'idle'
@@ -139,6 +198,7 @@ export class Engine {
     if (this.stage === 'closed') return
     this.stage = 'closed'
     clearTimeout(this.timer)
+    clearTimeout(this.budget)
     this.worker.terminate()
     for (const job of this.queue.splice(0)) job.reject(reason)
   }

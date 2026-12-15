@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { analyze, type Position } from '../src/lib/analysis'
-import type { Search } from '../src/lib/engine'
+import type { Limits, Search } from '../src/lib/engine'
+import { POSITION_BUDGET_MS, RECHECK_BUDGET_MS } from '../src/lib/config'
 import { parsePgn } from '../src/lib/pgn'
 import { PositionQueue, workerCount } from '../src/lib/pool'
 
 const { calls, instances } = vi.hoisted(() => ({
-  calls: vi.fn<(lines: number, fen: string, depth: number) => Promise<Search>>(),
+  calls: vi.fn<(lines: number, fen: string, depth: number, limits?: Limits) => Promise<Search>>(),
   instances: [] as { lines: number; threaded: boolean; dispose: () => void }[],
 }))
 vi.mock('../src/lib/engine', () => ({
@@ -16,8 +17,8 @@ vi.mock('../src/lib/engine', () => ({
     ) {
       instances.push(this)
     }
-    analyze(fen: string, depth: number) {
-      return calls(this.lines, fen, depth)
+    analyze(fen: string, depth: number, _preview?: unknown, limits?: Limits) {
+      return calls(this.lines, fen, depth, limits)
     }
     dispose = vi.fn()
   },
@@ -52,7 +53,7 @@ describe('position queue', () => {
   it('moves both sides of a selected move ahead of unstarted work, even inside a chunk', async () => {
     const queue = new PositionQueue(11)
     const order: number[] = []
-    await queue.run(async (i) => {
+    await queue.run(async ({ index: i }) => {
       order.push(i)
       if (i === 0) queue.prioritize(9)
       if (i === 9) queue.prioritize(2)
@@ -142,7 +143,7 @@ describe('independent comparison search', () => {
     const first = await compare(5, 18)
     expect(first).toMatchObject({ bestMoveUci: 'e2e4', depth: 18, comparisonDepth: 14 })
     expect(first.second).toBeUndefined()
-    expect(calls.mock.calls.filter(([n]) => n === 2)).toEqual([[2, game.initialFen, 14]])
+    expect(calls.mock.calls.filter(([n]) => n === 2).map((c) => c.slice(0, 3))).toEqual([[2, game.initialFen, 14]])
   })
 
   it('confirms candidates at full depth before exposing runner-up scores', async () => {
@@ -175,6 +176,187 @@ describe('independent comparison search', () => {
   it('uses only one comparison for Quick', async () => {
     const first = await compare(200, 12)
     expect(first).toMatchObject({ depth: 12, comparisonDepth: 12, second: { score: -100 } })
-    expect(calls.mock.calls.filter(([n]) => n === 2)).toEqual([[2, game.initialFen, 12]])
+    expect(calls.mock.calls.filter(([n]) => n === 2).map((c) => c.slice(0, 3))).toEqual([[2, game.initialFen, 12]])
+  })
+})
+
+describe('per-position budget (C2)', () => {
+  const hard = game.plies[4]!.fenAfter // position 5
+
+  it('passes the budget to primary searches, but not for Quick', async () => {
+    await analyze(game, 18, vi.fn(), undefined, false, { workers: 1 })
+    expect(calls.mock.calls.find(([n]) => n === 1)?.[3]).toEqual({
+      budgetMs: POSITION_BUDGET_MS,
+      minDepth: 14,
+    })
+    calls.mockClear()
+    await analyze(game, 12, vi.fn(), undefined, false, { workers: 1 })
+    expect(calls.mock.calls.every(([, , , limits]) => limits === undefined)).toBe(true)
+  })
+
+  it('holds a capped position back and publishes it once, after a deferred recheck', async () => {
+    calls.mockImplementation(async (_lines, fen, depth, limits) => {
+      if (fen !== hard) return result(depth)
+      if (limits?.budgetMs === POSITION_BUDGET_MS) return { ...result(15), capped: true }
+      return result(depth, 'a2a3', 40)
+    })
+    const progress = vi.fn()
+    const seen: number[] = []
+    const positions = await analyze(game, 18, progress, undefined, false, {
+      workers: 2,
+      onPosition: (_pos, i) => seen.push(i),
+    })
+    expect(progress.mock.calls.map(([, i]) => i)).toEqual(positions.map((_, i) => i))
+    expect(seen.filter((i) => i === 5)).toHaveLength(1)
+    // Black to move: the engine's +40 is -40 from White's side.
+    expect(positions[5]).toMatchObject({ depth: 18, score: -40, source: 'local' })
+    expect(positions[5]!.capped).toBeUndefined()
+    // Lowest priority: the recheck starts only once all main work is handed out,
+    // so at most the other lane's last position starts after it.
+    const order = calls.mock.calls.filter(([n]) => n === 1).map(([, fen, , l]) => [fen, l?.budgetMs])
+    const recheck = order.findIndex(([fen, ms]) => fen === hard && ms === RECHECK_BUDGET_MS)
+    expect(recheck).toBeGreaterThanOrEqual(order.length - 2)
+  })
+
+  it('publishes an honest, shallower depth when the recheck is capped too', async () => {
+    calls.mockImplementation(async (_lines, fen, depth, limits) => {
+      if (fen !== hard) return result(depth)
+      return { ...result(limits?.budgetMs === POSITION_BUDGET_MS ? 15 : 16), capped: true }
+    })
+    const capped = vi.fn()
+    const positions = await analyze(game, 18, vi.fn(), undefined, false, {
+      workers: 3,
+      onCapped: capped,
+    })
+    expect(positions[5]).toMatchObject({ depth: 16, capped: true })
+    expect(capped).toHaveBeenCalledExactlyOnceWith(5, positions[5])
+  })
+
+  it('publishes a capped first pass at once when rechecks are off', async () => {
+    calls.mockImplementation(async (_lines, fen, depth) =>
+      fen === hard ? { ...result(15), capped: true } : result(depth),
+    )
+    const positions = await analyze(game, 18, vi.fn(), undefined, false, { recheckBudgetMs: 0 })
+    expect(positions[5]).toMatchObject({ depth: 15, capped: true })
+    expect(calls.mock.calls.filter(([n, fen]) => n === 1 && fen === hard)).toHaveLength(1)
+  })
+
+  it('never accepts a capped result below the minimum depth', async () => {
+    calls.mockImplementation(async (_lines, fen, depth) =>
+      fen === hard ? { ...result(12), capped: true } : result(depth),
+    )
+    await expect(analyze(game, 18, vi.fn())).rejects.toThrow('depth')
+  })
+})
+
+describe('Lichess cloud (C1)', () => {
+  const fens = [game.initialFen, ...game.plies.map((p) => p.fenAfter)]
+  const cloudAnswer = (i: number) => {
+    const played = game.plies[i]!.uci
+    const other = fens[i]!.includes(' w ') ? 'a2a3' : 'a7a6'
+    return new Response(
+      JSON.stringify({ depth: 40, pvs: [{ moves: played, cp: 25 }, { moves: other, cp: -50 }] }),
+    )
+  }
+
+  it('fills known positions while lanes skip them, and the lanes do the rest', async () => {
+    const engineGate = Promise.withResolvers<void>()
+    calls.mockImplementation(async (_lines, _fen, depth) => {
+      await engineGate.promise
+      return result(depth)
+    })
+    const fetcher = vi.fn(async (url: string) => {
+      const i = fens.indexOf(new URL(url).searchParams.get('fen')!)
+      if (i < 4) return cloudAnswer(i)
+      engineGate.resolve()
+      return new Response('{}', { status: 404 })
+    })
+    const progress = vi.fn()
+    const positions = await analyze(game, 18, progress, undefined, false, {
+      workers: 1,
+      cloud: true,
+      fetch: fetcher as unknown as typeof fetch,
+    })
+    expect(fetcher).toHaveBeenCalledTimes(5)
+    expect(positions.slice(0, 4).map((p) => p.source)).toEqual(['cloud', 'cloud', 'cloud', 'cloud'])
+    expect(positions[0]).toMatchObject({ depth: 40, bestMoveUci: 'e2e4', score: 25, second: { score: -50 } })
+    expect(positions[4]).toMatchObject({ source: 'local', depth: 18 })
+    // The one lane had already started position 0; it skipped 1 to 3.
+    const searched = calls.mock.calls.filter(([n]) => n === 1).map(([, fen]) => fens.indexOf(fen))
+    expect(searched).not.toContain(1)
+    expect(searched).not.toContain(2)
+    expect(searched).not.toContain(3)
+    expect(progress.mock.calls.map(([, i]) => i)).toEqual(positions.map((_, i) => i))
+  })
+
+  it('runs fully local, with no error, when the network fails', async () => {
+    const fetcher = vi.fn(async () => {
+      throw new TypeError('Failed to fetch')
+    })
+    const positions = await analyze(game, 18, vi.fn(), undefined, false, {
+      cloud: true,
+      fetch: fetcher as unknown as typeof fetch,
+    })
+    expect(fetcher).toHaveBeenCalledOnce()
+    expect(positions.slice(0, -1).every((p) => p.source === 'local' && p.depth === 18)).toBe(true)
+  })
+
+  it('stops the cloud walker and every worker on abort', async () => {
+    const controller = new AbortController()
+    const blocked = Promise.withResolvers<Search>()
+    calls.mockReturnValue(blocked.promise)
+    let signal: AbortSignal | undefined
+    const fetcher = vi.fn(async (_url: string, init: RequestInit) => {
+      signal = init.signal ?? undefined
+      return new Promise<Response>((_, reject) =>
+        signal!.addEventListener('abort', () => reject(signal!.reason)),
+      )
+    })
+    const task = analyze(game, 18, vi.fn(), controller.signal, false, {
+      workers: 2,
+      cloud: true,
+      fetch: fetcher as unknown as typeof fetch,
+    })
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledOnce())
+    controller.abort()
+    expect(signal?.aborted).toBe(true)
+    for (const worker of instances) expect(worker.dispose).toHaveBeenCalledOnce()
+    blocked.resolve(result(18))
+    await expect(task).rejects.toMatchObject({ name: 'AbortError' })
+    await new Promise((r) => setTimeout(r, 5))
+    expect(fetcher).toHaveBeenCalledOnce()
+  })
+})
+
+describe('search service control', () => {
+  it('reserve holds lanes back from new jobs but always leaves one working', async () => {
+    const queue = new PositionQueue(30)
+    let active = 0
+    const peaks: number[] = []
+    let jobs = 0
+    const lane = () =>
+      queue.run(async () => {
+        peaks.push(++active)
+        jobs++
+        if (jobs === 1) queue.reserve(5)
+        if (jobs === 12) queue.reserve(0)
+        await new Promise((r) => setTimeout(r, 1))
+        active--
+      })
+    await Promise.all([lane(), lane(), lane()])
+    expect(jobs).toBe(30)
+    // Lanes already running finish, then only one lane starts work while reserved.
+    expect(peaks.slice(4, 11).every((n) => n === 1)).toBe(true)
+    expect(Math.max(...peaks.slice(14))).toBe(3)
+  })
+
+  it('registers prioritize and reserve with the caller', async () => {
+    let control: { prioritize: (i: number) => void; reserve: (n: number) => void } | undefined
+    await analyze(game, 12, vi.fn(), undefined, false, {
+      workers: 2,
+      registerControl: (c) => (control = c),
+    })
+    expect(typeof control?.prioritize).toBe('function')
+    expect(typeof control?.reserve).toBe('function')
   })
 })

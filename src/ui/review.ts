@@ -211,9 +211,9 @@ export function mountReview(
     const color = fen.split(' ')[1] === 'w' ? 'White' : 'Black'
     element('#turn-label').textContent = ply?.terminal ? 'End of line' : color + ' to move'
     element('#search-depth').textContent = position?.depth
-      ? 'Stockfish · depth ' +
+      ? (position.source === 'cloud' ? 'Lichess cloud' : 'Stockfish') + ' · depth ' +
         position.depth +
-        (position.depth < targetDepth ? ' → ' + targetDepth : '')
+        (position.capped ? ' (time limit)' : position.depth < targetDepth ? ' → ' + targetDepth : '')
       : ''
     deeper.hidden =
       Boolean(ply?.terminal) || targetDepth >= DEPTH_DEEP || (position?.depth ?? 0) >= DEPTH_DEEP
@@ -303,7 +303,9 @@ export function mountReview(
   /** A trial move is graded only at the selected depth, never from the quick preview. */
   function trialGrade(before: Position | undefined): ReviewedPly | undefined {
     if (!variation || !ply || !before?.bestMoveUci || !position) return
-    if (before.depth < depth || (!ply.terminal && position.depth < depth)) return
+    // A budget-capped main-game result is final at its honest, shallower depth.
+    const graded = (p: Position) => p.depth >= depth || Boolean(p.capped)
+    if (!graded(before) || (!ply.terminal && !graded(position))) return
     const first = variation.cursor === 1
     const previous = first ? moves[variation.base - 1] : undefined
     if (first && variation.base > 0 && !previous) return

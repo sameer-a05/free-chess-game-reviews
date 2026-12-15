@@ -32,6 +32,8 @@ ${pasteForm}
     <summary>Settings</summary>
     <label class="thread-option"><input type="checkbox" id="threads"> Use two Stockfish threads</label>
     <small id="threadsNotice">Applies to new searches. Results may vary slightly.</small>
+    <label class="thread-option"><input type="checkbox" id="cloud-eval" checked> Use Lichess cloud evaluations</label>
+    <small id="cloudNotice">Well-known positions, mostly openings, can come from lichess.org instead of your computer. Only the position is sent.</small>
     <form id="aiSettings"  autocomplete="off">
       <label for="apiKey">OpenAI API key (optional)</label>
       <p id="keyNotice">Chrome stores your personal key unencrypted on this device.
@@ -240,5 +242,22 @@ if (!crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
       threads.checked = !threads.checked
       element('#threadsNotice').textContent = 'Could not save. Please retry.'
     }
+  }
+}
+
+// C1 (1.4): Lichess cloud evaluations, on by default. Read by new reviews.
+const cloudEval = element<HTMLInputElement>('#cloud-eval')
+const showCloud = (value: unknown) => (cloudEval.checked = value !== false)
+void browser.storage.local.get('cloudEval').then(({ cloudEval }) => showCloud(cloudEval))
+browser.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes.cloudEval) showCloud(changes.cloudEval.newValue)
+})
+cloudEval.onchange = async () => {
+  try {
+    await browser.storage.local.set({ cloudEval: cloudEval.checked })
+    element('#cloudNotice').textContent = 'Saved for new reviews.'
+  } catch {
+    cloudEval.checked = !cloudEval.checked
+    element('#cloudNotice').textContent = 'Could not save. Please retry.'
   }
 }

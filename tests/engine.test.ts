@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { Engine } from '../src/lib/engine'
+import { Engine, engineUrl } from '../src/lib/engine'
 import { HASH_MB, SEARCH_TIMEOUT_MS } from '../src/lib/config'
 
 class TestWorker {
   sent: string[] = []
   onmessage!: (event: { data: string }) => void
   terminate = vi.fn()
-  constructor() {
+  constructor(public url: string) {
     worker = this
   }
   postMessage(command: string) {
@@ -101,5 +101,83 @@ it('keeps both complete principal variations at the requested depth', async () =
   await expect(result).resolves.toMatchObject({
     score: 150,
     second: { score: -2, scoreType: 'mate', depth: 18, pv: ['c2c4'] },
+  })
+})
+
+it('loads the Lite build by default and the full build only when asked', () => {
+  expect(worker.url).toBe('/stockfish/stockfish-19-lite-single.js')
+  expect(engineUrl('lite', true)).toBe('/stockfish/stockfish-19-lite.js')
+  expect(engineUrl('full', false)).toBe('/stockfish/stockfish-19-single.js')
+  expect(engineUrl('full', true)).toBe('/stockfish/stockfish-19.js')
+  const full = new Engine(1, false, 64, 'full')
+  expect(worker.url).toBe('/stockfish/stockfish-19-single.js')
+  full.dispose()
+})
+
+it('stops at the budget with the deepest completed depth and ignores the unfinished one', async () => {
+  const single = new Engine(1)
+  const result = single.analyze('fen', 18, undefined, { budgetMs: 1000, minDepth: 14 })
+  worker.emit('uciok\nreadyok')
+  worker.emit('info depth 14 score cp 30 pv e2e4 e7e5')
+  worker.emit('info depth 15 score cp 35 pv d2d4 d7d5')
+  worker.emit('info depth 16 score cp 99 upperbound pv c2c4')
+  expect(worker.sent).not.toContain('stop')
+  vi.advanceTimersByTime(1000)
+  expect(worker.sent.at(-1)).toBe('stop')
+  // After stop, Stockfish reports the interrupted iteration as if complete.
+  worker.emit('info depth 16 score cp 80 pv c2c4')
+  worker.emit('bestmove c2c4')
+  await expect(result).resolves.toEqual({
+    scoreType: 'cp',
+    score: 35,
+    depth: 15,
+    bestMoveUci: 'd2d4',
+    pv: ['d2d4', 'd7d5'],
+    capped: true,
+  })
+  single.dispose()
+})
+
+it('keeps searching past the budget until the minimum depth completes', async () => {
+  const single = new Engine(1)
+  const result = single.analyze('fen', 18, undefined, { budgetMs: 500, minDepth: 14 })
+  worker.emit('uciok\nreadyok\ninfo depth 12 score cp 10 pv e2e4')
+  vi.advanceTimersByTime(500)
+  worker.emit('info depth 13 score cp 10 pv e2e4')
+  expect(worker.sent).not.toContain('stop')
+  worker.emit('info depth 14 score cp 12 pv e2e4')
+  expect(worker.sent.at(-1)).toBe('stop')
+  worker.emit('bestmove e2e4')
+  await expect(result).resolves.toMatchObject({ depth: 14, capped: true })
+  single.dispose()
+})
+
+it('finishes normally inside the budget and is not capped', async () => {
+  const single = new Engine(1)
+  const result = single.analyze('fen', 18, undefined, { budgetMs: 1000, minDepth: 14 })
+  worker.emit('uciok\nreadyok\ninfo depth 18 score cp 10 pv e2e4\nbestmove e2e4')
+  vi.advanceTimersByTime(5000)
+  expect(worker.sent).not.toContain('stop')
+  const search = await result
+  expect(search.depth).toBe(18)
+  expect(search.capped).toBeUndefined()
+  single.dispose()
+})
+
+it('with two lines, stops only once both lines of an iteration are in', async () => {
+  const result = engine.analyze('fen', 18, undefined, { budgetMs: 100, minDepth: 14 })
+  worker.emit('uciok\nreadyok')
+  worker.emit('info depth 15 multipv 1 score cp 50 pv e2e4')
+  worker.emit('info depth 15 multipv 2 score cp 10 pv d2d4')
+  worker.emit('info depth 16 multipv 1 score cp 60 pv e2e4')
+  vi.advanceTimersByTime(100)
+  expect(worker.sent).not.toContain('stop')
+  worker.emit('info depth 16 multipv 2 score cp 5 pv c2c4')
+  expect(worker.sent.at(-1)).toBe('stop')
+  worker.emit('bestmove e2e4')
+  await expect(result).resolves.toMatchObject({
+    depth: 16,
+    capped: true,
+    second: { depth: 16, score: 5, pv: ['c2c4'] },
   })
 })

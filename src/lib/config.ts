@@ -44,3 +44,13 @@ export const AUTO_LOOKBACK_SECONDS = 60 * 60
 export const AUTO_ARRIVAL_SECONDS = 5 * 60
 export const AUTO_RETRY_SECONDS = 2 * 60
 export const AUTO_HISTORY_LIMIT = 200
+// 1.4 speed (C1, C2). See DECISIONS.md "### Speed" for how these were chosen.
+// C2: background-pool search time per position before it is stopped at the deepest
+// completed iteration (never below CAP_MIN_DEPTH). A capped first pass is searched
+// again after the main pass with RECHECK_BUDGET_MS (0 = publish it as is).
+export const POSITION_BUDGET_MS = 2000
+export const RECHECK_BUDGET_MS = 6000
+export const CAP_MIN_DEPTH = 14
+// C1: Lichess cloud evaluations (only the position FEN is sent).
+export const CLOUD_EVAL_URL = 'https://lichess.org/api/cloud-eval'
+export const CLOUD_TIMEOUT_MS = 2500
