@@ -156,3 +156,11 @@ body {
 #threads {
   accent-color: var(--accent);
 }
+.sound-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}

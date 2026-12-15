@@ -1,0 +1,195 @@
+import { describe, expect, it, vi } from 'vitest'
+import { readFileSync, statSync } from 'node:fs'
+import { Chess } from 'chess.js'
+import { soundFor, soundGate, SOUND_EVENTS, type SoundEvent } from '../src/lib/sound-events'
+import { parsePgn } from '../src/lib/pgn'
+// @ts-expect-error The generator is a plain Node script without type declarations.
+import { SOUNDS, wav, pcm, RATE } from '../scripts/sounds.mjs'
+
+/** The PCM samples of a WAV file (copied, so the alignment is always right). */
+const int16 = (file: Buffer, length: number) =>
+  new Int16Array(new Uint8Array(file).buffer, 44, length)
+
+/** Play `moves` (SAN) from `fen` and classify the last one as chess.js reports it. */
+function last(moves: string[], fen?: string) {
+  const board = new Chess(fen)
+  let move
+  for (const san of moves) move = board.move(san)
+  return soundFor(move!, board.isGameOver())
+}
+
+describe('soundFor', () => {
+  it('classifies a quiet move', () => {
+    expect(last(['e4'])).toBe('move')
+    expect(last(['Nf3'])).toBe('move')
+  })
+  it('classifies captures, including en passant', () => {
+    expect(last(['e4', 'd5', 'exd5'])).toBe('capture')
+    const ep = new Chess()
+    for (const san of ['e4', 'a6', 'e5', 'd5']) ep.move(san)
+    const move = ep.move('exd6')
+    expect(move.flags).toContain('e')
+    expect(soundFor(move)).toBe('capture')
+    // From SAN alone (a recorded Ply has no flags).
+    expect(soundFor({ san: 'exd6' })).toBe('capture')
+  })
+  it('classifies castling on both sides', () => {
+    const fen = 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1'
+    expect(last(['O-O'], fen)).toBe('castle')
+    expect(last(['O-O-O'], fen)).toBe('castle')
+    expect(last(['a3', 'O-O'], fen)).toBe('castle')
+    expect(last(['a3', 'O-O-O'], fen)).toBe('castle')
+    expect(soundFor({ san: 'O-O-O' })).toBe('castle')
+  })
+  it('lets check win over capture and castling', () => {
+    expect(last(['e4', 'f5', 'Qh5+'])).toBe('check')
+    // Bxf7+ captures and checks.
+    expect(last(['e4', 'e5', 'Bc4', 'Nc6', 'Bxf7+'])).toBe('check')
+    // Castling that gives check: the rook lands on f1 facing the king on f8.
+    expect(last(['O-O+'], '5k2/8/8/8/8/8/8/4K2R w K - 0 1')).toBe('check')
+  })
+  it('classifies promotion, with check winning over it', () => {
+    expect(last(['a8=Q'], '7k/P7/8/8/8/8/8/K7 w - - 0 1')).toBe('check')
+    expect(last(['a8=N'], '7k/P6p/8/8/8/8/8/K7 w - - 0 1')).toBe('promote')
+    expect(last(['bxa8=Q'], 'r6k/1P6/7p/8/8/8/8/K7 w - - 0 1')).toBe('check')
+    expect(last(['bxa8=B'], 'r6k/1P6/7p/8/8/8/8/K7 w - - 0 1')).toBe('promote')
+    expect(soundFor({ san: 'e8=Q' })).toBe('promote')
+    expect(soundFor({ san: 'e8=Q+' })).toBe('check')
+  })
+  it('plays the game end for mate, stalemate, draws and the final position', () => {
+    expect(last(['f3', 'e5', 'g4', 'Qh4#'])).toBe('end')
+    expect(soundFor({ san: 'Qh4#' })).toBe('end')
+    // Stalemate: Qc7 leaves the a8 king without a move.
+    expect(last(['Qc7'], 'k7/8/1K6/8/8/8/8/2Q5 w - - 0 1')).toBe('end')
+    expect(soundFor({ san: 'Kf2', terminal: 'draw' })).toBe('end')
+    // A resignation or agreed draw: the last recorded move ends the game.
+    expect(soundFor({ san: 'Nf3' }, true)).toBe('end')
+    expect(soundFor({ san: 'exd5' }, true)).toBe('end')
+  })
+  it('classifies every move of a recorded game from its SAN', () => {
+    const game = parsePgn(readFileSync('tests/fixtures/blackburne.pgn', 'utf8'))
+    const events = game.plies.map((p, i) => soundFor(p, i === game.plies.length - 1))
+    expect(events).toEqual([
+      'move',
+      'move',
+      'move',
+      'move',
+      'move',
+      'move',
+      'capture',
+      'move',
+      'capture',
+      'capture',
+      'move',
+      'check',
+      'move',
+      'end',
+    ])
+  })
+})
+
+describe('soundGate', () => {
+  function harness() {
+    let time = 0
+    const timers: { at: number; fn: () => void }[] = []
+    const log: [SoundEvent, string, number][] = []
+    const gate = soundGate(
+      (event, status) => log.push([event, status, time]),
+      80,
+      () => time,
+      (fn, ms) => timers.push({ at: time + ms, fn }),
+      () => timers.splice(0),
+    )
+    const advance = (ms: number) => {
+      time += ms
+      for (const timer of timers.splice(0).sort((a, b) => a.at - b.at)) {
+        if (timer.at <= time) timer.fn()
+        else timers.push(timer)
+      }
+    }
+    return { gate, log, advance }
+  }
+  it('plays spaced requests at once', () => {
+    const { gate, log, advance } = harness()
+    gate('move')
+    advance(100)
+    gate('capture')
+    expect(log).toEqual([
+      ['move', 'played', 0],
+      ['capture', 'played', 100],
+    ])
+  })
+  it('coalesces a burst: one sound per 80 ms and the latest wins', () => {
+    const { gate, log, advance } = harness()
+    gate('move')
+    for (const event of ['capture', 'castle', 'move', 'check'] as const) {
+      advance(10)
+      gate(event)
+    }
+    expect(log.filter((l) => l[1] === 'played')).toEqual([['move', 'played', 0]])
+    advance(40)
+    const played = log.filter((l) => l[1] === 'played')
+    expect(played).toEqual([
+      ['move', 'played', 0],
+      ['check', 'played', 80],
+    ])
+    expect(log.filter((l) => l[1] === 'dropped').map((l) => l[0])).toEqual([
+      'capture',
+      'castle',
+      'move',
+    ])
+  })
+  it('can be cleared', () => {
+    const { gate, log, advance } = harness()
+    gate('move')
+    gate('end')
+    gate.clear()
+    advance(200)
+    expect(log).toEqual([['move', 'played', 0]])
+  })
+  it('uses real timers by default', () => {
+    vi.useFakeTimers()
+    const log: string[] = []
+    const gate = soundGate((event, status) => log.push(event + ' ' + status))
+    gate('move')
+    gate('capture')
+    vi.advanceTimersByTime(100)
+    expect(log).toEqual(['move played', 'capture played'])
+    vi.useRealTimers()
+  })
+})
+
+describe('bundled sounds', () => {
+  it('has one original sound per event, small, unclipped and click-free', () => {
+    let total = 0
+    for (const event of SOUND_EVENTS) {
+      const file = readFileSync('public/sounds/' + event + '.wav')
+      total += statSync('public/sounds/' + event + '.wav').size
+      expect(file.toString('ascii', 0, 4)).toBe('RIFF')
+      expect(file.readUInt32LE(24)).toBe(RATE)
+      const samples = int16(file, (file.length - 44) / 2)
+      const peak = Math.max(...samples.map(Math.abs))
+      expect(peak, event + ' peak').toBeLessThan(32767 * 0.9)
+      expect(peak, event + ' level').toBeGreaterThan(32767 * 0.3)
+      const mean = samples.reduce((s, v) => s + v, 0) / samples.length
+      expect(Math.abs(mean), event + ' DC offset').toBeLessThan(20)
+      expect(Math.abs(samples[0]!), event + ' start').toBeLessThanOrEqual(1)
+      expect(Math.abs(samples[samples.length - 1]!), event + ' end').toBeLessThanOrEqual(1)
+    }
+    expect(total).toBeLessThan(150 * 1024)
+  })
+  it('is reproducible from scripts/sounds.mjs', () => {
+    for (const event of SOUND_EVENTS) {
+      const file = readFileSync('public/sounds/' + event + '.wav')
+      const rendered = (SOUNDS as Record<string, () => Float64Array>)[event]!()
+      expect(wav(rendered).length).toBe(file.length)
+      const expected = pcm(rendered) as Int16Array
+      const samples = int16(file, expected.length)
+      // Allow one step of rounding difference between Node versions.
+      let worst = 0
+      for (let i = 0; i < expected.length; i++)
+        worst = Math.max(worst, Math.abs(samples[i]! - expected[i]!))
+      expect(worst, event).toBeLessThanOrEqual(1)
+    }
+  })
+})

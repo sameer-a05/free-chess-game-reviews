@@ -6,6 +6,7 @@ import { openReview } from '../../lib/review-tabs'
 import { parsePgn } from '../../lib/pgn'
 import { getUsername, saveUsername } from '../../lib/storage'
 import { brand, element, message, pasteForm } from '../../ui/shared'
+import { connectSoundControls, soundControls } from '../../ui/sound-settings'
 
 document.title = NAME
 element('#app').innerHTML = `${brand}
@@ -26,6 +27,7 @@ element('#app').innerHTML = `${brand}
   <button id="last" type="button" class="primary">Review my last game</button>
 </form>
 ${pasteForm}
+<div class="sound-option"><span aria-hidden="true">Move sounds</span>${soundControls()}</div>
 <section class="tools">
   <a class="trends-link" href="trends.html" target="_blank" rel="noopener">Review trends <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9" stroke="currentColor" stroke-width="2" fill="none"/></svg></a>
   <details id="settings">
@@ -51,6 +53,7 @@ ${pasteForm}
   <span>${DISCLAIMER}</span>
   ${COFFEE_URL ? '<a target="_blank" rel="noopener noreferrer" href="' + COFFEE_URL + '">Buy me a coffee</a>' : ''}
 </footer>`
+connectSoundControls()
 const username = element<HTMLInputElement>('#username')
 const validation = element('#validation')
 const save = element<HTMLButtonElement>('#save')

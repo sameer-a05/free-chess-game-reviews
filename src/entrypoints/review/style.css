@@ -934,6 +934,14 @@ progress {
   #practice {
     order: 1;
   }
+  /* The sound controls share the second header row with Practice. */
+  .sound-controls {
+    order: 1;
+    margin-left: auto;
+  }
+  #sound-mute {
+    padding: 5px;
+  }
 }
 @media (max-width: 490px) {
   .accuracy small {

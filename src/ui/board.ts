@@ -3,6 +3,7 @@ import { Chessground } from 'chessground'
 import type { Key } from 'chessground/types'
 import { BOARD_ANIMATION_MS } from '../lib/config'
 import { badge } from './summary'
+import { watchIllegalDrops } from './sound'
 import type { DisplayGrade } from '../lib/classify'
 import 'chessground/assets/chessground.base.css'
 import './pieces.css'
@@ -34,6 +35,7 @@ export function createBoard(root: HTMLElement, black: boolean, play: (uci: strin
     lineWidth: 10,
   }
   api.state.drawable.brushes.best = { key: 'best', color: '#167951', opacity: 1, lineWidth: 10 }
+  const unwatch = watchIllegalDrops(api)
   const marker = document.createElement('div')
   marker.className = 'move-marker'
   root.parentElement!.append(marker)
@@ -113,6 +115,7 @@ export function createBoard(root: HTMLElement, black: boolean, play: (uci: strin
     flip: api.toggleOrientation,
     destroy() {
       revision++
+      unwatch()
       dialog?.remove()
       api.destroy()
     },
