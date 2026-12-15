@@ -101,7 +101,9 @@ export function soundFor(move: { san: string; flags?: string; terminal?: Ply['te
 
 ## 8. Tests and the shared machine
 
-- All agents share one Ryzen 5 5600. Anything CPU-heavy (Playwright e2e, `npm run verify`, `scripts/benchmark.mjs`, accuracy-suite runs) must go through the CPU lock, so timings are never measured while another agent's browsers are running:
-  `node C:/Users/sameer/Downloads/fcr-tools/heavy.mjs "<agent: what>" -- npm run verify`
+- All agents share one machine. Anything CPU-heavy (Playwright e2e, `npm run verify`, `scripts/benchmark.mjs`, accuracy-suite runs) must go through the CPU lock, so timings are never measured while another agent's browsers are running:
+  `node scripts/heavy.mjs "<agent: what>" -- npm run verify`
+  The lock file is in the shared git directory, so all worktrees of one clone share it. *(Changed 15 Dec 2026: the lock moved from `Downloads/fcr-tools` into the repository.)*
+- Every timing names the machine it was measured on. Mac numbers are compared only with Mac numbers, Ryzen only with Ryzen.
 - Typecheck, unit tests and builds don't need the lock.
 - The Playwright profile blocks all external traffic. Network features (cloud eval) must be tested with intercepted routes and must degrade quietly when offline.

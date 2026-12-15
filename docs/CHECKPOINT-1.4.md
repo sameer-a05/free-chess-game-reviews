@@ -15,5 +15,9 @@ Work on the [1.4 plan](NEXT_SESSION.md) was paused because the owner shut the ma
 
 1. `git fetch` and recreate the worktrees: `git worktree add ../fcr-wt/<name> v14/<name>` for perf, accuracy, sound and variations, then `npm ci` in each.
 2. Restart one agent per branch with its original brief (plan sections 2–4 and the contracts). Each first runs `npm run verify` on its branch and finishes its open item above.
-3. CPU-heavy commands (e2e, verify, benchmarks, accuracy runs) still go through the shared CPU lock in `Downloads/fcr-tools/heavy.mjs`, so timings stay clean. If `Downloads/fcr-tools/cpu.lock` exists with no live owner, delete it.
+3. CPU-heavy commands (e2e, verify, benchmarks, accuracy runs) still go through the shared CPU lock, so timings stay clean: `node scripts/heavy.mjs "<agent: what>" -- npm run verify`. The lock is now in the repository (`scripts/heavy.mjs`, on `main`). Its lock file is `.git/fcr-cpu.lock` in the main clone, shared by every worktree. A lock whose owner process is gone is removed automatically. `node scripts/heavy.mjs --status` shows who holds it, and `.git/fcr-cpu.log` records each run's wait and duration. Branches that predate the tool can run it from the main clone's path. The old `Downloads/fcr-tools` copy stayed on the Windows machine and is no longer used.
 4. Merge in milestone order (M1 → M2 → M3, with M4 and M5 whenever they're ready), with an independent reviewer pass and a push after each. M6 is the 1.4.0 test build.
+
+## Resumed 15 December 2026 on a different machine
+
+Work resumed on an Apple M3 Mac (8 cores: 4 performance + 4 efficiency, 16 GB), not the reference Ryzen 5 5600. Timings from the two machines are never mixed. The 1.3.0 baseline is captured again on the Mac, and every timing table names its machine. The reference-machine column of the 1.4.0 targets stays open until it is measured on the Ryzen.
