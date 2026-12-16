@@ -97,7 +97,7 @@ export type SoundEvent = 'move' | 'capture' | 'castle' | 'check' | 'promote' | '
 export function soundFor(move: { san: string; flags?: string; terminal?: Ply['terminal'] }, gameOver?: boolean): SoundEvent
 ```
 
-`src/ui/sound.ts` (Sound) exports `playSound(event)`, which throttles (at most one sound per 80 ms, latest wins) and appends to a bounded test log, `globalThis.__fcrSounds: { event: SoundEvent; at: number }[]`. Tests assert on this log, never on audio output. `review.ts` and `practice.ts` call it at the points listed in plan section 2.3.
+`src/ui/sound.ts` (Sound) exports `playSound(event)`, which throttles (at most one sound per 80 ms, latest wins) and appends to a bounded test log, `globalThis.__fcrSounds: { event: SoundEvent; at: number; status: 'played' | 'muted' | 'dropped' }[]`. Tests assert on this log, never on audio output. Muted and throttled requests are logged too, so a consumer counting sounds heard must filter on `status === 'played'`. *(Changed 15 Dec 2026: `status` added, as merged in M4.)* `review.ts` and `practice.ts` call it at the points listed in plan section 2.3.
 
 ## 8. Tests and the shared machine
 
