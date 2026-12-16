@@ -5,9 +5,9 @@
 //
 // node scripts/depth-profile.mjs [lanes=6] [depth=18] [games=40,80,110]
 //
-// Output: one JSON line per position with the elapsed ms at which each depth
-// completed (`at[d]`), plus the best move and score at each depth, so budgets
-// can be simulated offline. CPU-heavy: run it through the CPU lock.
+// Output: one JSON line per position with the elapsed ms (`at[d]`) and the node
+// count (`nodes[d]`) at which each depth completed, plus the best move and score
+// at each depth, so time or node budgets can be simulated offline. CPU-heavy: run it through the CPU lock.
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { Chess } from 'chess.js'
@@ -73,6 +73,7 @@ class Uci {
   }
   async search(fen) {
     const at = {}
+    const nodes = {}
     const best = {}
     const score = {}
     const start = performance.now()
@@ -83,6 +84,8 @@ class Uci {
       const pv = /\bpv (\S+)/.exec(line)
       if (!d || !s || !pv) return
       at[d[1]] = Math.round(performance.now() - start)
+      const n = /\bnodes (\d+)/.exec(line)
+      if (n) nodes[d[1]] = Number(n[1])
       best[d[1]] = pv[1]
       score[d[1]] = (s[1] === 'mate' ? '#' : '') + s[2]
     }
@@ -91,7 +94,7 @@ class Uci {
     this.send('go depth ' + depth)
     await this.until((line) => line.startsWith('bestmove'))
     this.listeners.splice(this.listeners.indexOf(l), 1)
-    return { ms: Math.round(performance.now() - start), at, best, score }
+    return { ms: Math.round(performance.now() - start), at, nodes, best, score }
   }
 }
 

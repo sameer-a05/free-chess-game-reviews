@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { analyze, type Position } from '../src/lib/analysis'
 import type { Limits, Search } from '../src/lib/engine'
-import { POSITION_BUDGET_MS, RECHECK_BUDGET_MS } from '../src/lib/config'
+import { NODE_GROWTH, POSITION_BUDGET_MS, POSITION_NODES } from '../src/lib/config'
 import { parsePgn } from '../src/lib/pgn'
 import { PositionQueue, workerCount } from '../src/lib/pool'
 
@@ -232,27 +232,55 @@ describe('independent comparison search', () => {
 
 describe('per-position budget (C2)', () => {
   const hard = game.plies[4]!.fenAfter // position 5
+  const BUDGET = 2000
+  const RECHECK = 6000
+  const timed = { budgetMs: BUDGET, recheckBudgetMs: RECHECK }
 
-  it('passes the budget to primary searches, but not for Quick', async () => {
+  it('uses the configured budgets, and none for Quick', async () => {
     await analyze(game, 18, vi.fn(), undefined, false, { workers: 1 })
-    expect(calls.mock.calls.find(([n]) => n === 1)?.[3]).toEqual({
-      budgetMs: POSITION_BUDGET_MS,
-      minDepth: 14,
-    })
+    const first = calls.mock.calls.find(([n]) => n === 1)?.[3]
+    if (POSITION_BUDGET_MS || POSITION_NODES) expect(first).toMatchObject({ minDepth: 14 })
+    else expect(first).toBeUndefined()
     calls.mockClear()
-    await analyze(game, 12, vi.fn(), undefined, false, { workers: 1 })
+    await analyze(game, 18, vi.fn(), undefined, false, { workers: 1, budgetMs: BUDGET, nodes: 0 })
+    expect(calls.mock.calls.find(([n]) => n === 1)?.[3]).toEqual({ budgetMs: BUDGET, minDepth: 14 })
+    calls.mockClear()
+    await analyze(game, 12, vi.fn(), undefined, false, { workers: 1, budgetMs: BUDGET, nodes: 1000 })
     expect(calls.mock.calls.every(([, , , limits]) => limits === undefined)).toBe(true)
+  })
+
+  it('gives Deep a larger node budget and two-line comparisons twice the nodes', async () => {
+    calls.mockImplementation(async (lines, fen, depth) => {
+      const best = result(depth, fen === game.initialFen ? 'e2e4' : 'a2a3', 100)
+      if (lines === 2) best.second = { scoreType: 'cp', score: -100, depth, pv: ['d2d4'] }
+      return best
+    })
+    const budget = (depth: number) =>
+      analyze(game, depth, vi.fn(), undefined, false, { workers: 1, nodes: 100000, budgetMs: 0 }).then(
+        () => {
+          const all = calls.mock.calls.map(([n, , d, limits]) => [n, d, limits?.nodes])
+          calls.mockClear()
+          return all
+        },
+      )
+    const standard = await budget(18)
+    expect(standard).toContainEqual([1, 18, 100000])
+    // The depth-14 probe is cheap and unlimited; the full comparison has 2× the nodes.
+    expect(standard).toContainEqual([2, 14, undefined])
+    expect(standard).toContainEqual([2, 18, 200000])
+    expect(await budget(22)).toContainEqual([1, 22, Math.round(100000 * NODE_GROWTH ** 4)])
   })
 
   it('holds a capped position back and publishes it once, after a deferred recheck', async () => {
     calls.mockImplementation(async (_lines, fen, depth, limits) => {
       if (fen !== hard) return result(depth)
-      if (limits?.budgetMs === POSITION_BUDGET_MS) return { ...result(15), capped: true }
+      if (limits?.budgetMs === BUDGET) return { ...result(15), capped: true }
       return result(depth, 'a2a3', 40)
     })
     const progress = vi.fn()
     const seen: number[] = []
     const positions = await analyze(game, 18, progress, undefined, false, {
+      ...timed,
       workers: 2,
       onPosition: (_pos, i) => seen.push(i),
     })
@@ -264,17 +292,18 @@ describe('per-position budget (C2)', () => {
     // Lowest priority: the recheck starts only once all main work is handed out,
     // so at most the other lane's last position starts after it.
     const order = calls.mock.calls.filter(([n]) => n === 1).map(([, fen, , l]) => [fen, l?.budgetMs])
-    const recheck = order.findIndex(([fen, ms]) => fen === hard && ms === RECHECK_BUDGET_MS)
+    const recheck = order.findIndex(([fen, ms]) => fen === hard && ms === RECHECK)
     expect(recheck).toBeGreaterThanOrEqual(order.length - 2)
   })
 
   it('publishes an honest, shallower depth when the recheck is capped too', async () => {
     calls.mockImplementation(async (_lines, fen, depth, limits) => {
       if (fen !== hard) return result(depth)
-      return { ...result(limits?.budgetMs === POSITION_BUDGET_MS ? 15 : 16), capped: true }
+      return { ...result(limits?.budgetMs === BUDGET ? 15 : 16), capped: true }
     })
     const capped = vi.fn()
     const positions = await analyze(game, 18, vi.fn(), undefined, false, {
+      ...timed,
       workers: 3,
       onCapped: capped,
     })
@@ -286,7 +315,7 @@ describe('per-position budget (C2)', () => {
     calls.mockImplementation(async (_lines, fen, depth) =>
       fen === hard ? { ...result(15), capped: true } : result(depth),
     )
-    const positions = await analyze(game, 18, vi.fn(), undefined, false, { recheckBudgetMs: 0 })
+    const positions = await analyze(game, 18, vi.fn(), undefined, false, { budgetMs: BUDGET, recheckBudgetMs: 0 })
     expect(positions[5]).toMatchObject({ depth: 15, capped: true })
     expect(calls.mock.calls.filter(([n, fen]) => n === 1 && fen === hard)).toHaveLength(1)
   })
@@ -295,7 +324,7 @@ describe('per-position budget (C2)', () => {
     calls.mockImplementation(async (_lines, fen, depth) =>
       fen === hard ? { ...result(12), capped: true } : result(depth),
     )
-    await expect(analyze(game, 18, vi.fn())).rejects.toThrow('depth')
+    await expect(analyze(game, 18, vi.fn(), undefined, false, timed)).rejects.toThrow('depth')
   })
 })
 

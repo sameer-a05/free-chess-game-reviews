@@ -44,12 +44,18 @@ export const AUTO_LOOKBACK_SECONDS = 60 * 60
 export const AUTO_ARRIVAL_SECONDS = 5 * 60
 export const AUTO_RETRY_SECONDS = 2 * 60
 export const AUTO_HISTORY_LIMIT = 200
-// 1.4 speed (C1, C2). See DECISIONS.md "### Speed" for how these were chosen.
-// C2: background-pool search time per position before it is stopped at the deepest
-// completed iteration (never below CAP_MIN_DEPTH). A capped first pass is searched
-// again after the main pass with RECHECK_BUDGET_MS (0 = publish it as is).
-export const POSITION_BUDGET_MS = 2000
-export const RECHECK_BUDGET_MS = 6000
+// 1.4 speed (C1, C2, C4). docs/benchmarks/1.4-speed.md has the measurements.
+// C2: a primary search that needs more than POSITION_NODES (Standard; Deep gets
+// NODE_GROWTH times more per extra ply) is stopped at its deepest completed
+// iteration, never below CAP_MIN_DEPTH, and published at that honest depth. Nodes,
+// not time, so a position is capped the same way on any machine and under any load.
+// POSITION_BUDGET_MS is the same in time (0 = off). A capped first pass can be
+// searched again after the main pass with RECHECK_BUDGET_MS (0 = off; M3's
+// critical-move recheck covers capped positions instead).
+export const POSITION_NODES = 0
+export const NODE_GROWTH = 1.5
+export const POSITION_BUDGET_MS = 0
+export const RECHECK_BUDGET_MS = 0
 export const CAP_MIN_DEPTH = 14
 // C4: the Great/Brilliant comparison runs on the lane's own engine (warm hash, one
 // worker per lane) instead of a second worker per lane.

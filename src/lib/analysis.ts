@@ -4,10 +4,13 @@ import { PositionQueue, workerCount } from './pool'
 import {
   CAP_MIN_DEPTH,
   DEPTH_QUICK,
+  DEPTH_STANDARD,
   GREAT_MARGIN,
   HASH_MB,
+  NODE_GROWTH,
   PAIR_ON_LANE,
   POSITION_BUDGET_MS,
+  POSITION_NODES,
   RECHECK_BUDGET_MS,
 } from './config'
 import { whitePov, winPercent, type Score } from './eval-math'
@@ -66,6 +69,7 @@ export interface AnalysisOptions {
   flavor?: EngineFlavor
   /** Benchmark overrides. Defaults come from config.ts. 0 disables the budget. */
   budgetMs?: number
+  nodes?: number
   recheckBudgetMs?: number
   hashMb?: number
   /** Idle lanes take unstarted positions from other lanes' chunks (default true). */
@@ -110,7 +114,8 @@ async function compare(
   limits?: Limits,
 ) {
   // Two lines, also when the lane's own one-line engine runs the comparison.
-  const two = { ...limits, lines: 2 }
+  // A two-line search needs about twice the nodes to reach the same depth.
+  const two = { ...limits, lines: 2, ...(limits?.nodes && { nodes: limits.nodes * 2 }) }
   const probe = Math.min(PROBE_DEPTH, pos.depth)
   let pair = await search(engine, fen, probe, played.ply - 1, true, { lines: 2 })
   pos.comparisonDepth = pair.depth
@@ -158,10 +163,18 @@ export async function analyze(
   // goes below CAP_MIN_DEPTH, so a depth-12 preview can never become a grade.
   const minDepth = Math.min(depth, Math.max(CAP_MIN_DEPTH, DEPTH_QUICK + 1))
   const budgetMs = depth > DEPTH_QUICK ? (options.budgetMs ?? POSITION_BUDGET_MS) : 0
+  // The node budget is set for Standard. Each extra ply costs about NODE_GROWTH
+  // times more, so Deep gets a proportionally larger budget.
+  const nodeBase = options.nodes ?? POSITION_NODES
+  const nodes =
+    depth > DEPTH_QUICK && nodeBase > 0
+      ? Math.round(nodeBase * NODE_GROWTH ** (depth - DEPTH_STANDARD))
+      : 0
   const recheckMs = options.recheckBudgetMs ?? RECHECK_BUDGET_MS
   const limits = (recheck: boolean): Limits | undefined => {
-    const ms = recheck ? recheckMs : budgetMs
-    return ms > 0 ? { budgetMs: ms, minDepth } : undefined
+    if (recheck) return recheckMs > 0 ? { budgetMs: recheckMs, minDepth } : undefined
+    if (!(budgetMs > 0 || nodes > 0)) return
+    return { ...(budgetMs > 0 && { budgetMs }), ...(nodes > 0 && { nodes }), minDepth }
   }
   const positions: Position[] = new Array(count)
   /** First-pass results stopped by the budget, held until their recheck. */

@@ -24,6 +24,7 @@ const number = (key: string) => (params.has(key) ? Number(params.get(key)) : und
 const bench = {
   workers: number('lanes') || undefined,
   budgetMs: number('budget'),
+  nodes: number('nodes'),
   recheckBudgetMs: number('recheck'),
   hashMb: number('hash') || undefined,
   steal: params.has('steal') ? params.get('steal') !== '0' : undefined,

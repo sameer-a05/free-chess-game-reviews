@@ -238,3 +238,50 @@ it('switches MultiPV for one search when asked and waits for the runner-up only 
   single.dispose()
   await expect(same).rejects.toThrow('canceled')
 })
+
+it('stops at the node budget with the deepest iteration completed before it', async () => {
+  const single = new Engine(1)
+  const result = single.analyze('fen', 18, undefined, { nodes: 50000, minDepth: 14 })
+  worker.emit('uciok\nreadyok')
+  expect(worker.sent.at(-1)).toBe('go depth 18 nodes 50000')
+  worker.emit('info depth 15 seldepth 20 multipv 1 score cp 35 nodes 30000 nps 1 pv d2d4 d7d5')
+  worker.emit('info depth 16 seldepth 22 multipv 1 score cp 40 nodes 45000 nps 1 pv d2d4 g8f6')
+  // Stockfish stops itself and reports the unfinished iteration as if complete.
+  worker.emit('info depth 17 seldepth 24 multipv 1 score cp 90 nodes 50210 nps 1 pv c2c4')
+  worker.emit('bestmove c2c4')
+  await expect(result).resolves.toEqual({
+    scoreType: 'cp',
+    score: 40,
+    depth: 16,
+    bestMoveUci: 'd2d4',
+    pv: ['d2d4', 'g8f6'],
+    capped: true,
+  })
+  expect(worker.sent).not.toContain('stop')
+  single.dispose()
+})
+
+it('finishes the minimum depth without the node budget when it runs out too soon', async () => {
+  const single = new Engine(1)
+  const result = single.analyze('fen', 18, undefined, { nodes: 1000, minDepth: 14 })
+  worker.emit('uciok\nreadyok')
+  worker.emit('info depth 9 multipv 1 score cp 5 nodes 900 pv e2e4')
+  worker.emit('info depth 10 multipv 1 score cp 7 nodes 1100 pv e2e4')
+  worker.emit('bestmove e2e4')
+  expect(worker.sent.at(-1)).toBe('go depth 14')
+  worker.emit('info depth 14 multipv 1 score cp 12 nodes 9000 pv e2e4 e7e5')
+  worker.emit('bestmove e2e4')
+  await expect(result).resolves.toMatchObject({ depth: 14, score: 12, capped: true })
+  single.dispose()
+})
+
+it('is not capped when the search completes inside the node budget', async () => {
+  const pair = engine.analyze('fen', 18, undefined, { nodes: 10 ** 7, minDepth: 14 })
+  worker.emit('uciok\nreadyok')
+  worker.emit('info depth 18 multipv 1 score cp 20 nodes 5000 pv e2e4')
+  worker.emit('info depth 18 multipv 2 score cp 10 nodes 5000 pv d2d4')
+  worker.emit('bestmove e2e4')
+  const search = await pair
+  expect(search).toMatchObject({ depth: 18, second: { depth: 18 } })
+  expect(search.capped).toBeUndefined()
+})

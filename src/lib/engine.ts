@@ -20,11 +20,17 @@ export function engineUrl(flavor: EngineFlavor, threaded: boolean) {
   return '/stockfish/' + base + (threaded ? '' : '-single') + '.js'
 }
 
-/** C2 per-search budget. After `budgetMs` the search is stopped as soon as an
- * iteration of at least `minDepth` has completed, and resolves with the deepest
- * completed iteration and `capped: true`. It never claims a depth it didn't finish. */
+/** C2 per-search budget, in time or in nodes. A search that runs out resolves
+ * with the deepest *completed* iteration and `capped: true`, never below
+ * `minDepth`. It never claims a depth it didn't finish.
+ * - `budgetMs`: after this time, stop as soon as an iteration of `minDepth` or
+ *   more has completed. Depends on the machine and on its load.
+ * - `nodes`: Stockfish's own node limit. The same position is capped the same
+ *   way on any machine and under any load. If it runs out below `minDepth`, the
+ *   search continues to `minDepth` without the limit, with the hash still warm. */
 export type Limits = {
   budgetMs?: number
+  nodes?: number
   minDepth?: number
   /** Principal variations for this search only (default: the engine's own). */
   lines?: number
@@ -43,6 +49,8 @@ type Job = {
   halted?: boolean
   /** Abandoned by `cancel()`: it rejects with a SearchCancelled error. */
   cancelled?: boolean
+  /** The node budget ran out below minDepth; this is the search to minDepth. */
+  forced?: boolean
 }
 
 /** A search abandoned by `Engine.cancel()`, because its result came from elsewhere. */
@@ -158,7 +166,7 @@ export class Engine {
     const lines = job.limits?.lines ?? this.variations
     if (lines !== this.lines) this.worker.postMessage('setoption name MultiPV value ' + (this.lines = lines))
     this.worker.postMessage('position fen ' + job.fen)
-    this.worker.postMessage('go depth ' + job.depth)
+    this.worker.postMessage('go depth ' + job.depth + (job.limits?.nodes ? ' nodes ' + job.limits.nodes : ''))
   }
 
   private receive(message: string) {
@@ -191,6 +199,12 @@ export class Engine {
         // After `stop`, Stockfish reports the unfinished iteration as if it
         // were complete. Ignore everything from then on.
         if (job.halted) return
+        // Past the node limit Stockfish stops by itself, and so does the same.
+        const limit = job.limits?.nodes
+        if (limit && Number(/\bnodes (\d+)/.exec(message)?.[1] ?? 0) >= limit) {
+          job.halted = true
+          return
+        }
         const line = parseInfo(message)
         if (!line) return
         const rank = Number(/\bmultipv (\d+)/.exec(message)?.[1] ?? 1)
@@ -203,9 +217,19 @@ export class Engine {
       } else if (message.startsWith('bestmove ')) {
         clearTimeout(this.timer)
         clearTimeout(this.budget)
+        const minDepth = job.limits?.minDepth ?? 1
+        // Stopped by a budget: every line kept is from a completed iteration.
+        const early = Boolean((job.halted || job.limits?.nodes) && (this.latest?.depth ?? 0) < job.depth)
+        if (!job.cancelled && job.limits?.nodes && early && (this.latest?.depth ?? 0) < minDepth) {
+          // The node budget ran out too soon. Finish minDepth, with the hash warm.
+          Object.assign(job, { depth: minDepth, forced: true, halted: false })
+          job.limits = { ...job.limits, nodes: undefined }
+          this.stage = 'idle'
+          return this.next()
+        }
         this.queue.shift()
         const bestMoveUci = message.split(/\s+/)[1]!
-        const capped = Boolean(job.halted && this.latest && this.latest.depth < job.depth)
+        const capped = Boolean(job.forced || (early && this.latest))
         if (job.cancelled) job.reject(cancelledError())
         else if (
           !this.latest ||
