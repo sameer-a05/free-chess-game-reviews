@@ -50,7 +50,7 @@ What it does, step by step (each step can also be run on its own):
 2. `build/select-puzzles.mjs puzzles.csv tactics.json`
 3. `build/select-game-positions.mjs games.pgn candidates.json 650 300` (650 endgame and 300 quiet candidates)
 4. `build/tablebase.mjs candidates.json tb-cache.json endgames.json 40` (network, sequential, cached)
-5. `build/reference-full.mjs candidates.json ref-cache.json quiet.json 16 26 35 [threads] [hashMb]`, through the CPU lock (cached; `MAX_SECONDS=n` stops early and a rerun resumes). Defaults: logical cores minus 2 threads (6 on the M3 Mac), 512 MB hash.
+5. `build/reference-full.mjs candidates.json ref-cache.json quiet.json 16 26 35 [threads] [hashMb]`, through the CPU lock (cached; `MAX_SECONDS=n` stops early and a rerun resumes). Defaults: logical cores minus 2 threads (6 on the M3 Mac), 512 MB hash. Measured on the Apple M3 Mac (8 cores, 16 GB, Node 22.14, 6 threads, 512 MB, two benchmark-game positions, 15 December 2026): depth 16 about 0.8 s, depth 26 about 17 s per position (2.6 million nodes per second). Expect roughly 20 to 30 minutes for 35 kept positions, depending on how many pass the depth-16 screen.
 6. `build/assemble.mjs tactics.json quiet.json endgames.json`, which checks every item (legal answers, the previous move replays, source and license) before writing `suite.json`.
 
 `all.mjs` runs step 5 through `scripts/heavy.mjs` (set `FCR_HEAVY` to its path on a branch that predates it), or directly with `--no-lock`. `--out` writes the fixture elsewhere for a trial build.
