@@ -316,6 +316,27 @@ test('a trial line keeps coaching: grades, legal Best here, Play best, best line
   await expect(arrows).toHaveCount(0)
   await page.locator('#best').hover()
   await expect(arrows).toHaveCount(1)
+  // Escape dismisses a pressed Best even while the pointer is still on it,
+  // and stays in the trial. The next hover previews the arrow again.
+  await page.locator('#best').click()
+  await expect(page.locator('#best')).toHaveAttribute('aria-pressed', 'true')
+  await expect(arrows).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#best')).toHaveAttribute('aria-pressed', 'false')
+  await expect(arrows).toHaveCount(0)
+  await expect(step(page, 1)).toHaveAttribute('aria-current', 'step')
+  await page.mouse.move(0, 0)
+  await expect(arrows).toHaveCount(0)
+  // Pressing Best again turns it off the same way, with the pointer still on it.
+  await page.locator('#best').click()
+  await expect(arrows).toHaveCount(1)
+  await page.locator('#best').click()
+  await expect(page.locator('#best')).toHaveAttribute('aria-pressed', 'false')
+  await expect(arrows).toHaveCount(0)
+  await page.mouse.move(0, 0)
+  await expect(arrows).toHaveCount(0)
+  await page.locator('#best').hover()
+  await expect(arrows).toHaveCount(1)
   await page.mouse.move(0, 0)
   await expect(arrows).toHaveCount(0)
 

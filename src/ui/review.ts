@@ -349,12 +349,19 @@ export function mountReview(
     undefined,
     false,
   ]
+  /** Keyboard focus on Best or Play best previews the arrow, like hovering. A
+   * mouse click's focus doesn't, even if a later key press makes it focus-visible. */
+  let keyFocus = false
+  const hovered = () => keyFocus || [playBest, bestButton].some((b) => b.matches(':hover'))
+  /** Escape (or Best again) hides the arrow even while the pointer is still on
+   * Best. The next pointer entry or keyboard focus shows it again. */
+  let dismissed = false
   function paint() {
     const [lastMove, arrows, grade, amber] = marks
     const uci = playBest.dataset.fen === fen ? playBest.dataset.uci : undefined
     // Read the live hover state, so walking the line with repeated Play best
     // clicks keeps showing the next move while the pointer stays on the button.
-    const hover = [playBest, bestButton].some((b) => b.matches(':hover, :focus-visible'))
+    const hover = !dismissed && hovered()
     const extra = hover && variation && !arrows.length && uci ? [uci] : arrows
     board.annotate(lastMove, extra, grade, amber)
   }
@@ -477,6 +484,7 @@ export function mountReview(
   function overlay(next: OverlayIntent) {
     stopPlayback()
     intent = intent === next ? 'none' : next
+    if (intent === 'none') dismissed = hovered()
     refresh()
   }
 
@@ -563,9 +571,23 @@ export function mountReview(
     if (variation && guided) search()
     live()
   })
-  for (const button of [playBest, bestButton])
-    for (const type of ['pointerenter', 'pointerleave', 'focus', 'blur'])
-      button.addEventListener(type, () => requestAnimationFrame(paint))
+  for (const button of [playBest, bestButton]) {
+    const repaint = () => requestAnimationFrame(paint)
+    button.addEventListener('pointerenter', () => {
+      dismissed = false
+      repaint()
+    })
+    button.addEventListener('pointerleave', repaint)
+    button.addEventListener('focus', () => {
+      keyFocus = button.matches(':focus-visible')
+      if (keyFocus) dismissed = false
+      repaint()
+    })
+    button.addEventListener('blur', () => {
+      keyFocus = false
+      repaint()
+    })
+  }
   element('#retry-ply').onclick = () => {
     stopPlayback()
     retry()
