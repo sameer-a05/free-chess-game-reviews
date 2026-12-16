@@ -181,3 +181,37 @@ it('with two lines, stops only once both lines of an iteration are in', async ()
     second: { depth: 16, score: 5, pv: ['c2c4'] },
   })
 })
+
+it('reports readiness once, and a failure to start before it', async () => {
+  let ready = false
+  void engine.ready.then(() => (ready = true))
+  worker.emit('uciok')
+  await Promise.resolve()
+  expect(ready).toBe(false)
+  worker.emit('readyok')
+  await engine.ready
+  const failing = new Engine()
+  failing.dispose()
+  await expect(failing.ready).rejects.toThrow('canceled')
+})
+
+it('cancels the active search at once and queued ones, then keeps working', async () => {
+  worker.emit('uciok\nreadyok')
+  const active = engine.analyze('first', 18)
+  const queued = engine.analyze('second', 18)
+  worker.emit('info depth 9 multipv 1 score cp 10 pv e2e4')
+  engine.cancel()
+  expect(worker.sent.at(-1)).toBe('stop')
+  await expect(queued).rejects.toMatchObject({ name: 'SearchCancelled' })
+  // Lines after stop are ignored; bestmove ends the cancelled job without a result.
+  worker.emit('info depth 18 multipv 1 score cp 10 pv e2e4\nbestmove e2e4')
+  await expect(active).rejects.toMatchObject({ name: 'SearchCancelled' })
+  engine.cancel()
+  expect(worker.sent.filter((c) => c === 'stop')).toHaveLength(1)
+  const next = engine.analyze('third', 12)
+  expect(worker.sent.at(-1)).toBe('go depth 12')
+  worker.emit('info depth 12 multipv 1 score cp 5 pv d2d4\ninfo depth 12 multipv 2 score cp 1 pv e2e4')
+  worker.emit('bestmove d2d4')
+  await expect(next).resolves.toMatchObject({ depth: 12, bestMoveUci: 'd2d4' })
+  expect(worker.terminate).not.toHaveBeenCalled()
+})

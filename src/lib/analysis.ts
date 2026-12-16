@@ -1,5 +1,5 @@
 import type { Ply, ParsedGame } from './pgn'
-import { Engine, type EngineFlavor, type Limits, type Search } from './engine'
+import { Engine, isCancelled, type EngineFlavor, type Limits, type Search } from './engine'
 import { PositionQueue, workerCount } from './pool'
 import { CAP_MIN_DEPTH, DEPTH_QUICK, GREAT_MARGIN, HASH_MB, POSITION_BUDGET_MS, RECHECK_BUDGET_MS } from './config'
 import { whitePov, winPercent, type Score } from './eval-math'
@@ -181,49 +181,63 @@ export async function analyze(
     return true
   }
 
+  /** Engines searching each position right now, so the cloud can free them. */
+  const searching = new Map<number, Engine[]>()
+
   async function run() {
-    let worker: Engine | undefined
+    const worker = new Engine(1, threaded, hashMb, flavor)
+    workers.push(worker)
     // Each lane owns its comparison session. A lane still waits for its own
     // comparison, so at most one search per lane runs at a time.
     let comparison: Engine | undefined
-    const primary = () => {
-      if (!worker) workers.push((worker = new Engine(1, threaded, hashMb, flavor)))
-      return worker
-    }
     try {
+      // Choose work only once it can start: until then the cloud may fill the
+      // opening and the player may select a move.
+      await worker.ready
       await queue.run(async ({ index: i, recheck }) => {
         signal?.throwIfAborted()
         if (positions[i]) return
         const last = game.plies[i - 1]
         if (last?.terminal) return void finish(i, terminalScore(last))
         const fen = fenAt(i)
-        let pos: Position = {
-          ...(await search(primary(), fen, depth, i, false, limits(recheck))),
-          source: 'local',
-        }
-        if (stopped || positions[i]) return
-        if (pos.depth !== depth && !(pos.capped && pos.depth >= minDepth))
-          throw new Error('Stockfish stopped before the selected depth. Please retry.')
-        if (pos.capped && !recheck && recheckMs > 0) {
-          // Grades never change on screen, so a capped first pass is not shown.
-          // It is searched again, with more time, once the main pass is done.
-          held.set(i, pos)
-          queue.defer(i)
-          return
-        }
-        const first = held.get(i)
-        if (first && first.depth > pos.depth) pos = first
-        const played = game.plies[i]
-        if (needsComparison(played, pos.bestMoveUci)) {
-          if (!comparison) {
-            comparison = new Engine(2, threaded, COMPARISON_HASH_MB, flavor)
-            workers.push(comparison)
+        const engines = [worker]
+        searching.set(i, engines)
+        try {
+          let pos: Position = {
+            ...(await search(worker, fen, depth, i, false, limits(recheck))),
+            source: 'local',
           }
-          await compare(comparison, fen, played!, pos, limits(recheck))
+          if (stopped || positions[i]) return
+          if (pos.depth !== depth && !(pos.capped && pos.depth >= minDepth))
+            throw new Error('Stockfish stopped before the selected depth. Please retry.')
+          if (pos.capped && !recheck && recheckMs > 0) {
+            // Grades never change on screen, so a capped first pass is not shown.
+            // It is searched again, with more time, once the main pass is done.
+            held.set(i, pos)
+            queue.defer(i)
+            return
+          }
+          const first = held.get(i)
+          if (first && first.depth > pos.depth) pos = first
+          const played = game.plies[i]
+          if (needsComparison(played, pos.bestMoveUci)) {
+            if (!comparison) {
+              comparison = new Engine(2, threaded, COMPARISON_HASH_MB, flavor)
+              workers.push(comparison)
+            }
+            engines.push(comparison)
+            await compare(comparison, fen, played!, pos, limits(recheck))
+          }
+          // M3 (C5) hook: a critical-move recheck goes here, before finish(),
+          // so a position is only ever published once and final.
+          finish(i, pos)
+        } catch (error) {
+          // The cloud filled this position while the lane was searching it.
+          if (isCancelled(error) && positions[i]) return
+          throw error
+        } finally {
+          searching.delete(i)
         }
-        // M3 (C5) hook: a critical-move recheck goes here, before finish(),
-        // so a position is only ever published once and final.
-        finish(i, pos)
       })
     } finally {
       // A lane with nothing left frees its ~145 MB per worker at once.
@@ -235,21 +249,26 @@ export async function analyze(
     }
   }
 
+  /** A cloud answer is final at once. A lane still searching it moves on. */
+  function acceptCloud(i: number, pos: Position) {
+    if (finish(i, pos)) for (const engine of searching.get(i) ?? []) engine.cancel()
+  }
+
   signal?.addEventListener('abort', stop, { once: true })
   try {
     const control: AnalysisControl = { prioritize: queue.prioritize, reserve: queue.reserve }
     options.registerPriority?.(queue.prioritize)
     options.registerControl?.(control)
     if (options.cloud)
-      // Runs ahead of the lanes, strictly one request at a time. Lanes start at
-      // once and skip whatever the cloud has already filled.
+      // Runs ahead of the lanes, strictly one request at a time. Lanes start
+      // when their engine is ready and skip whatever the cloud has filled.
       void walkCloud({
         count,
         depth,
         fenAt: (i) => (game.plies[i - 1]?.terminal ? undefined : fenAt(i)),
         played: (i) => game.plies[i],
         done: (i) => Boolean(positions[i]),
-        accept: (i, pos) => void finish(i, pos),
+        accept: acceptCloud,
         signal: cloud.signal,
         fetch: options.fetch,
       }).catch(() => {})

@@ -36,7 +36,15 @@ type Job = {
   expired?: boolean
   /** `stop` was sent. Lines after it can describe an unfinished iteration. */
   halted?: boolean
+  /** Abandoned by `cancel()`: it rejects with a SearchCancelled error. */
+  cancelled?: boolean
 }
+
+/** A search abandoned by `Engine.cancel()`, because its result came from elsewhere. */
+export function cancelledError() {
+  return Object.assign(new Error('Search cancelled.'), { name: 'SearchCancelled' })
+}
+export const isCancelled = (error: unknown) => (error as Error | undefined)?.name === 'SearchCancelled'
 
 type Line = Omit<Search, 'bestMoveUci' | 'second'>
 
@@ -64,6 +72,9 @@ export class Engine {
   private runnerUp?: Line
   private timer?: ReturnType<typeof setTimeout>
   private budget?: ReturnType<typeof setTimeout>
+  private onReady?: { resolve: () => void; reject: (error: Error) => void }
+  /** Resolves when the worker has answered `readyok`; rejects if it closes first. */
+  readonly ready = new Promise<void>((resolve, reject) => (this.onReady = { resolve, reject }))
 
   constructor(
     private variations = MULTIPV,
@@ -78,6 +89,7 @@ export class Engine {
     this.worker.onmessage = ({ data }) => {
       for (const message of String(data).split(/\r?\n/)) this.receive(message.trim())
     }
+    this.ready.catch(() => {})
     this.watch()
     this.worker.postMessage('uci')
   }
@@ -88,6 +100,18 @@ export class Engine {
       this.queue.push({ fen, depth, preview, resolve, reject, limits })
       this.next()
     })
+  }
+
+  /** Abandon every search of this engine: queued ones reject at once, an active
+   * one is stopped and rejects when Stockfish confirms. Each rejects with a
+   * SearchCancelled error. The engine stays usable. */
+  cancel() {
+    if (this.stage === 'closed') return
+    const active = this.stage === 'searching' ? this.queue[0] : undefined
+    for (const job of this.queue.splice(active ? 1 : 0)) job.reject(cancelledError())
+    if (!active || active.cancelled) return
+    active.cancelled = active.halted = true
+    this.worker.postMessage('stop')
   }
 
   /** Stop at the current completed iteration if it is deep enough, else at the
@@ -149,6 +173,7 @@ export class Engine {
       if (this.flavor !== 'lite') console.debug('Stockfish flavor', this.flavor)
       this.worker.postMessage('ucinewgame')
       this.stage = 'idle'
+      this.onReady?.resolve()
       this.next()
     } else if (this.stage === 'searching') {
       const job = this.queue[0]!
@@ -171,7 +196,8 @@ export class Engine {
         this.queue.shift()
         const bestMoveUci = message.split(/\s+/)[1]!
         const capped = Boolean(job.halted && this.latest && this.latest.depth < job.depth)
-        if (
+        if (job.cancelled) job.reject(cancelledError())
+        else if (
           !this.latest ||
           (capped
             ? this.latest.depth < (job.limits?.minDepth ?? 1)
@@ -199,6 +225,7 @@ export class Engine {
     this.stage = 'closed'
     clearTimeout(this.timer)
     clearTimeout(this.budget)
+    this.onReady?.reject(reason)
     this.worker.terminate()
     for (const job of this.queue.splice(0)) job.reject(reason)
   }

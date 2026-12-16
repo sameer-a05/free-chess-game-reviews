@@ -20,8 +20,11 @@ vi.mock('../src/lib/engine', () => ({
     analyze(fen: string, depth: number, _preview?: unknown, limits?: Limits) {
       return calls(this.lines, fen, depth, limits)
     }
+    ready = Promise.resolve()
+    cancel = vi.fn()
     dispose = vi.fn()
   },
+  isCancelled: (error: unknown) => (error as Error | undefined)?.name === 'SearchCancelled',
 }))
 
 function result(depth: number, uci = 'a2a3', score = 15): Search {
@@ -109,6 +112,8 @@ describe('position queue', () => {
       workers: 4,
       onPosition: progress,
     })
+    // Lanes take work once their engine is ready.
+    await vi.waitFor(() => expect(calls).toHaveBeenCalledTimes(4))
     controller.abort()
     for (const worker of instances) expect(worker.dispose).toHaveBeenCalledOnce()
     blocked.resolve(result(18))
@@ -287,6 +292,33 @@ describe('Lichess cloud (C1)', () => {
     expect(searched).not.toContain(2)
     expect(searched).not.toContain(3)
     expect(progress.mock.calls.map(([, i]) => i)).toEqual(positions.map((_, i) => i))
+  })
+
+  it('frees a lane that is still searching a position the cloud has just filled', async () => {
+    const search = Promise.withResolvers<Search>()
+    const answered = Promise.withResolvers<void>()
+    calls.mockImplementation(async (_lines, fen, depth) =>
+      fen === fens[0] ? search.promise : result(depth),
+    )
+    const fetcher = vi.fn(async (url: string) => {
+      const i = fens.indexOf(new URL(url).searchParams.get('fen')!)
+      // The lane has started position 0 before the cloud answers it.
+      if (i === 0) await vi.waitFor(() => expect(calls).toHaveBeenCalled())
+      if (i === 1) answered.resolve()
+      return i < 1 ? cloudAnswer(i) : new Response('{}', { status: 404 })
+    })
+    const task = analyze(game, 18, vi.fn(), undefined, false, {
+      workers: 1,
+      cloud: true,
+      fetch: fetcher as unknown as typeof fetch,
+    })
+    await answered.promise
+    const lane = instances.find((e) => e.lines === 1) as unknown as { cancel: ReturnType<typeof vi.fn> }
+    expect(lane.cancel).toHaveBeenCalledOnce()
+    search.reject(Object.assign(new Error('Search cancelled.'), { name: 'SearchCancelled' }))
+    const positions = await task
+    expect(positions[0]).toMatchObject({ source: 'cloud', depth: 40 })
+    expect(positions.slice(1, -1).every((p) => p.source === 'local')).toBe(true)
   })
 
   it('runs fully local, with no error, when the network fails', async () => {

@@ -11,8 +11,12 @@
 // The timing breakdown comes from the page's own performance.measure entries:
 // stockfish-ready (worker startup), stockfish-primary and stockfish-comparison
 // (one per search, with the position index), review:first-ten and review:final.
-// No network: pasted PGNs only. Archive wait and fetch are measured separately by
-// scripts/archive-delay.mjs.
+// Pasted PGNs only. The only network use is the Lichess cloud (C1) when the build
+// has it on; pass --cloud=off to keep a run fully local. Archive wait and fetch are
+// measured separately by scripts/archive-delay.mjs.
+//
+// On a shared machine, run one game and one profile at a time through the CPU lock
+// (scripts/heavy.mjs). BENCH_RUN=n numbers the output lines from n.
 import { chromium } from '@playwright/test'
 import { cpus } from 'node:os'
 import { resolve } from 'node:path'
@@ -36,13 +40,15 @@ const label = flags.label
 delete flags.label
 const dir = resolve(positional[0] || '.output/chrome-mv3')
 const runs = Number(positional[1] || 3)
+const firstRun = Number(process.env.BENCH_RUN || 1)
 const games = (positional[2] || '40,80,110').split(',').map(Number)
 const query = new URLSearchParams(flags).toString()
 
 /** Private memory (MB) of this Chromium instance: the browser process whose
  * command line names our profile directory, plus all of its child processes.
- * Windows only (one CIM query, a few hundred ms of CPU); elsewhere undefined. */
+ * Windows (private bytes, one CIM query) and macOS (RSS, one ps call); elsewhere undefined. */
 function memoryMb(profile) {
+  if (process.platform === 'darwin') return residentMb(profile)
   if (process.platform !== 'win32') return
   try {
     const out = execFileSync(
@@ -68,7 +74,31 @@ function memoryMb(profile) {
   } catch {}
 }
 
-for (let run = 1; run <= runs; run++)
+/** macOS: resident memory (RSS, MB) of the same process tree, from one `ps` call.
+ * RSS counts shared pages in every process, so it reads higher than Windows'
+ * private bytes. Compare it only with other macOS runs. */
+function residentMb(profile) {
+  try {
+    const all = execFileSync('ps', ['-A', '-o', 'pid=,ppid=,rss=,command='], {
+      encoding: 'utf8',
+      maxBuffer: 64 << 20,
+    })
+      .split('\n')
+      .map((line) => /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(.*)$/.exec(line))
+      .filter(Boolean)
+      .map(([, pid, ppid, rss, command]) => ({ pid: +pid, ppid: +ppid, kb: +rss, command }))
+    const root = all.find((p) => p.command.includes(profile) && !p.command.includes('--type='))
+    if (!root) return
+    const tree = new Set([root.pid])
+    for (let grew = true; grew; ) {
+      grew = false
+      for (const p of all) if (!tree.has(p.pid) && tree.has(p.ppid)) grew = tree.add(p.pid)
+    }
+    return Math.round(all.filter((p) => tree.has(p.pid)).reduce((a, p) => a + p.kb, 0) / 1024)
+  } catch {}
+}
+
+for (let run = firstRun; run < firstRun + runs; run++)
   for (const plies of games) {
     const pgn = readFileSync('tests/fixtures/benchmark/' + plies + '.pgn', 'utf8')
     const profile = mkdtempSync(join(tmpdir(), 'fcr-bench-'))
