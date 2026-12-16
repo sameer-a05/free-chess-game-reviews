@@ -8,10 +8,10 @@
 // Options: --suite <json> --out <jsonl> --context (search prev and after-next
 // positions for the recheck simulation) --max-seconds <n> (stop early; rerun resumes)
 import { readFileSync, appendFileSync, existsSync } from 'node:fs'
-import { cpus } from 'node:os'
+import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { Chess } from 'chess.js'
-import { UciEngine } from './uci.mjs'
+import { UciEngine, ROOT, machine } from './uci.mjs'
 
 const { values: args } = parseArgs({
   options: {
@@ -20,14 +20,23 @@ const { values: args } = parseArgs({
     depth: { type: 'string' },
     movetime: { type: 'string' },
     hash: { type: 'string', default: '32' },
-    suite: { type: 'string', default: 'tests/accuracy/suite.json' },
+    suite: { type: 'string', default: resolve(ROOT, 'tests/accuracy/suite.json') },
     out: { type: 'string' },
     context: { type: 'boolean', default: false },
     'max-seconds': { type: 'string' },
   },
 })
+const usage = 'usage: node tests/accuracy/run.mjs --setup <name> [--engine lite|full] (--depth <n> | --movetime <ms>) [--hash <MB>] [--suite <json>] [--out <jsonl>] [--context] [--max-seconds <n>]'
+if (!args.setup || !(Number(args.depth) > 0 || Number(args.movetime) > 0)) {
+  console.error(usage)
+  process.exit(2)
+}
+if (!existsSync(args.suite)) {
+  console.error(args.suite + ' does not exist yet. Build the fixture first (tests/accuracy/README.md, "Rebuilding the fixture").')
+  process.exit(2)
+}
 const limit = args.depth ? { depth: Number(args.depth) } : { movetime: Number(args.movetime) }
-const out = args.out ?? 'docs/benchmarks/accuracy-' + args.setup + (args.context ? '-context' : '') + '.jsonl'
+const out = args.out ?? resolve(ROOT, 'docs/benchmarks/accuracy-' + args.setup + (args.context ? '-context' : '') + '.jsonl')
 const suite = JSON.parse(readFileSync(args.suite, 'utf8'))
 const done = new Set(
   existsSync(out)
@@ -49,9 +58,9 @@ for (const item of suite) {
 }
 
 const engine = await new UciEngine(args.engine).init({ hash: Number(args.hash), multipv: 1 })
-console.error(args.setup, 'engine ready in', Math.round(engine.readyMs), 'ms;', jobs.length, 'jobs,', done.size, 'already done')
+console.error(args.setup, 'engine ready in', Math.round(engine.readyMs), 'ms;', jobs.length, 'jobs,', done.size, 'already done; on', host)
 const started = performance.now()
-const cpu = cpus()[0].model.trim()
+const host = machine()
 let count = 0
 for (const { item, role, fen } of jobs) {
   if (done.has(item.id + '|' + role)) continue
@@ -77,7 +86,7 @@ for (const { item, role, fen } of jobs) {
     score: line?.score,
     nodes: line?.nodes,
     ms: Math.round(r.ms),
-    cpu,
+    machine: host,
   }
   appendFileSync(out, JSON.stringify(record) + '\n')
   count++

@@ -30,15 +30,28 @@ describe('criticalMove', () => {
   })
 
   it('leaves clear grades alone', () => {
-    expect(criticalMove(move(60, 52.5), 1)).toBeUndefined() // drop 7.5
-    expect(criticalMove(move(60, 52.5))).toBe('boundary') // within the default margin of 5 and 10
+    expect(criticalMove(move(60, 52.5))).toBeUndefined() // drop 7.5: 2.5 from both 5 and 10
+    expect(criticalMove(move(60, 52.5), 2.5)).toBe('boundary') // a wider margin reaches it
     expect(criticalMove(move(60, 60, 'd2d4'))).toBeUndefined() // Best
     expect(criticalMove({ ...move(60, 30), label: 'Forced' })).toBeUndefined()
   })
 
-  it('uses the contract margin of 2 by default', () => {
+  it('uses the contract margin of 2 by default, limits included', () => {
     expect(BOUNDARY_MARGIN).toBe(2)
-    expect(criticalMove(move(60, 47.9), 1)).toBeUndefined() // drop 12.1 Mistake? no: label decides
+    expect(criticalMove(move(60, 52))).toBe('boundary') // drop 8: exactly 2 from 10
+    expect(criticalMove(move(60, 52.1))).toBeUndefined() // drop 7.9
+    expect(criticalMove(move(60, 52), 1)).toBeUndefined()
+    expect(criticalMove(move(60, 47.9), 1)).toBe('grade') // drop 12.1 is a Mistake whatever the margin
+  })
+
+  it('at the default margin, treats every non-best move that loses under 4 points as a close call', () => {
+    // The Excellent limit is a drop of 2, so drops from 0 to 4 are all within 2 of it.
+    // Together with the windows around 5 and 10, only drops between 7 and 8, or over
+    // 12, of non-best moves are left alone. The stability simulation measures what
+    // this costs (tests/accuracy/stability.mjs).
+    expect(criticalMove(move(60, 60))).toBe('boundary')
+    expect(criticalMove(move(60, 59.9))).toBe('boundary')
+    expect(criticalMove(move(60, 60), 1)).toBeUndefined()
   })
 })
 
@@ -62,8 +75,9 @@ describe('recheckReason', () => {
     expect(recheckReason({ out: great })).toBe('out-grade')
   })
 
-  it('needs nothing for quiet good moves', () => {
-    expect(recheckReason({ into: move(60, 59.9), out: move(40, 40, 'a2a3', 'a2a3') })).toBeUndefined()
+  it('needs nothing for clear grades on both sides', () => {
+    expect(recheckReason({ into: move(60, 52.5), out: move(40, 40, 'a2a3', 'a2a3') })).toBeUndefined()
+    expect(recheckReason({ into: move(60, 59.9), out: move(40, 40, 'a2a3', 'a2a3') }, { margin: 1 })).toBeUndefined()
   })
 })
 
@@ -76,23 +90,38 @@ describe('recheckDepth', () => {
 })
 
 describe('planRechecks', () => {
-  // Positions are White win chances. Every move is a non-best move by White's
-  // opponent alternately; grading uses the mover's perspective.
-  type P = { win: number; deep?: boolean }
+  // Positions are White win chances. Moves alternate between White and Black;
+  // grading uses the mover's perspective. `best` marks a position reached by the
+  // best move; every other move is a non-best move.
+  type P = { win: number; best?: boolean; deep?: boolean }
   const grade = (i: number, before: P, after: P): GradedMove => {
     const white = i % 2 === 1
     const winBefore = white ? before.win : 100 - before.win
     const winAfter = white ? after.win : 100 - after.win
-    return move(winBefore, winAfter)
+    return after.best ? move(winBefore, winAfter, 'd2d4') : move(winBefore, winAfter)
   }
 
   it('rechecks both positions of a blunder, and only those', () => {
-    const preset: P[] = [{ win: 50 }, { win: 50 }, { win: 50 }, { win: 20 }, { win: 20 }, { win: 20 }]
+    const preset: P[] = [
+      { win: 50 },
+      { win: 50, best: true },
+      { win: 50, best: true },
+      { win: 20 },
+      { win: 20, best: true },
+      { win: 20, best: true },
+    ]
     const deep = (i: number) => ({ ...preset[i]!, deep: true })
     const { reasons, final } = planRechecks(preset, deep, grade)
     // Move 3 (White, position 2 -> 3) drops 30 points.
     expect(reasons).toEqual([undefined, undefined, 'out-grade', 'into-grade', undefined, undefined])
     expect(final.map((p) => Boolean(p.deep))).toEqual([false, false, true, true, false, false])
+  })
+
+  it('rechecks both positions of a close call at the default margin', () => {
+    const preset: P[] = [{ win: 50 }, { win: 49 }, { win: 49, best: true }]
+    const { reasons } = planRechecks(preset, (i) => preset[i]!, grade)
+    // Move 1 drops 1 point: Excellent, but within 2 of the Good limit.
+    expect(reasons).toEqual(['out-boundary', 'into-boundary', undefined])
   })
 
   it('grades every move only from final positions, never from a replaced preset result', () => {

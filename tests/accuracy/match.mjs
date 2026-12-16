@@ -5,9 +5,14 @@
 // node tests/accuracy/match.mjs <games.pgn> <pairs> <movetimeMs> <parallel> <out.jsonl>
 import { readFileSync, appendFileSync } from 'node:fs'
 import { Chess } from 'chess.js'
-import { UciEngine } from './uci.mjs'
+import { UciEngine, machine } from './uci.mjs'
 
 const [pgnPath, pairsArg, movetimeArg, parallelArg, out] = process.argv.slice(2)
+if (!pgnPath || !(Number(pairsArg) > 0) || !(Number(movetimeArg) > 0) || !(Number(parallelArg) > 0) || !out) {
+  console.error('usage: node tests/accuracy/match.mjs <games.pgn> <pairs> <movetimeMs> <parallel> <out.jsonl>')
+  process.exit(2)
+}
+const host = machine()
 const pairs = Number(pairsArg)
 const movetime = Number(movetimeArg)
 const parallel = Number(parallelArg)
@@ -82,7 +87,7 @@ async function lane() {
     const [white, black] = job.liteColor === 'w' ? [lite, full] : [full, lite]
     const game = await play(job.fen, white, black)
     const liteScore = game.result === '1/2-1/2' ? 0.5 : (game.result === '1-0') === (job.liteColor === 'w') ? 1 : 0
-    appendFileSync(out, JSON.stringify({ ...job, movetime, ...game, liteScore }) + '\n')
+    appendFileSync(out, JSON.stringify({ ...job, movetime, ...game, liteScore, machine: host }) + '\n')
   }
   lite.quit()
   full.quit()

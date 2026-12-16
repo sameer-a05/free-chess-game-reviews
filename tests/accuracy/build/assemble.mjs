@@ -1,11 +1,17 @@
-// Merge the three parts into the committed fixture tests/accuracy/suite.json.
-// node tests/accuracy/build/assemble.mjs <tactics.json> <quiet.json> <endgames.json>
+// Merge the three parts into the committed fixture, checking every item first
+// (legal answers, previous move replays, source and license).
+// node tests/accuracy/build/assemble.mjs <tactics.json> <quiet.json> <endgames.json> [out=tests/accuracy/suite.json]
 import { readFileSync, writeFileSync } from 'node:fs'
-const parts = process.argv.slice(2).map((f) => JSON.parse(readFileSync(f, 'utf8')))
-const suite = parts.flat().map(({ id, fen, answers, category, rating, themes, outcome, legalMoves, reference, prev, next, source, license }) => ({
-  id, fen, answers, category,
-  ...(rating && { rating }), ...(themes && { themes }), ...(outcome && { outcome }), ...(legalMoves && { legalMoves }),
-  ...(reference && { reference }), ...(prev && { prev }), ...(next && { next }), source, license,
-}))
-writeFileSync('tests/accuracy/suite.json', JSON.stringify(suite, null, 1) + '\n')
-console.error('suite', suite.length, Object.entries(Object.groupBy(suite, (s) => s.category)).map(([k, v]) => k + ' ' + v.length).join(', '))
+import { resolve } from 'node:path'
+import { assemble, counts } from './select.mjs'
+import { ROOT } from '../uci.mjs'
+
+const files = process.argv.slice(2, 5)
+if (files.length < 3) {
+  console.error('usage: node tests/accuracy/build/assemble.mjs <tactics.json> <quiet.json> <endgames.json> [out]')
+  process.exit(2)
+}
+const out = process.argv[5] ?? resolve(ROOT, 'tests/accuracy/suite.json')
+const suite = assemble(files.map((f) => JSON.parse(readFileSync(f, 'utf8'))))
+writeFileSync(out, JSON.stringify(suite, null, 1) + '\n')
+console.error('wrote', out, ':', suite.length, 'positions', JSON.stringify(counts(suite)))

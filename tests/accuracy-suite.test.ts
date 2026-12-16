@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { Chess } from 'chess.js'
 
 // Shape and legality checks for the accuracy fixture. The engine runs themselves are
-// outside `npm test` (see tests/accuracy/README.md).
+// outside `npm test` (see tests/accuracy/README.md). Until the fixture is built
+// (its source downloads stay out of Git), these checks are skipped; the build rules
+// are tested on small samples in accuracy-build.test.ts.
 interface Item {
   id: string
   fen: string
@@ -15,11 +17,14 @@ interface Item {
   source: string
   license: string
 }
-const suite: Item[] = JSON.parse(readFileSync('tests/accuracy/suite.json', 'utf8'))
+const SUITE = 'tests/accuracy/suite.json'
+const built = existsSync(SUITE)
+const suite: Item[] = built ? JSON.parse(readFileSync(SUITE, 'utf8')) : []
+if (!built) console.warn(`[accuracy suite] ${SUITE} is not built yet; skipping the fixture checks (see tests/accuracy/README.md)`)
 const uci = (m: { from: string; to: string; promotion?: string }) => m.from + m.to + (m.promotion ?? '')
 const pieces = (fen: string) => fen.split(' ')[0]!.replace(/[^a-zA-Z]/g, '').length
 
-describe('accuracy suite fixture', () => {
+describe.skipIf(!built)('accuracy suite fixture', () => {
   it('has about 150 positions in three categories with unique ids', () => {
     expect(suite.length).toBeGreaterThanOrEqual(140)
     expect(new Set(suite.map((s) => s.id)).size).toBe(suite.length)

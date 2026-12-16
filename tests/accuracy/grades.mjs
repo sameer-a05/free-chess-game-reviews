@@ -2,9 +2,10 @@
 // at one depth and save every position, for the grade-stability comparison.
 // node tests/accuracy/grades.mjs <depth> <out.jsonl> [40,80,110] [workers=1]
 import { readFileSync, appendFileSync } from 'node:fs'
-import { cpus } from 'node:os'
 import { PerformanceObserver } from 'node:perf_hooks'
+import { resolve } from 'node:path'
 import { load, counters } from './shim.mjs'
+import { ROOT, machine } from './uci.mjs'
 
 // analysis.ts times every search with performance.measure; keep them per position.
 let timings = []
@@ -16,13 +17,17 @@ new PerformanceObserver((list) => {
 
 const depth = Number(process.argv[2])
 const out = process.argv[3]
+if (!(depth > 0) || !out) {
+  console.error('usage: node tests/accuracy/grades.mjs <depth> <out.jsonl> [40,80,110] [workers=1]')
+  process.exit(2)
+}
 const games = (process.argv[4] || '40,80,110').split(',')
 const workers = Number(process.argv[5] || 1)
 const { analyze } = await load('src/lib/analysis.ts')
 const { parsePgn } = await load('src/lib/pgn.ts')
 
 for (const name of games) {
-  const game = parsePgn(readFileSync('tests/fixtures/benchmark/' + name + '.pgn', 'utf8'))
+  const game = parsePgn(readFileSync(resolve(ROOT, 'tests/fixtures/benchmark', name + '.pgn'), 'utf8'))
   Object.assign(counters, { engines: 0, searches: 0, comparisons: 0 })
   timings = []
   const started = performance.now()
@@ -43,7 +48,7 @@ for (const name of games) {
     ...(p.second && { second: { scoreType: p.second.scoreType, score: p.second.score, depth: p.second.depth } }),
     ...(p.pairedBest && { pairedBest: p.pairedBest }),
   }))
-  const line = { game: name, depth, lanes: workers, engine: 'lite-single', ms, ...counters, cpu: cpus()[0].model.trim(), at: new Date().toISOString(), positions: compact }
+  const line = { game: name, depth, lanes: workers, engine: 'lite-single', ms, ...counters, machine: machine(), at: new Date().toISOString(), positions: compact }
   appendFileSync(out, JSON.stringify(line) + '\n')
   console.error('game', name, 'depth', depth, 'positions', positions.length, 'ms', ms, JSON.stringify(counters))
 }

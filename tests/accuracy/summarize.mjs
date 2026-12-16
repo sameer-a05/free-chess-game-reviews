@@ -2,8 +2,15 @@
 // one of the known answers, overall and per category, plus timing.
 // node tests/accuracy/summarize.mjs docs/benchmarks/accuracy-*.jsonl
 import { readFileSync } from 'node:fs'
+if (process.argv.length < 3) {
+  console.error('usage: node tests/accuracy/summarize.mjs <results.jsonl>...')
+  process.exit(2)
+}
 const rows = process.argv.slice(2).flatMap((f) => readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))).filter((r) => r.role === 'position')
 const setups = [...new Set(rows.map((r) => r.setup))]
+// Timings are only comparable on one machine (contracts section 8).
+const machines = [...new Set(rows.map((r) => r.machine ?? r.cpu))]
+console.log('Machine' + (machines.length > 1 ? 's (timings are NOT comparable across them)' : '') + ': ' + machines.join('; ') + '\n')
 const pct = (list) => list.length ? `${list.filter((r) => r.correct).length}/${list.length} (${((100 * list.filter((r) => r.correct).length) / list.length).toFixed(1)}%)` : '-'
 const cats = ['tactic', 'quiet', 'endgame']
 console.log('| Setup | All | Tactics | Quiet (full-engine reference) | Endgames (tablebase) | Avg time | Median | Slowest | Avg depth |')

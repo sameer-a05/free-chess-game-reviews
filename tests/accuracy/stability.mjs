@@ -3,9 +3,15 @@
 // would recover, using the real grading code (src/lib/types.ts annotate).
 // node tests/accuracy/stability.mjs <preset.jsonl> <deep.jsonl> [--json out.json]
 import { readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { load } from './shim.mjs'
+import { ROOT } from './uci.mjs'
 
 const [presetFile, deepFile] = process.argv.slice(2)
+if (!presetFile || !deepFile) {
+  console.error('usage: node tests/accuracy/stability.mjs <preset.jsonl> <deep.jsonl> [--json out.json]')
+  process.exit(2)
+}
 const jsonOut = process.argv.indexOf('--json') > 0 ? process.argv[process.argv.indexOf('--json') + 1] : undefined
 const { annotate } = await load('src/lib/types.ts')
 const { parsePgn } = await load('src/lib/pgn.ts')
@@ -28,7 +34,7 @@ const policies = [
 ]
 const report = { games: {}, totals: {} }
 for (const name of Object.keys(preset)) {
-  const game = parsePgn(readFileSync('tests/fixtures/benchmark/' + name + '.pgn', 'utf8'))
+  const game = parsePgn(readFileSync(resolve(ROOT, 'tests/fixtures/benchmark', name + '.pgn'), 'utf8'))
   const a = preset[name].positions
   const b = deep[name].positions
   const reference = gradeAll(game, b).map(shown)

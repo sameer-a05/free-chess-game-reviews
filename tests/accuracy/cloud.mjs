@@ -3,15 +3,28 @@
 // HTTP 429. Network only, no engine.
 // node tests/accuracy/cloud.mjs [suite.json] [out.jsonl]
 import { readFileSync, appendFileSync, existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { ROOT } from './uci.mjs'
 
-const suite = JSON.parse(readFileSync(process.argv[2] || 'tests/accuracy/suite.json', 'utf8'))
-const out = process.argv[3] || 'docs/benchmarks/accuracy-cloud.jsonl'
+const suitePath = process.argv[2] || resolve(ROOT, 'tests/accuracy/suite.json')
+if (!existsSync(suitePath)) {
+  console.error(suitePath + ' does not exist yet. Build the fixture first (tests/accuracy/README.md).')
+  process.exit(2)
+}
+const suite = JSON.parse(readFileSync(suitePath, 'utf8'))
+const out = process.argv[3] || resolve(ROOT, 'docs/benchmarks/accuracy-cloud.jsonl')
 const done = new Set(existsSync(out) ? readFileSync(out, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l).id) : [])
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 for (const item of suite) {
   if (done.has(item.id)) continue
   const url = 'https://lichess.org/api/cloud-eval?multiPv=2&fen=' + encodeURIComponent(item.fen)
-  const response = await fetch(url, { headers: { 'User-Agent': 'fcr-accuracy-suite', Accept: 'application/json' } })
+  let response
+  try {
+    response = await fetch(url, { headers: { 'User-Agent': 'fcr-accuracy-suite', Accept: 'application/json' } })
+  } catch (e) {
+    console.error('network error (' + (e.cause?.code ?? e.message) + '): stopping. Rerun later to resume.')
+    process.exit(1)
+  }
   if (response.status === 429) {
     console.error('HTTP 429: stopping. Rerun later to resume.')
     process.exit(1)

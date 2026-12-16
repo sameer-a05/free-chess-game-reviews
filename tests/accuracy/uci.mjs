@@ -2,14 +2,25 @@
 // builds the extension ships (node_modules/stockfish/bin), one Node child
 // process per engine, speaking UCI over stdin and stdout.
 import { spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { cpus, totalmem, platform, arch } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+/** The repository (or worktree) root. */
+export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 export const BUILDS = {
   lite: resolve(ROOT, 'node_modules/stockfish/bin/stockfish-19-lite-single.js'),
   full: resolve(ROOT, 'node_modules/stockfish/bin/stockfish-19-single.js'),
   'full-threaded': resolve(ROOT, 'node_modules/stockfish/bin/stockfish-19.js'),
+}
+
+/** Machine label for every timing (contracts section 8): Mac and Ryzen numbers are
+ * never compared. Override with FCR_MACHINE. */
+export function machine() {
+  if (process.env.FCR_MACHINE) return process.env.FCR_MACHINE
+  const model = cpus()[0]?.model.trim() ?? 'unknown CPU'
+  return `${model}, ${cpus().length} logical cores, ${Math.round(totalmem() / 2 ** 30)} GB, ${platform()}-${arch()}, Node ${process.version}`
 }
 
 /** Same filter as src/lib/engine.ts: ignore bound-only lines. */
@@ -30,11 +41,23 @@ export function parseInfo(message) {
 
 export class UciEngine {
   constructor(flavor = 'lite') {
+    const file = BUILDS[flavor]
+    if (!file) throw new Error('unknown engine ' + flavor + '; use ' + Object.keys(BUILDS).join(', '))
+    if (!existsSync(file)) throw new Error(file + ' is missing; run npm ci')
     this.flavor = flavor
-    this.child = spawn(process.execPath, [BUILDS[flavor]], { stdio: ['pipe', 'pipe', 'inherit'] })
+    this.child = spawn(process.execPath, [file], { stdio: ['pipe', 'pipe', 'inherit'] })
     this.buffer = ''
     this.waiters = []
     this.listeners = new Set()
+    this.exited = undefined
+    // If the engine dies, fail every pending wait instead of hanging forever.
+    const fail = (why) => {
+      this.exited = why
+      for (const waiter of this.waiters.splice(0)) waiter.reject(new Error(this.flavor + ' engine ' + why))
+    }
+    this.child.on('error', (e) => fail('failed: ' + e.message))
+    this.child.on('exit', (code, signal) => fail('exited (' + (signal ?? code) + ')'))
+    this.child.stdin.on('error', () => {}) // EPIPE after a crash; the exit handler reports it
     this.child.stdout.setEncoding('utf8')
     this.child.stdout.on('data', (chunk) => {
       this.buffer += chunk
@@ -56,7 +79,8 @@ export class UciEngine {
     this.child.stdin.write(command + '\n')
   }
   waitFor(test) {
-    return new Promise((resolve) => this.waiters.push({ test, resolve }))
+    if (this.exited) return Promise.reject(new Error(this.flavor + ' engine ' + this.exited))
+    return new Promise((resolve, reject) => this.waiters.push({ test, resolve, reject }))
   }
   async init({ hash = 32, threads = 1, multipv = 1 } = {}) {
     const started = performance.now()
@@ -105,6 +129,7 @@ export class UciEngine {
     return { bestmove, lines, ms, depth: lines[0]?.depth ?? 0 }
   }
   quit() {
+    this.exited ??= 'quit'
     try {
       this.send('quit')
     } catch {}

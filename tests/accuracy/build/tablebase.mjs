@@ -1,63 +1,70 @@
-// Look up endgame candidates in the public Lichess tablebase (read-only, sequential,
-// about one request per second). The known answer is the set of moves that keep the
-// best outcome (win, draw or loss) for the side to move.
-// node tests/accuracy/build/tablebase.mjs <candidates.json> <cache.json> <out.json> [count]
+// Answers for endgame candidates from the public Lichess tablebase API (Syzygy,
+// read-only). Polite: one request at a time, about one per second, and only as many
+// lookups as it takes to keep `count` positions. Responses are cached, so a rerun
+// (after a network error or HTTP 429) resumes without asking again.
+// node tests/accuracy/build/tablebase.mjs <candidates.json> <cache.json> <endgames.json> [count=40]
+// The answer rule is in select.mjs tablebaseItem.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { pickEndgames } from './select.mjs'
 
 const [input, cachePath, output] = process.argv.slice(2)
+if (!input || !cachePath || !output) {
+  console.error('usage: node tests/accuracy/build/tablebase.mjs <candidates.json> <cache.json> <endgames.json> [count]')
+  process.exit(2)
+}
 const want = Number(process.argv[5] || 40)
+const API = 'https://tablebase.lichess.ovh/standard?fen='
+const PAUSE_MS = 1100
 const { endgames } = JSON.parse(readFileSync(input, 'utf8'))
 const cache = existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, 'utf8')) : {}
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-// Move categories are for the side to move after the move, so invert them.
-const MOVER = { loss: 4, 'blessed-loss': 3, draw: 2, 'cursed-win': 1, win: 0 }
-const CLEAN = new Set(['win', 'draw', 'loss'])
-const OUTCOME = ['loss', 'cursed loss', 'draw', 'cursed win', 'win']
 
-for (const c of endgames) {
-  if (cache[c.fen]) continue
-  const url = 'https://tablebase.lichess.ovh/standard?fen=' + encodeURIComponent(c.fen)
-  const response = await fetch(url, { headers: { 'User-Agent': 'fcr-accuracy-suite' } })
-  if (response.status === 429) {
-    console.error('429, waiting 65 s')
-    await wait(65000)
-    continue
+async function lookup(fen) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    let response
+    try {
+      response = await fetch(API + encodeURIComponent(fen), { headers: { 'User-Agent': 'fcr-accuracy-suite', Accept: 'application/json' } })
+    } catch (e) {
+      console.error('network error:', e.cause?.code ?? e.message, '; attempt', attempt)
+      await wait(5000 * attempt)
+      continue
+    }
+    if (response.status === 429) {
+      console.error('HTTP 429: waiting 65 s')
+      await wait(65000)
+      continue
+    }
+    if (!response.ok) return { error: response.status }
+    return response.json()
   }
-  if (!response.ok) {
-    console.error('HTTP', response.status, c.id)
-    cache[c.fen] = { error: response.status }
-  } else cache[c.fen] = await response.json()
-  writeFileSync(cachePath, JSON.stringify(cache))
-  await wait(1100)
+  throw new Error('tablebase unreachable; rerun later to resume from the cache')
 }
 
-const kept = []
-const stats = { win: 0, draw: 0 }
-for (const c of endgames) {
-  const tb = cache[c.fen]
-  if (!tb?.moves?.length || !CLEAN.has(tb.category)) continue
-  if (!tb.moves.every((m) => m.category in MOVER && CLEAN.has(m.category))) continue
-  const best = Math.max(...tb.moves.map((m) => MOVER[m.category]))
-  const answers = tb.moves.filter((m) => MOVER[m.category] === best).map((m) => m.uci)
-  const outcome = OUTCOME[best]
-  // Keep positions where the choice matters: a best outcome other than a loss,
-  // and at most a third of the legal moves keep it.
-  if (outcome === 'loss' || answers.length > Math.max(1, Math.floor(tb.moves.length / 3))) continue
-  if (stats[outcome] >= want * 0.6) continue
-  stats[outcome]++
-  kept.push({
-    id: 'endgame-' + c.id.replace(/^game-/, ''),
-    fen: c.fen,
-    answers,
-    category: 'endgame',
-    outcome,
-    legalMoves: tb.moves.length,
-    prev: c.prev,
-    next: c.next,
-    source: 'Lichess game ' + c.source + '; answers from the Lichess tablebase API (tablebase.lichess.ovh)',
-    license: 'CC0-1.0',
-  })
-  if (kept.length >= want) break
+let requests = 0
+let failed
+// Look up candidates in order until the selection has enough positions.
+for (let n = 1; n <= endgames.length; n++) {
+  const { items } = pickEndgames(endgames.slice(0, n - 1), (fen) => cache[fen], want)
+  if (items.length >= want) break
+  const c = endgames[n - 1]
+  if (cache[c.fen]) continue
+  try {
+    cache[c.fen] = await lookup(c.fen)
+  } catch (e) {
+    failed = e
+    break
+  }
+  requests++
+  writeFileSync(cachePath, JSON.stringify(cache))
+  if (requests % 25 === 0) console.error(requests, 'lookups')
+  await wait(PAUSE_MS)
 }
-console.error('kept', kept.length, JSON.stringify(stats))
-writeFileSync(output, JSON.stringify(kept, null, 1))
+
+const { items, stats } = pickEndgames(endgames, (fen) => cache[fen], want)
+console.error('kept', items.length, 'of', want, JSON.stringify(stats), ';', requests, 'new lookups')
+writeFileSync(output, JSON.stringify(items, null, 1) + '\n')
+if (failed) {
+  console.error(failed.message)
+  process.exit(1)
+}
+if (items.length < want) console.error('warning: not enough endgames; select more candidates (select-game-positions.mjs) and rerun')

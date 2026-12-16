@@ -4,6 +4,7 @@
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve, basename } from 'node:path'
+// jiti comes with vitest and wxt (devDependencies), so `npm ci` installs it.
 import { createJiti } from 'jiti'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
