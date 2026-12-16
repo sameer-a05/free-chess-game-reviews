@@ -1,4 +1,4 @@
-> **1.4 in progress, paused.** Work in progress is saved on four branches. None of it is merged yet. See [the checkpoint](docs/CHECKPOINT-1.4.md). The release below is still the current one.
+> **1.4 in progress, paused.** Sound is merged into `main`; the other work in progress is on three branches and isn't merged yet. See [the checkpoint](docs/CHECKPOINT-1.4.md). The release below is still the current one.
 
 # Free Chess Review 1.3.0
 
