@@ -26,6 +26,7 @@ const bench = {
   budgetMs: number('budget'),
   recheckBudgetMs: number('recheck'),
   hashMb: number('hash') || undefined,
+  steal: params.has('steal') ? params.get('steal') !== '0' : undefined,
 }
 const cloudParam = params.get('cloud')
 document.title = NAME

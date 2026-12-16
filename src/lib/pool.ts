@@ -48,7 +48,12 @@ export class PositionQueue {
   private wakeAll?: () => void
   private changed = new Promise<void>((resolve) => (this.wakeAll = resolve))
 
-  constructor(private count: number) {
+  /** `steal`: once every chunk is assigned, an idle lane takes the earliest
+   * position another lane has not started yet (default on; off for benchmarks). */
+  constructor(
+    private count: number,
+    private steal = true,
+  ) {
     this.started = new Uint8Array(count)
     this.finished = new Uint8Array(count)
   }
@@ -124,6 +129,14 @@ export class PositionQueue {
       this.started[index] = 1
       return { index, recheck: false }
     }
+    // Every chunk is assigned. Rather than idle while positions wait behind a
+    // slow search in another lane's chunk, take the earliest one not started.
+    if (this.steal)
+      for (let index = 0; index < this.count; index++)
+        if (!this.started[index]) {
+          this.started[index] = 1
+          return { index, recheck: false }
+        }
     const index = this.deferred.shift()
     if (index !== undefined) return { index, recheck: true }
     // Another lane may still defer a position it is searching; it will pick

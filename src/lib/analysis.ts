@@ -60,6 +60,8 @@ export interface AnalysisOptions {
   budgetMs?: number
   recheckBudgetMs?: number
   hashMb?: number
+  /** Idle lanes take unstarted positions from other lanes' chunks (default true). */
+  steal?: boolean
   /** Called when a capped position is published at less than the preset depth. */
   onCapped?: (index: number, position: Position) => void
   /** Test seam for the cloud walker. */
@@ -131,7 +133,7 @@ export async function analyze(
 ) {
   signal?.throwIfAborted()
   const count = game.plies.length + 1
-  const queue = new PositionQueue(count)
+  const queue = new PositionQueue(count, options.steal ?? true)
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory
   const size = threaded
     ? 1

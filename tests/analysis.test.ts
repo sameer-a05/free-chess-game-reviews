@@ -65,6 +65,33 @@ describe('position queue', () => {
     expect(order).toEqual([0, 8, 9, 1, 2, 3, 4, 5, 6, 7, 10])
   })
 
+  it('lets an idle lane take positions waiting behind a slow search in another chunk', async () => {
+    const order = (steal: boolean) => {
+      const queue = new PositionQueue(6, steal)
+      const slow = Promise.withResolvers<void>()
+      const taken: [lane: string, index: number][] = []
+      const lane = (name: string) =>
+        queue.run(async ({ index }) => {
+          taken.push([name, index])
+          // Position 0 is hard. The other lane finishes its chunk, then helps.
+          if (index === 0) await slow.promise
+          else await new Promise((r) => setTimeout(r, 1))
+          if (taken.length === (steal ? 6 : 4)) slow.resolve()
+        })
+      return Promise.all([lane('a'), lane('b')]).then(() => taken)
+    }
+    expect(await order(true)).toEqual([
+      ['a', 0],
+      ['b', 3],
+      ['b', 4],
+      ['b', 5],
+      ['b', 1],
+      ['b', 2],
+    ])
+    // Without stealing, positions 1 and 2 wait for lane a.
+    expect((await order(false)).filter(([lane]) => lane === 'a').map(([, i]) => i)).toEqual([0, 1, 2])
+  })
+
   it('makes out-of-order positions available while publishing the final prefix exactly once', async () => {
     const first = Promise.withResolvers<Search>()
     const ready = Promise.withResolvers<void>()
