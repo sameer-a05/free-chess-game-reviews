@@ -18,7 +18,7 @@ Because the quiet answers come from the full engine, any comparison of the full 
 
 `run.mjs` runs the same Stockfish.js 19.0.2 single-threaded WASM files the extension bundles (`node_modules/stockfish/bin/stockfish-19-lite-single.*`, and `stockfish-19-single.*` for the full engine) in **Node**, one child process speaking UCI, one position at a time, with the extension's primary-search settings: one line, 32 MB hash, `ucinewgame` before each position. It is not the browser, so absolute times can differ a little from Chrome's.
 
-`grades.mjs` runs the extension's real `analyze()` from `src/lib/analysis.ts` (loaded with jiti, with a Worker stand-in that runs each engine as a Node child process) on the three benchmark games with one lane, and saves every position. `stability.mjs` grades them with the real `annotate()` from `src/lib/types.ts` and simulates the recheck policy in `src/lib/recheck.ts`.
+`grades.mjs` runs the extension's real `analyze()` from `src/lib/analysis.ts` (loaded with jiti, with a Worker stand-in that runs each engine as a Node child process) on the three benchmark games with one lane, and saves every position. `stability.mjs` grades them with the real `annotate()` from `src/lib/types.ts`, takes "every position at the deep depth" as the reference, and simulates recheck policies with the real `criticalMove()` from `src/lib/recheck.ts` (and checks its loop against `planRechecks()`): critical moves, positions rechecked, grade changes caught and missed, new differences from mixing depths, and extra engine time (cold deep searches as an upper bound, deep minus preset as the warm-hash estimate).
 
 Every result line records the machine it ran on (CPU model, cores, memory, OS, Node; override with `FCR_MACHINE`). Timings from different machines are never compared (contracts section 8): the Apple M3 Mac (8 cores, 16 GB) and the reference Ryzen 5 5600 each get their own column.
 
@@ -28,9 +28,9 @@ Everything CPU-heavy goes through the shared CPU lock, `scripts/heavy.mjs`, from
 node scripts/heavy.mjs "accuracy: lite d18" -- node tests/accuracy/run.mjs --setup lite-d18 --engine lite --depth 18
 node scripts/heavy.mjs "accuracy: lite d22" -- node tests/accuracy/run.mjs --setup lite-d22 --engine lite --depth 22
 node tests/accuracy/summarize.mjs docs/benchmarks/accuracy-lite-d18.jsonl docs/benchmarks/accuracy-lite-d22.jsonl
-node scripts/heavy.mjs "accuracy: grades d18" -- node tests/accuracy/grades.mjs 18 docs/benchmarks/accuracy-grades-d18.jsonl
-node scripts/heavy.mjs "accuracy: grades d22" -- node tests/accuracy/grades.mjs 22 docs/benchmarks/accuracy-grades-d22.jsonl
-node tests/accuracy/stability.mjs docs/benchmarks/accuracy-grades-d18.jsonl docs/benchmarks/accuracy-grades-d22.jsonl
+# one lock acquisition per game and depth (40, 80, 110; 18 and 22), so queued runs can get in between
+node scripts/heavy.mjs "accuracy: grades d18 40" -- node tests/accuracy/grades.mjs 18 docs/benchmarks/accuracy-grades-d18-m3-mac.jsonl 40
+node tests/accuracy/stability.mjs docs/benchmarks/accuracy-grades-d18-m3-mac.jsonl docs/benchmarks/accuracy-grades-d22-m3-mac.jsonl --json docs/benchmarks/accuracy-stability-m3-mac.json
 node tests/accuracy/cloud.mjs                # network only, about 1 request per second
 ```
 
