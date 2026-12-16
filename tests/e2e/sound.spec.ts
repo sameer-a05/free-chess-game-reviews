@@ -150,6 +150,33 @@ test('stepping forward plays each move’s sound, jumps are silent, End plays th
   // The last step (8… g6) always sounds, whatever was coalesced before it.
   expect(fast.at(-1)?.event).toBe('move')
   expect(fast.length).toBeLessThanOrEqual(8)
+
+  /** Send keys within one task, so all of them land inside the 80 ms gap. */
+  const burstOf = (keys: string[]) =>
+    page.evaluate((keys) => {
+      for (const key of keys)
+        document.body.dispatchEvent(
+          new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+        )
+    }, keys)
+  // Right, Right, Home: the second step's sound is still waiting when the
+  // board jumps home, so it is dropped and nothing plays over the start position.
+  await press(page, 'Home')
+  await clear(page)
+  await burstOf(['ArrowRight', 'ArrowRight', 'Home'])
+  await page.waitForTimeout(300)
+  await expect(page.locator('#counter')).toHaveText('0 / ' + expected.length)
+  expect((await log(page)).map((e) => e.event + ' ' + e.status)).toEqual([
+    'move played',
+    'move dropped',
+  ])
+  // Holding Right through the end: the extra presses at the final position
+  // repeat it rather than leave it, so the waiting game-end sound still plays.
+  await clear(page)
+  await burstOf(Array(expected.length + 3).fill('ArrowRight'))
+  await page.waitForTimeout(300)
+  await expect(move(page, expected.length)).toHaveAttribute('aria-current', 'step')
+  expect(await played(page)).toEqual(['move', 'end'])
 })
 
 test('trial moves, illegal drags, mute and volume persist and sync with the popup', async ({
@@ -288,9 +315,9 @@ test('practice moves and illegal practice drags play sounds', async ({ page, roo
   await page.locator('#retry-move').click()
   await drag(page, board, bestMove.from, bestMove.to)
   await expect(page.locator('#feedback')).toContainText('Correct!')
-  expect(await played(page)).toEqual([
-    'illegal',
-    sound(from, to),
-    sound(bestMove.from, bestMove.to),
-  ])
+  const expected = ['illegal', sound(from, to), sound(bestMove.from, bestMove.to)]
+  // Evelyn's early mistakes are captures (4.Nxe5, 5.Nxf7), so the test hears
+  // more than plain moves; derived expectations must not collapse to the trivial list.
+  expect(expected, turn).not.toEqual(['illegal', 'move', 'move'])
+  expect(await played(page)).toEqual(expected)
 })

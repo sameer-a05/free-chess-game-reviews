@@ -73,9 +73,69 @@ export function soundGate(
       last + gap - t,
     )
   }
+  /** Cancel a sound still waiting for its turn; it is reported as dropped. */
   request.clear = () => {
-    if (pending !== undefined) cancel(timer)
+    if (pending === undefined) return
+    cancel(timer)
+    const dropped = pending
     pending = undefined
+    emit(dropped, 'dropped')
   }
   return request
+}
+
+type SoundMove = Parameters<typeof soundFor>[0]
+
+/**
+ * Sound rules for moving around the review (plan §2.3). The review reports every
+ * navigation. One step forward on the same line plays that move, and a move
+ * played from the main line opens a trial at its first move and plays too. Any
+ * other change of position is a jump: silent, and it cancels a sound still
+ * waiting in the throttle, so a move's sound never plays over another position.
+ * Reporting the same position again (Right at the end of the game) changes
+ * nothing, so a pending sound for that position still plays. `end()` marks the
+ * next navigation as the End key, which plays the game end once on arrival at
+ * the final position; `quiet()` marks it as silent (the graph).
+ */
+export function reviewNavigation(
+  total: number,
+  play: (event: SoundEvent) => void,
+  cancel: () => void,
+) {
+  let line: object | undefined
+  let at = -1
+  let shown: SoundMove | undefined
+  let started = false
+  let hint: 'end' | 'quiet' | undefined
+  return {
+    /** `trial` is the trial-line object (undefined on the main line); `ply` the move shown. */
+    navigated(trial: object | undefined, cursor: number, ply: SoundMove | undefined) {
+      const before = { line, at, ply: shown }
+      const how = hint
+      hint = undefined
+      line = trial
+      at = cursor
+      shown = ply
+      if (!started) return void (started = true)
+      if (trial === before.line && cursor === before.at && ply === before.ply) return
+      // The final position of the recorded game: every reviewed game is finished.
+      const gameEnd = !trial && cursor === total
+      const forward =
+        how !== 'quiet' &&
+        ply !== undefined &&
+        (trial === before.line
+          ? cursor === before.at + 1
+          : // A move played from the main line starts a fresh trial at its first move.
+            trial !== undefined && cursor === 1)
+      if (forward) return play(soundFor(ply, gameEnd))
+      cancel()
+      if (how === 'end' && gameEnd && ply) play('end')
+    },
+    end() {
+      hint = 'end'
+    },
+    quiet() {
+      hint = 'quiet'
+    },
+  }
 }

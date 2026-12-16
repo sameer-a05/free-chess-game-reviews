@@ -1,9 +1,9 @@
 import { Chess } from 'chess.js'
 import type { Api } from 'chessground/api'
 import type { Key } from 'chessground/types'
-import type { Ply } from '../lib/pgn'
 import {
   SOUND_EVENTS,
+  reviewNavigation,
   soundFor,
   soundGate,
   type SoundEvent,
@@ -129,12 +129,18 @@ export function watchIllegalDrops(api: Api) {
   }
 }
 
+/** Cancel a sound still waiting in the throttle (logged as dropped). */
+export function cancelSound() {
+  gate.clear()
+}
+
 /**
- * Sounds for the review tab (plan §2.3). review.ts reports every navigation;
- * this decides whether it was a single step forward (play that move's sound) or
- * a jump (silent). `end()` marks the next navigation as the End key, which plays
- * the game-end sound once on arrival at the final position; `quietly(fn)` wraps
- * a callback whose navigation must stay silent (the graph).
+ * Sounds for the review tab (plan §2.3). review.ts reports every navigation and
+ * reviewNavigation decides: a single step forward plays that move's sound, a jump
+ * is silent and cancels a pending sound. `end()` marks the next navigation as
+ * the End key, which plays the game-end sound once on arrival at the final
+ * position; `quietly(fn)` wraps a callback whose navigation must stay silent
+ * (the graph).
  */
 export function reviewSounds(total: number) {
   void preloadSounds()
@@ -148,40 +154,19 @@ export function reviewSounds(total: number) {
   }
   window.addEventListener('pointerdown', unlock, true)
   window.addEventListener('keydown', unlock, true)
-  let line: object | undefined
-  let at = -1
-  let started = false
-  let hint: 'end' | 'quiet' | undefined
+  const rules = reviewNavigation(total, playSound, cancelSound)
   return {
-    /** `trial` is the trial-line object (undefined on the main line). */
-    navigated(trial: object | undefined, cursor: number, ply: Ply | undefined) {
-      const before = { line, at }
-      const how = hint
-      hint = undefined
-      line = trial
-      at = cursor
-      if (!started) return void (started = true)
-      if (how === 'quiet' || !ply) return
-      // The final position of the recorded game: every reviewed game is finished.
-      const gameEnd = !trial && cursor === total
-      const forward =
-        trial === before.line
-          ? cursor === before.at + 1
-          : // A move played from the main line starts a fresh trial at its first move.
-            trial !== undefined && cursor === 1
-      if (forward) playSound(soundFor(ply, gameEnd))
-      else if (how === 'end' && gameEnd && (before.line || before.at !== total)) playSound('end')
-    },
-    end() {
-      hint = 'end'
-    },
+    navigated: rules.navigated,
+    end: rules.end,
     quietly<A extends unknown[]>(fn: (...args: A) => void) {
       return (...args: A) => {
-        hint = 'quiet'
+        rules.quiet()
         fn(...args)
       }
     },
     destroy() {
+      // A sound still waiting must not play after the review is gone.
+      cancelSound()
       disconnect()
       window.removeEventListener('pointerdown', unlock, true)
       window.removeEventListener('keydown', unlock, true)

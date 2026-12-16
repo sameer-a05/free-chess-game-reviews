@@ -1,8 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
 import { readFileSync, statSync } from 'node:fs'
 import { Chess } from 'chess.js'
-import { soundFor, soundGate, SOUND_EVENTS, type SoundEvent } from '../src/lib/sound-events'
+import {
+  reviewNavigation,
+  soundFor,
+  soundGate,
+  SOUND_EVENTS,
+  type SoundEvent,
+} from '../src/lib/sound-events'
 import { parsePgn } from '../src/lib/pgn'
+
+type SoundMove = { san: string }
 // @ts-expect-error The generator is a plain Node script without type declarations.
 import { SOUNDS, wav, pcm, RATE } from '../scripts/sounds.mjs'
 
@@ -88,27 +96,34 @@ describe('soundFor', () => {
   })
 })
 
-describe('soundGate', () => {
-  function harness() {
-    let time = 0
-    const timers: { at: number; fn: () => void }[] = []
-    const log: [SoundEvent, string, number][] = []
-    const gate = soundGate(
-      (event, status) => log.push([event, status, time]),
-      80,
-      () => time,
-      (fn, ms) => timers.push({ at: time + ms, fn }),
-      () => timers.splice(0),
-    )
-    const advance = (ms: number) => {
-      time += ms
-      for (const timer of timers.splice(0).sort((a, b) => a.at - b.at)) {
-        if (timer.at <= time) timer.fn()
-        else timers.push(timer)
-      }
+/** A throttle on a fake clock, logging [event, status, time]. */
+function harness() {
+  let time = 0
+  const timers: { at: number; fn: () => void }[] = []
+  const log: [SoundEvent, string, number][] = []
+  const gate = soundGate(
+    (event, status) => log.push([event, status, time]),
+    80,
+    () => time,
+    (fn, ms) => timers.push({ at: time + ms, fn }),
+    () => timers.splice(0),
+  )
+  /** Move the clock on, running each timer at its due time. */
+  const advance = (ms: number) => {
+    const until = time + ms
+    for (;;) {
+      timers.sort((a, b) => a.at - b.at)
+      if (!timers.length || timers[0]!.at > until) break
+      const timer = timers.shift()!
+      time = timer.at
+      timer.fn()
     }
-    return { gate, log, advance }
+    time = until
   }
+  return { gate, log, advance }
+}
+
+describe('soundGate', () => {
   it('plays spaced requests at once', () => {
     const { gate, log, advance } = harness()
     gate('move')
@@ -139,13 +154,20 @@ describe('soundGate', () => {
       'move',
     ])
   })
-  it('can be cleared', () => {
+  it('can be cleared: a waiting sound is dropped and never plays', () => {
     const { gate, log, advance } = harness()
     gate('move')
     gate('end')
     gate.clear()
+    gate.clear()
     advance(200)
-    expect(log).toEqual([['move', 'played', 0]])
+    expect(log).toEqual([
+      ['move', 'played', 0],
+      ['end', 'dropped', 0],
+    ])
+    // The gap still counts from the last sound played.
+    gate('capture')
+    expect(log.at(-1)).toEqual(['capture', 'played', 200])
   })
   it('uses real timers by default', () => {
     vi.useFakeTimers()
@@ -156,6 +178,133 @@ describe('soundGate', () => {
     vi.advanceTimersByTime(100)
     expect(log).toEqual(['move played', 'capture played'])
     vi.useRealTimers()
+  })
+})
+
+describe('reviewNavigation', () => {
+  const game = parsePgn(readFileSync('tests/fixtures/blackburne.pgn', 'utf8'))
+  const { plies } = game
+  /** The review on a fake clock: `go(n)` shows main-line position n, `trial(line, n)` a trial. */
+  function review() {
+    const h = harness()
+    const rules = reviewNavigation(plies.length, h.gate, h.gate.clear)
+    const go = (n: number) => rules.navigated(undefined, n, plies[n - 1])
+    const trial = (line: { plies: SoundMove[] }, n: number) =>
+      rules.navigated(line, n, line.plies[n - 1])
+    go(0) // The first report only records where the review starts.
+    h.advance(1000)
+    return { ...h, rules, go, trial }
+  }
+  const played = (log: [SoundEvent, string, number][]) =>
+    log.filter((l) => l[1] === 'played').map((l) => l[0])
+
+  it('plays a step forward and stays silent on jumps and steps back', () => {
+    const { log, advance, go } = review()
+    go(1)
+    advance(100)
+    go(2)
+    advance(100)
+    go(1)
+    advance(100)
+    go(0)
+    advance(100)
+    go(9)
+    advance(100)
+    expect(log).toEqual([
+      ['move', 'played', 1000],
+      ['move', 'played', 1100],
+    ])
+  })
+  it('cancels a pending step when the board jumps away within 80 ms', () => {
+    const { log, advance, go } = review()
+    go(1)
+    advance(30)
+    go(2) // Waits for the gap.
+    advance(20)
+    go(0) // Home: the board is no longer on move 2.
+    advance(200)
+    expect(log).toEqual([
+      ['move', 'played', 1000],
+      ['move', 'dropped', 1050],
+    ])
+  })
+  it('cancels a pending step on a step back, a graph jump or End', () => {
+    const back = review()
+    back.go(6) // A jump: silent.
+    back.advance(100)
+    back.go(7) // 4. Nxe5, a capture
+    back.advance(10)
+    back.go(8)
+    back.advance(10)
+    back.go(7) // A step back while 4... Qg5 still waits.
+    back.advance(200)
+    expect(back.log).toEqual([
+      ['capture', 'played', 1100],
+      ['move', 'dropped', 1120],
+    ])
+
+    const graph = review()
+    graph.go(1)
+    graph.advance(10)
+    graph.go(2)
+    graph.rules.quiet()
+    graph.go(3) // Even the graph's next point is a jump.
+    graph.advance(200)
+    expect(played(graph.log)).toEqual(['move'])
+
+    const end = review()
+    end.go(1)
+    end.advance(10)
+    end.go(2)
+    end.rules.end()
+    end.go(plies.length)
+    end.advance(200)
+    expect(end.log).toEqual([
+      ['move', 'played', 1000],
+      ['move', 'dropped', 1010],
+      ['end', 'played', 1080],
+    ])
+  })
+  it('keeps the pending sound when the same position is shown again', () => {
+    // Holding Right through the end of the game: the last steps arrive within
+    // the gap, then Right at the final position reports it again.
+    const { log, advance, go, rules } = review()
+    go(plies.length - 1)
+    advance(100)
+    go(plies.length)
+    advance(10)
+    go(plies.length)
+    rules.end()
+    go(plies.length) // End when already there adds nothing.
+    advance(200)
+    expect(log).toEqual([['end', 'played', 1100]])
+    const again = review()
+    again.go(plies.length - 2)
+    again.advance(100)
+    again.go(plies.length - 1)
+    again.advance(10)
+    again.go(plies.length)
+    again.advance(10)
+    again.go(plies.length)
+    again.advance(200)
+    expect(played(again.log)).toEqual(['move', 'end'])
+  })
+  it('plays trial moves, including the first one from the main line', () => {
+    const { log, advance, go, trial } = review()
+    go(2) // A jump: silent.
+    advance(100)
+    const line = { plies: [{ san: 'd4' }, { san: 'exd4' }] }
+    trial(line, 1)
+    advance(100)
+    trial(line, 2)
+    advance(100)
+    trial(line, 1)
+    advance(100)
+    trial(line, 2)
+    advance(100)
+    go(2) // Resume: a jump back to the game.
+    advance(100)
+    expect(played(log)).toEqual(['move', 'capture', 'capture'])
   })
 })
 
