@@ -17,6 +17,7 @@ import { icon } from './icons'
 import { renderCoach, type OverlayIntent } from './coach'
 import { connectCoachPicker } from './coach-picker'
 import { layout } from './review-layout'
+import { reviewSounds } from './sound'
 
 /** Start Review becomes available once this many half-moves have final grades. */
 export const START_READY_PLIES = 10
@@ -37,6 +38,7 @@ export function mountReview(
   resume?: ReviewCursor,
 ) {
   element('#app').innerHTML = layout()
+  const sound = reviewSounds(game.plies.length)
   const disconnectCoachPicker = connectCoachPicker()
   const { headers, plies } = game
   setPlayers(headers)
@@ -127,7 +129,7 @@ export function mountReview(
   }
 
   function chart() {
-    drawGraph(positions, moves, variation?.base ?? index, plies.length, jump, {
+    drawGraph(positions, moves, variation?.base ?? index, plies.length, sound.quietly(jump), {
       pos: position,
       overview: !guided,
     })
@@ -371,6 +373,7 @@ export function mountReview(
     intent = 'none'
     ply = variation ? variation.plies[variation.cursor - 1] : plies[index - 1]
     fen = variation?.fen ?? ply?.fenAfter ?? game.initialFen
+    sound.navigated(variation, at(), ply)
     setMaterial(fen, plies.slice(0, variation?.base ?? index))
     list.trail(variation, seek)
     element('#counter').textContent = (variation?.base ?? index) + ' / ' + plies.length
@@ -446,7 +449,7 @@ export function mountReview(
 
   const keys: Record<string, () => void> = {
     Home: () => seek(0),
-    End: () => seek(total()),
+    End: () => (sound.end(), seek(total())),
     ArrowLeft: () => seek(at() - 1),
     ArrowRight: () => seek(at() + 1),
     Escape: () => {
@@ -550,6 +553,7 @@ export function mountReview(
     },
     destroy() {
       stopPlayback()
+      sound.destroy()
       disconnectCoachPicker()
       explorer.cancel()
       board.destroy()

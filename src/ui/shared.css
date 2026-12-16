@@ -131,3 +131,33 @@ small {
   border-top: 1px solid var(--line);
   padding-top: 16px;
 }
+.sound-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#sound-mute {
+  display: flex;
+  background: transparent;
+  color: var(--muted);
+  padding: 7px;
+}
+#sound-mute:hover {
+  background: var(--hover);
+}
+#sound-mute[aria-pressed='true'] {
+  color: #ff9b95;
+}
+#sound-volume {
+  width: 76px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+#sound-volume.off {
+  opacity: 0.45;
+}

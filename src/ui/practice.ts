@@ -5,6 +5,7 @@ import { correct } from '../lib/practice'
 import type { ReviewedPly } from '../lib/types'
 import { element, message } from './shared'
 import { numberOf } from './move-list'
+import { playMoveSound, watchIllegalDrops } from './sound'
 
 export function practice(tasks: ReviewedPly[]) {
   const dialog = document.createElement('dialog')
@@ -28,6 +29,7 @@ export function practice(tasks: ReviewedPly[]) {
     draggable: { enabled: true },
     selectable: { enabled: true },
   })
+  const unwatch = watchIllegalDrops(ground)
   let index = 0,
     score = 0,
     attempted = false,
@@ -91,6 +93,7 @@ export function practice(tasks: ReviewedPly[]) {
     next.disabled = true
     feedback.textContent = 'Checking your move…'
     const move = tasks[index]!
+    playMoveSound(move.fenBefore, uci)
     try {
       const ok = await correct(move, uci, cancel.signal)
       if (cancel.signal.aborted) return
@@ -136,6 +139,7 @@ export function practice(tasks: ReviewedPly[]) {
   element('#leave').onclick = () => dialog.close()
   dialog.onclose = () => {
     cancel.abort()
+    unwatch()
     ground.destroy()
     dialog.remove()
   }

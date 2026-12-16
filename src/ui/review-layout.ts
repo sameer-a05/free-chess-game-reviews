@@ -3,6 +3,7 @@ import { brand } from './shared'
 import { graph } from './eval-graph'
 import { player, summary } from './summary'
 import { icon } from './icons'
+import { soundControls } from './sound-settings'
 
 const transport = `<nav class="controls" aria-label="Move navigation">
   <button id="first" title="First position (Home)" aria-label="First">${icon('first', 22)}</button>
@@ -42,6 +43,7 @@ export function layout() {
         <a id="source" target="_blank" rel="noopener noreferrer" hidden>Game ${icon('link', 15)}</a>
       </div>
       <button id="practice" hidden>${icon('target')}Practice my mistakes</button>
+      ${soundControls()}
       <button id="flip" title="Flip board" aria-label="Flip">${icon('flip', 20)}</button>
       <select id="depth" aria-label="Analysis depth">${Object.entries(DEPTHS)
         .map(([key, depth]) => `<option value="${depth}">${key} · ${depth}</option>`)
