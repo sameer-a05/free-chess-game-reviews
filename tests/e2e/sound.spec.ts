@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { Chess } from 'chess.js'
 import { DEPTH_QUICK } from '../../src/lib/config'
 import { soundFor, type SoundEvent } from '../../src/lib/sound-events'
 import { parsePgn } from '../../src/lib/pgn'
@@ -253,14 +254,39 @@ test('practice moves and illegal practice drags play sounds', async ({ page, roo
   await open(page, root, trap)
   await page.locator('#practice').click()
   const board = '#exercise cg-board'
+  await expect(page.locator('#exercise')).toHaveClass(/orientation-white/)
+  // Which of Evelyn's moves is a practice task depends on the analysis (at the
+  // quick depth 4.Nxe5 may not count as a mistake), so read it from the dialog.
+  const turn = (await page.locator('#turn').textContent())!
+  const number = /White to move · (\d+)\.$/.exec(turn)?.[1]
+  const task = parsePgn(trap).plies.find(
+    (p) => p.color === 'w' && p.fenBefore.split(' ')[5] === number,
+  )!
+  expect(task, turn).toBeDefined()
+  /** The sound Practice should play for a move (from, to) in the task position. */
+  const sound = (from: string, to: string) => {
+    const position = new Chess(task.fenBefore)
+    const move = position.move({ from, to })
+    return soundFor(move, position.isGameOver())
+  }
+  // Evelyn's a1 rook stays boxed in by her own pieces in every task position.
+  expect(() => new Chess(task.fenBefore).move({ from: 'a1', to: 'a4' })).toThrow()
+
   await clear(page)
-  // A blocked rook cannot move: illegal. Then a capture (wrong answer, still sounded).
   await drag(page, board, 'a1', 'a4')
   expect(await played(page)).toEqual(['illegal'])
-  await drag(page, board, 'f3', 'e5')
-  await expect(page.locator('#feedback')).toContainText('Best move was Nxd4', { timeout: 45000 })
+  // The game move is the mistake: a wrong answer, still sounded.
+  const [from, to] = [task.uci.slice(0, 2), task.uci.slice(2, 4)]
+  await drag(page, board, from, to)
+  await expect(page.locator('#feedback')).toContainText('Best move was', { timeout: 45000 })
+  const feedback = (await page.locator('#feedback').textContent())!
+  const bestMove = new Chess(task.fenBefore).move(/Best move was (\S+)\. Try/.exec(feedback)![1]!)
   await page.locator('#retry-move').click()
-  await drag(page, board, 'f3', 'd4')
+  await drag(page, board, bestMove.from, bestMove.to)
   await expect(page.locator('#feedback')).toContainText('Correct!')
-  expect(await played(page)).toEqual(['illegal', 'capture', 'capture'])
+  expect(await played(page)).toEqual([
+    'illegal',
+    sound(from, to),
+    sound(bestMove.from, bestMove.to),
+  ])
 })
