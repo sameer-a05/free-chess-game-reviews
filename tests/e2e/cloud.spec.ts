@@ -74,6 +74,37 @@ test('cloud evaluations fill the opening one request at a time and stop at the f
   await expect(page.locator('#evaluation')).toHaveAttribute('data-depth', String(CLOUD_DEPTH))
   await page.waitForTimeout(300)
   expect(requests).toHaveLength(KNOWN + 1)
+  // A cache hit starts no worker and asks Lichess nothing.
+  let workers = 0
+  page.on('worker', () => void workers++)
+  await page.reload()
+  await expect(page.locator('#status')).toHaveText('Cached review')
+  await expect(page.locator('#evaluation')).toHaveAttribute('data-depth', String(CLOUD_DEPTH))
+  expect(workers).toBe(0)
+  expect(requests).toHaveLength(KNOWN + 1)
+})
+
+test('offline, the cloud fails once and the review runs fully local without an error', async ({
+  page,
+  context,
+  root,
+}) => {
+  let requests = 0
+  await context.route('https://lichess.org/api/cloud-eval**', (route) => {
+    requests++
+    return route.abort('internetdisconnected')
+  })
+  const depths: number[] = []
+  page.on('console', (m) => {
+    if (m.text().startsWith('Stockfish position')) depths.push(Number(m.text().split(' ').pop()))
+  })
+  await page.goto(root + '/review.html')
+  await page.locator('#pgn').fill(trap)
+  await page.locator('#paste button').click()
+  await expect(page.locator('#status')).toHaveText('Analysis complete', { timeout: 150000 })
+  expect(requests).toBe(1)
+  expect(depths).toEqual([...Array(14).fill(DEPTH_STANDARD), 0])
+  await expect(page.locator('[role=alert]:visible')).toHaveCount(0)
 })
 
 test('with cloud evaluations off, no request leaves for Lichess', async ({ page, context, root }) => {
