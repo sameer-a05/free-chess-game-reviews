@@ -219,6 +219,9 @@ test('trial moves, illegal drags, mute and volume persist and sync with the popu
     soundMuted: false,
     soundVolume: 0.55,
   })
+  // No focus ring or hover in the documentation screenshot.
+  await popup.locator('#sound-volume').blur()
+  await popup.mouse.move(0, 0)
   await popup.locator('#app').screenshot({ path: 'docs/screenshots/sound-popup.png' })
   await popup.close()
   await clear(page)
@@ -233,6 +236,7 @@ test('trial moves, illegal drags, mute and volume persist and sync with the popu
   expect(await played(page)).toEqual(['move'])
 
   // The header fits with the new controls on a phone.
+  await page.locator('#sound-volume').blur()
   await page.setViewportSize({ width: 390, height: 844 })
   await page.waitForTimeout(300)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
