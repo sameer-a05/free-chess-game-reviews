@@ -359,11 +359,6 @@ test('a trial line keeps coaching: grades, legal Best here, Play best, best line
   const pv = await lineButtons.evaluateAll((nodes) => nodes.map((n) => (n as HTMLElement).dataset.uci!))
   expect(pv[0]).toBe(third.lan)
   expect(pv.length).toBeGreaterThanOrEqual(2)
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.waitForTimeout(300)
-  await page.locator('.coach').scrollIntoViewIfNeeded()
-  await page.screenshot({ path: 'docs/screenshots/trial-coach-mobile.png' })
-  await page.setViewportSize({ width: 1280, height: 800 })
   await lineButtons.nth(1).click()
   for (const uci of pv.slice(0, 2)) line.move(uci)
   await expect(step(page, 5)).toHaveAttribute('aria-current', 'step')
@@ -466,4 +461,86 @@ test('fast navigation inside a trial never shows a suggestion from another posit
   }
   expect(checked).toBeGreaterThan(5)
   expect(log.filter((e) => e.top.length).length).toBeGreaterThan(0)
+})
+
+// Phone portrait and landscape stack and may scroll vertically, never sideways.
+const trialSizes = [
+  { name: 'portrait', width: 390, height: 844 },
+  { name: 'landscape', width: 844, height: 390 },
+  { name: '1280', width: 1280, height: 800 },
+  { name: 'desktop-1080', width: 1920, height: 1080 },
+]
+
+test('Best here, Best line and Play best fit at phone portrait, phone landscape, 1280×800 and 1920×1080', async ({
+  page,
+  root,
+}) => {
+  test.setTimeout(240000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(root + '/review.html')
+  await page.locator('#pgn').fill(readFileSync('tests/fixtures/blackburne.pgn', 'utf8'))
+  await page.locator('#paste button').click()
+  await page.locator('#depth').selectOption(String(DEPTH_QUICK))
+  await expect(page.locator('#status')).toHaveText('Analysis complete', { timeout: 90000 })
+  await page.locator('#start-review').click()
+  // 5. Nxf7?: preview the better move, then try it, which starts a trial line.
+  await page.locator('[data-ply="9"]').click()
+  await page.locator('#best').click()
+  await page.locator('#try-best').click()
+  await expect(step(page, 1)).toHaveAttribute('aria-current', 'step')
+  await expect(page.locator('#play-best')).toBeEnabled({ timeout: 45000 })
+  // The tallest state: Best line expanded and Top choices listed in the drawer.
+  await page.locator('#show-line').click()
+  await expect(page.locator('#best-line button').nth(1)).toBeVisible()
+  await page.locator('#analysis summary').click()
+  await expect(page.locator('#top-list button').first()).toBeVisible({ timeout: 45000 })
+
+  for (const { name, width, height } of trialSizes) {
+    await page.setViewportSize({ width, height })
+    await page.waitForTimeout(300)
+    const problems = await page.evaluate(() => {
+      const found: string[] = []
+      const box = (e: Element) => e.getBoundingClientRect()
+      const shown = (selector: string) =>
+        [...document.querySelectorAll(selector)].filter(
+          (e) => e.getClientRects().length && !e.closest('[hidden]'),
+        )
+      const inside = (a: DOMRect, b: DOMRect) =>
+        a.left >= b.left - 0.5 &&
+        a.right <= b.right + 0.5 &&
+        a.top >= b.top - 0.5 &&
+        a.bottom <= b.bottom + 0.5
+      const overlap = (a: DOMRect, b: DOMRect) =>
+        a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5
+      const width = document.documentElement.scrollWidth
+      if (width !== innerWidth) found.push('page scrolls sideways: ' + width)
+      const bubble = box(document.querySelector('.detail')!)
+      const parts = shown('#best-text, #show-line, #play-best, #best-line button')
+      if (parts.length < 5) found.push('missing parts: ' + parts.map((e) => e.id || 'line').join(' '))
+      parts.forEach((part, i) => {
+        const name = part.id || 'line ' + (part as HTMLElement).dataset.count
+        if (!inside(box(part), bubble)) found.push(name + ' leaves the bubble')
+        if (part.scrollWidth > part.clientWidth + 1) found.push(name + ' text is clipped')
+        for (const other of parts.slice(i + 1))
+          if (overlap(box(part), box(other)))
+            found.push(name + ' overlaps ' + (other.id || 'line ' + (other as HTMLElement).dataset.count))
+      })
+      // The panel has a fixed height: nothing below the bubble may be pushed out of it.
+      const panel = box(document.querySelector('.insights')!)
+      for (const part of shown('.coach-actions button, .controls button, #analysis summary'))
+        if (!inside(box(part), panel)) found.push((part.id || part.textContent) + ' is cut off')
+      const actions = box(document.querySelector('.coach-actions')!)
+      if (bubble.bottom > actions.top + 0.5) found.push('the bubble runs into the coach buttons')
+      return found
+    })
+    expect(problems, name).toEqual([])
+    await page.screenshot({ path: `docs/screenshots/trial-${name}.png`, fullPage: true })
+  }
+  // Phones: Best here on its own row, with Best line and Play best together below it.
+  await page.setViewportSize({ width: 390, height: 844 })
+  const text = (await page.locator('#best-text').boundingBox())!
+  const play = (await page.locator('#play-best').boundingBox())!
+  const toggle = (await page.locator('#show-line').boundingBox())!
+  expect(play.y).toBeGreaterThanOrEqual(text.y + text.height - 1)
+  expect(Math.abs(play.y - toggle.y)).toBeLessThan(1)
 })

@@ -367,6 +367,8 @@ header {
   padding-top: 7px;
   border-top: 1px solid #e8e2d8;
 }
+/* Best line and Play best wrap together, right-aligned, so Play best never
+   lands alone on a new row or slides under the pointer. */
 .best-here {
   display: flex;
   align-items: center;
@@ -374,13 +376,23 @@ header {
   gap: 6px;
   min-height: 28px;
 }
+.advice-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
 #best-text {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-right: auto;
+  min-width: 0;
   font-size: 14px;
   white-space: nowrap;
+}
+/* Thinking and error text may wrap instead of overflowing the bubble. */
+#best-text.thinking {
+  flex: 1 1 10em;
+  white-space: normal;
 }
 .best-label,
 .best-eval,
@@ -815,6 +827,11 @@ progress {
   max-height: 34cqh;
   overflow: auto;
   scrollbar-width: thin;
+  /* When the coach bubble grows (a trial's best line), the open drawer gives
+     up height and scrolls, so the controls below are never pushed out of the
+     fixed-height panel. Its summary row always stays visible. */
+  flex: 0 1 auto;
+  min-height: 32px;
 }
 #analysis summary {
   gap: 6px;
@@ -1161,11 +1178,10 @@ progress {
   }
 }
 @container (max-width: 480px) {
-  /* Best here on its own line, then Best line and Play best together. */
-  .best-here {
-    justify-content: flex-end;
-  }
-  #best-text {
+  /* Phones: Best here on its own row, Best line and Play best below it on the
+     right. Two rows even while thinking, so Play best stays in one place. */
+  #best-text,
+  #best-text.thinking {
     flex-basis: 100%;
   }
 }

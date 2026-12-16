@@ -72,9 +72,11 @@ export function layout() {
             <div id="advice" aria-live="off" hidden>
               <div class="best-here">
                 <span id="best-text"></span>
-                <button id="advice-retry" hidden>${icon('undo', 14)}Retry</button>
-                <button id="show-line" aria-controls="best-line" aria-expanded="false" hidden></button>
-                <button id="play-best" title="Play Stockfish’s best move here" disabled>${icon('play', 14)}Play best</button>
+                <span class="advice-actions">
+                  <button id="advice-retry" hidden>${icon('undo', 14)}Retry</button>
+                  <button id="show-line" aria-controls="best-line" aria-expanded="false" hidden></button>
+                  <button id="play-best" title="Play Stockfish’s best move here" disabled>${icon('play', 14)}Play best</button>
+                </span>
               </div>
               <div id="best-line" role="group" aria-label="Best line" hidden></div>
             </div>
