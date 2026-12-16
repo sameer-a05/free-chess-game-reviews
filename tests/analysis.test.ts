@@ -18,7 +18,8 @@ vi.mock('../src/lib/engine', () => ({
       instances.push(this)
     }
     analyze(fen: string, depth: number, _preview?: unknown, limits?: Limits) {
-      return calls(this.lines, fen, depth, limits)
+      // A search can ask for its own number of lines (comparison on the lane engine).
+      return calls(limits?.lines ?? this.lines, fen, depth, limits)
     }
     ready = Promise.resolve()
     cancel = vi.fn()
@@ -203,6 +204,23 @@ describe('independent comparison search', () => {
       pairedBest: { score: 200 },
       second: { score: 10 },
     })
+  })
+
+  it('can run the comparison on the lane engine itself, with two lines and one worker per lane', async () => {
+    calls.mockImplementation(async (lines, fen, depth) => {
+      if (fen !== game.initialFen) return result(depth)
+      const best = result(depth, 'e2e4', 100)
+      if (lines === 2) best.second = { scoreType: 'cp', score: -100, depth, pv: ['d2d4'] }
+      return best
+    })
+    const positions = await analyze(game, 18, vi.fn(), undefined, false, { workers: 2, pairOnLane: true })
+    expect(instances.map((e) => e.lines)).toEqual([1, 1])
+    expect(positions[0]).toMatchObject({ comparisonDepth: 18, pairedBest: { score: 100 }, second: { score: -100 } })
+    const pairs = calls.mock.calls.filter(([n]) => n === 2)
+    expect(pairs.map(([, , d, limits]) => [d, limits?.lines])).toEqual([
+      [14, 2],
+      [18, 2],
+    ])
   })
 
   it('uses only one comparison for Quick', async () => {

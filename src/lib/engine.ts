@@ -23,7 +23,12 @@ export function engineUrl(flavor: EngineFlavor, threaded: boolean) {
 /** C2 per-search budget. After `budgetMs` the search is stopped as soon as an
  * iteration of at least `minDepth` has completed, and resolves with the deepest
  * completed iteration and `capped: true`. It never claims a depth it didn't finish. */
-export type Limits = { budgetMs?: number; minDepth?: number }
+export type Limits = {
+  budgetMs?: number
+  minDepth?: number
+  /** Principal variations for this search only (default: the engine's own). */
+  lines?: number
+}
 
 type Job = {
   fen: string
@@ -72,6 +77,8 @@ export class Engine {
   private runnerUp?: Line
   private timer?: ReturnType<typeof setTimeout>
   private budget?: ReturnType<typeof setTimeout>
+  /** The MultiPV value Stockfish currently has. */
+  private lines: number
   private onReady?: { resolve: () => void; reject: (error: Error) => void }
   /** Resolves when the worker has answered `readyok`; rejects if it closes first. */
   readonly ready = new Promise<void>((resolve, reject) => (this.onReady = { resolve, reject }))
@@ -82,6 +89,7 @@ export class Engine {
     private hashMb = HASH_MB,
     private flavor: EngineFlavor = 'lite',
   ) {
+    this.lines = variations
     // The full build is not a typed public path until M3 decides to bundle it.
     type Path = Parameters<typeof browser.runtime.getURL>[0]
     this.worker = new Worker(browser.runtime.getURL(engineUrl(flavor, threaded) as Path))
@@ -126,7 +134,7 @@ export class Engine {
     if (!job.expired || job.halted || !this.latest) return
     if (this.latest.depth < (job.limits?.minDepth ?? 1)) return
     // With two lines, wait until the runner-up of the same iteration is in.
-    if (this.variations > 1 && this.runnerUp?.depth !== this.latest.depth) return
+    if (this.lines > 1 && this.runnerUp?.depth !== this.latest.depth) return
     job.halted = true
     this.worker.postMessage('stop')
   }
@@ -147,6 +155,8 @@ export class Engine {
     this.watch()
     clearTimeout(this.budget)
     if (job.limits?.budgetMs) this.budget = setTimeout(() => this.expire(job), job.limits.budgetMs)
+    const lines = job.limits?.lines ?? this.variations
+    if (lines !== this.lines) this.worker.postMessage('setoption name MultiPV value ' + (this.lines = lines))
     this.worker.postMessage('position fen ' + job.fen)
     this.worker.postMessage('go depth ' + job.depth)
   }

@@ -27,6 +27,7 @@ const bench = {
   recheckBudgetMs: number('recheck'),
   hashMb: number('hash') || undefined,
   steal: params.has('steal') ? params.get('steal') !== '0' : undefined,
+  pairOnLane: params.has('pair') ? params.get('pair') === 'lane' : undefined,
 }
 const cloudParam = params.get('cloud')
 document.title = NAME

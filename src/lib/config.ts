@@ -51,6 +51,9 @@ export const AUTO_HISTORY_LIMIT = 200
 export const POSITION_BUDGET_MS = 2000
 export const RECHECK_BUDGET_MS = 6000
 export const CAP_MIN_DEPTH = 14
+// C4: the Great/Brilliant comparison runs on the lane's own engine (warm hash, one
+// worker per lane) instead of a second worker per lane.
+export const PAIR_ON_LANE = false
 // C1: Lichess cloud evaluations (only the position FEN is sent).
 export const CLOUD_EVAL_URL = 'https://lichess.org/api/cloud-eval'
 export const CLOUD_TIMEOUT_MS = 2500

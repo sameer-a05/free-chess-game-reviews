@@ -158,7 +158,9 @@ for (let run = firstRun; run < firstRun + runs; run++)
             return super.terminate()
           }
           postMessage(message, ...args) {
-            if (/MultiPV value 2/.test(message)) this.pair = true
+            // The comparison can run on its own worker or switch the lane's worker.
+            const lines = /MultiPV value (\d+)/.exec(message)
+            if (lines) this.pair = lines[1] !== '1'
             if (/^go /.test(message)) {
               metrics.searches++
               if (this.pair) metrics.comparisons++

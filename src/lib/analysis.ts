@@ -1,7 +1,15 @@
 import type { Ply, ParsedGame } from './pgn'
 import { Engine, isCancelled, type EngineFlavor, type Limits, type Search } from './engine'
 import { PositionQueue, workerCount } from './pool'
-import { CAP_MIN_DEPTH, DEPTH_QUICK, GREAT_MARGIN, HASH_MB, POSITION_BUDGET_MS, RECHECK_BUDGET_MS } from './config'
+import {
+  CAP_MIN_DEPTH,
+  DEPTH_QUICK,
+  GREAT_MARGIN,
+  HASH_MB,
+  PAIR_ON_LANE,
+  POSITION_BUDGET_MS,
+  RECHECK_BUDGET_MS,
+} from './config'
 import { whitePov, winPercent, type Score } from './eval-math'
 import { walkCloud } from './cloud-eval'
 
@@ -62,6 +70,9 @@ export interface AnalysisOptions {
   hashMb?: number
   /** Idle lanes take unstarted positions from other lanes' chunks (default true). */
   steal?: boolean
+  /** Run the Great/Brilliant comparison on the lane's own engine, right after the
+   * primary search while its hash is warm, instead of a second worker per lane. */
+  pairOnLane?: boolean
   /** Called when a capped position is published at less than the preset depth. */
   onCapped?: (index: number, position: Position) => void
   /** Test seam for the cloud walker. */
@@ -98,8 +109,10 @@ async function compare(
   pos: Position,
   limits?: Limits,
 ) {
+  // Two lines, also when the lane's own one-line engine runs the comparison.
+  const two = { ...limits, lines: 2 }
   const probe = Math.min(PROBE_DEPTH, pos.depth)
-  let pair = await search(engine, fen, probe, played.ply - 1, true)
+  let pair = await search(engine, fen, probe, played.ply - 1, true, { lines: 2 })
   pos.comparisonDepth = pair.depth
   if (probe < pos.depth) {
     // A tactical best line can look much weaker in a shallow search. Only
@@ -108,7 +121,7 @@ async function compare(
     if (pair.second && best - winPercent(pair.second, played.color) < GREAT_MARGIN / 2) return
     // A budget-capped comparison is shallower than the primary and is not used:
     // no Great or Brilliant without agreement at the primary's depth.
-    pair = await search(engine, fen, pos.depth, played.ply - 1, true, limits)
+    pair = await search(engine, fen, pos.depth, played.ply - 1, true, two)
     pos.comparisonDepth = pair.depth
   }
   if (pair.bestMoveUci === played.uci && pair.depth === pos.depth && pair.second) {
@@ -139,6 +152,7 @@ export async function analyze(
     ? 1
     : workerCount(navigator.hardwareConcurrency, count, options.workers, memory)
   const flavor = options.flavor ?? 'lite'
+  const pairOnLane = options.pairOnLane ?? PAIR_ON_LANE
   const hashMb = options.hashMb ?? HASH_MB
   // C2: the Quick preset is cheap and is never capped. A capped result never
   // goes below CAP_MIN_DEPTH, so a depth-12 preview can never become a grade.
@@ -223,12 +237,13 @@ export async function analyze(
           if (first && first.depth > pos.depth) pos = first
           const played = game.plies[i]
           if (needsComparison(played, pos.bestMoveUci)) {
-            if (!comparison) {
+            if (!comparison && !pairOnLane) {
               comparison = new Engine(2, threaded, COMPARISON_HASH_MB, flavor)
               workers.push(comparison)
             }
-            engines.push(comparison)
-            await compare(comparison, fen, played!, pos, limits(recheck))
+            const pair = pairOnLane ? worker : comparison!
+            if (pair !== worker) engines.push(pair)
+            await compare(pair, fen, played!, pos, limits(recheck))
           }
           // M3 (C5) hook: a critical-move recheck goes here, before finish(),
           // so a position is only ever published once and final.
