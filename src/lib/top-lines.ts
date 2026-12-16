@@ -1,5 +1,15 @@
+import { Chess } from 'chess.js'
 import { SEARCH_TIMEOUT_MS } from './config'
 import { whitePov, type Score } from './eval-math'
+
+/** Stockfish prints only as many lines as there are legal moves. */
+function legalCount(fen: string) {
+  try {
+    return new Chess(fen).moves().length
+  } catch {
+    return 0
+  }
+}
 
 // TODO(lead): import EngineFlavor from './engine' once the Performance branch adds it.
 export type EngineFlavor = 'lite' | 'full'
@@ -53,15 +63,18 @@ export class LineSearch {
 
   constructor(private readonly flavor: EngineFlavor = 'lite') {}
 
-  /** Search `count` lines and report each fully completed depth. Single use. */
+  /** Search up to `count` lines and report each fully completed depth. Single use. */
   run(
     fen: string,
     depth: number,
-    count: number,
+    requested: number,
     progress?: (top: TopLines) => void,
   ): Promise<TopLines> {
     return new Promise((resolve, reject) => {
       if (this.worker) return reject(new Error('Line search already used.'))
+      // With fewer legal moves than lines, a depth would otherwise never complete.
+      const count = Math.min(requested, legalCount(fen))
+      if (count < 1) return reject(new Error('No legal moves to list.'))
       this.reject = reject
       const turn = fen.split(' ')[1] === 'b' ? 'b' : 'w'
       const rows = new Map<number, Info[]>()

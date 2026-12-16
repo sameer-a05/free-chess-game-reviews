@@ -232,7 +232,10 @@ export function renderTopChoices(
   root.dataset.fen = fen
   const searching = thinking?.lines ? thinking : undefined
   depth.textContent = top
-    ? '3-line search · depth ' + top.depth + (searching ? ' → ' + searching.target : '')
+    ? top.lines.length +
+      '-line search · depth ' +
+      top.depth +
+      (searching ? ' → ' + searching.target : '')
     : 'Thinking…' + (searching?.depth ? ' depth ' + searching.depth : '')
   const rows = (top?.lines ?? []).flatMap((choice) => {
     const moves = lineMoves(fen, choice.pv)

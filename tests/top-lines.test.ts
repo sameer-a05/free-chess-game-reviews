@@ -78,3 +78,26 @@ it('fails without a complete depth', async () => {
   worker.emit('uciok', 'readyok', 'info depth 1 multipv 1 score cp 1 pv c7c5', 'bestmove c7c5')
   await expect(result).rejects.toThrow('no complete')
 })
+
+it('asks for no more lines than there are legal moves, so a depth can complete', async () => {
+  // White is in check with exactly two legal moves: Kh2 and Kxg1.
+  const twoMoves = 'k7/8/8/8/8/8/8/6rK w - - 0 1'
+  const search = new LineSearch()
+  const result = search.run(twoMoves, 12, 3)
+  worker.emit('uciok')
+  expect(worker.sent).toContain('setoption name MultiPV value 2')
+  worker.emit(
+    'readyok',
+    'info depth 12 multipv 1 score cp 0 pv h1g1',
+    'info depth 12 multipv 2 score mate -5 pv h1h2 g1g2',
+    'bestmove h1g1',
+  )
+  const top = await result
+  expect(top.depth).toBe(12)
+  expect(top.lines.map((line) => line.uci)).toEqual(['h1g1', 'h1h2'])
+})
+
+it('rejects at once in a position without legal moves', async () => {
+  const mated = 'k7/8/8/8/8/8/6PP/5r1K w - - 0 1'
+  await expect(new LineSearch().run(mated, 12, 3)).rejects.toThrow('No legal moves')
+})
