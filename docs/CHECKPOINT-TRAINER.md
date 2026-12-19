@@ -1,19 +1,30 @@
 # Opening Trainer checkpoint
 
-Read [the plan](OPENING_TRAINER.md) and [contracts](TRAINER_CONTRACTS.md). Base main is 2df98ad. The owner delegated the fifth-pack decision. Include Black Caro-Kann at T3b. Do not touch v14 branches or publish to the store. Each row names the last code commit or the branch tip for this push. Run git log -1 on the named branch for the exact checkpoint revision.
+Read [the plan](OPENING_TRAINER.md) and [contracts](TRAINER_CONTRACTS.md). Base main is 2df98ad. The owner chose to include the Black Caro-Kann pack at T3b. Do not touch v14 branches or publish to the store. Each row names the branch's last code commit at this push; run `git log -1 origin/<branch>` for the exact tip.
 
-| Branch | Revision | State | Next step |
+## Session 2 recovery (2026-12-18, new machine)
+
+- **No pull requests exist** on GitHub for this repo (the API returns an empty list for open and closed PRs). The previous session's work is only on the pushed `trainer/*` branches.
+- **The previous session's sibling worktrees are not on this machine.** `trainer-content`, `trainer-ui` and `trainer-shared` (Alapin PGN, compiler, validator, engine cache, Lichess sample, staged popup and board hooks) were never pushed and could not be found anywhere on this computer (searched Downloads, Documents, source, temp and Codex folders). The depth-20 Alapin engine run cannot be resumed because its cache was never pushed. This session rebuilds that work. If the old machine is still available, push its `trainer-content` worktree as `trainer/content-old` and the lead will diff it against the rebuild.
+- The four v14 worktrees here are clean (nothing uncommitted or unpushed; they are only behind origin). They were left untouched.
+- `trainer/logic` and `trainer/games` merged `trainer/main` (7ff8e76) cleanly and were pushed.
+- New sibling worktrees: `C:\Users\sameer\Downloads\trainer-<role>` for main, shared, content, logic, ui and games, each with its own `node_modules`.
+
+## Branches
+
+| Branch | Last code commit | State | Next step |
 |---|---|---|---|
-| trainer/main | T0 tip | Contracts and worktrees | Lead supplies sample, engine cache and shared UI hooks, validates Alapin |
-| trainer/content | T0 base | Ready | Alapin PGN, compiler and validator, then other packs |
-| trainer/logic | T0 base | Ready | Graph, scheduling, persistence, editing, PGN tests |
-| trainer/ui | T0 base | Ready | Home and Drill, then Learn, play and editor |
-| trainer/games | 9f286c0 | T6 pure matching, coverage, deviation grouping and due lists. 6 tests and TypeScript passed. | Build filtered archive snapshots, suggestion flow and report UI |
-| trainer/review | T0 base | Read-only | Independently reproduce each milestone and recheck fixes |
-| trainer/chess | T0 base | Read-only | Review every main line and trap plus a sideline sample |
+| trainer/main | 7ff8e76 (T0) + docs | Contracts, checkpoint | Integrate trainer/shared and T1 content after verify and independent review |
+| trainer/shared | cc96c6e (WIP) | Lead hooks: `scripts/trainer/sample.mjs` (1 GB Lichess sample), `scripts/trainer/engine.mjs` (parallel depth-20 cache), `board.hint()`, optional `Engine` strength, `src/trainer/play.ts`, popup `#trainer`, fair-play unit test. Typecheck and fair-play test pass | Full verify through the lock, independent review, merge into trainer/main |
+| trainer/content | cc96c6e (merged shared) | Rebuild from zero | Alapin PGN, compiler, validator, engine cache, coverage report |
+| trainer/logic | 59acfef + merge 1e5c7fe | Graph, weighted picks, SM-2 scheduler, local history, 9 unit tests | Editor overlays, RAV PGN round trip, T5 tests |
+| trainer/ui | cc96c6e (merged shared) | Not started | trainer.html, home, Drill (T2) |
+| trainer/games | 9f286c0 + merge 067926f | Pure matching, coverage, deviation grouping, due lists, 6 tests | Archive snapshots, report UI, matchGame for the review link |
+| trainer/review | none (read-only) | Not started this session | Reproduce each milestone candidate |
+| trainer/chess | none (read-only) | Not started this session | Review the Alapin pack when the validator passes |
 
-Use separate sibling worktrees trainer-<role>. Run npm ci in a new checkout. Serialize engine work, browser tests and verification with node scripts/heavy.mjs "agent and task" -- npm run verify. Only integrate verified candidates with independent review. Release steps are in T7.
+## Sample
 
-## T0 complete
+`node scripts/heavy.mjs "lead: sample" -- node --max-old-space-size=6144 scripts/trainer/sample.mjs` downloads the first 1,000,000,000 bytes of `lichess_db_standard_rated_2026-11.pgn.zst` to `.trainer-data/` (ignored), keeps rated blitz and rapid games with both players 1400 to 2000 (about 1 million games), and writes `scripts/trainer/sample.json` (ignored) and `scripts/trainer/sample-meta.json`. A partial download resumes. Copy `sample.json` into other worktrees; never commit it.
 
-Contracts e992428 and the current checkpoint on trainer/main. Typecheck, 228 units, build and 29 browser tests passed through the shared lock. Independent reviewer approved setup and reproduced the archive interception race and retry. Trainer branches started at e992428. Games has already pushed scoring tests at 526dcf2. The lead is staging backward-compatible popup and board hooks on trainer/shared. The content worktree has an ignored Lichess sample and an ongoing depth-20 engine run for 79 Alapin cards. Next, finish T1 validator, independent chess review and T1 integration verification. The sample can be recreated with node scripts/trainer/sample.mjs through the lock.
+Use separate sibling worktrees trainer-<role>. Serialize engine work, browser tests and verification with `node scripts/heavy.mjs "agent and task" -- <command>`. Only integrate verified candidates with independent review. Release steps are in T7.

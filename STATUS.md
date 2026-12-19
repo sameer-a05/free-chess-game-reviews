@@ -1,4 +1,4 @@
-> **Opening Trainer in development on trainer/main.** Five planned repertoires include a beginner Caro-Kann for Black against 1.e4. The [trainer checkpoint](docs/CHECKPOINT-TRAINER.md) tracks development. The downloadable 1.3.0 build below predates the trainer.
+> **Opening Trainer in development on trainer/main.** Five repertoires are planned, including a Caro-Kann for Black against 1.e4. Session 2 (18 Dec 2026) resumed on a new machine: the previous session's unpushed content and UI work was not on this computer, so it is being rebuilt from the pushed branches with a much larger popularity sample (about 1 million Lichess games instead of 14,736). The [trainer checkpoint](docs/CHECKPOINT-TRAINER.md) tracks every branch. The downloadable 1.3.0 build below predates the trainer.
 
 > **1.4 in progress, paused.** Sound is merged into `main`; the other work in progress is on three branches and isn't merged yet. See [the checkpoint](docs/CHECKPOINT-1.4.md). The release below is still the current one.
 
