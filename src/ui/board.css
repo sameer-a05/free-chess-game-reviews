@@ -9,6 +9,10 @@
 .cg-wrap cg-board square.last-move {
   background: #ffdf5188;
 }
+.cg-wrap cg-board square.hint {
+  box-shadow: inset 0 0 0 4px #f6ad19;
+  background: #f6ad1933;
+}
 .cg-wrap cg-board square.check {
   background: radial-gradient(#ef475b 15%, #fa586999 55%, transparent 73%);
 }
