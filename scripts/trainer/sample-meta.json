@@ -11,9 +11,10 @@
   },
   "maxPly": 32,
   "expandAfter": 6,
+  "note": "Counts are games that continued from a position after the move trie expanded it; each path into a position drops its first expandAfter-1 games, so totals are slightly below games reached. Shares are unbiased.",
   "minGamesPerPosition": 5,
   "gamesRead": 3047489,
   "gamesKept": 965643,
-  "positions": 35314,
+  "positions": 36665,
   "startPositionGames": 965643
 }

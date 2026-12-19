@@ -1,0 +1,2 @@
+# Compiled packs are compared byte for byte by the validator; keep LF everywhere.
+* text eol=lf

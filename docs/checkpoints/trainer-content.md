@@ -1,0 +1,32 @@
+# trainer/content checkpoint
+
+Owner: content agent. Worktree `~/Desktop/free-chess-review-worktrees/trainer-content` (was `C:\Users\sameer\Downloads\trainer-content`), branch `trainer/content`. The lead folds this note into `docs/CHECKPOINT-TRAINER.md`. Last code commit: see git log (plan fix after f080355).
+
+## State (T1)
+
+- **Done**
+  - Compiler `scripts/trainer/build.mjs` (PGN convention documented at the top: `[PackId]`, `[PackName]`, `[PackColor]`, `[Scope]`, idea comments after owner moves, `{Plan: ...}`, `[%tag main|sideline|trap]`, `[%inactive]`). Deterministic, one node per line, LF only (`src/trainer/repertoires/.gitattributes`).
+  - Validator `scripts/trainer/validate.mjs`: offline by default (committed files only), `--refresh` (popularity from `scripts/trainer/sample.json`, then rebuilds the JSON), `--engine` (fills depth-20 records through `engine.mjs` and prunes records for moves no longer in the pack; run through the lock), `--pack <id>`, `--verbose`. Checks legality, engine records (fail closed, stale exceptions fail), the Session 2 coverage rule, one active owner move, main-line continuity (a main line always ends at a plan), ideas and plans, and that the committed JSON equals the PGN build.
+  - Unit tests `tests/trainer/` (25 tests, 2 files, all pass).
+  - Alapin pack `src/trainer/repertoires/alapin.{pgn,json,popularity.json,engine.json}`: chess reviewer findings 1-12 fixed (b101f9b text fixes, f080355 coverage/depth), popularity refreshed from the rebuilt sample (merge of trainer/shared f9e16ae), passes offline and with fresh depth-20 records, no exceptions.
+- **Half-finished**: nothing. Chess reviewer signed off on 8c802c7 with one plan should-fix (4...Qa5 5.Be3), now done.
+- **Next step**: lead stages trainer/content (Alapin) with trainer/main; then T3 packs (vienna, fantasy) with the same pipeline.
+
+Engine run: `node scripts/heavy.mjs "content: alapin engine" -- node scripts/trainer/validate.mjs --pack alapin --engine` (about 4 minutes for 256 moves from empty, seconds when cached).
+
+## Alapin numbers
+
+- 537 positions, 275 cards (= 275 owner moves, no stored alternatives), max depth 27 plies.
+- Sample: 965,643 games, 36,665 positions (rebuilt with glyph stripping); 1.e4 c5 2.c3 = 7,507 games.
+- Coverage: 122 expanded opponent positions. 26 have at least 200 games and all pass (lowest 90.5%, after 2...Nc6 3.d4 e6 4.Nf3). 33 low data (every reply with at least 5% included), 63 no data, 139 leaves (none with 200 or more games).
+- The rebuilt sample changed one status: 2...e6 3.d4 cxd4 4.cxd4 Nf6 5.Nc3 (32 games) needed ...Nc6 (12.5%) and ...d6 (6.3%); both added (5...Nc6 6.d5; 5...d6 transposes to the 2...d6 lines).
+- Main lines (tag main), one per Black second move: 2...d5 (14 moves, IQP), 2...Nf6 (13), 2...e6 French Advance (11), 2...d6 (13), 2...Nc6 via 4...d5 exd5 (12), 2...e5 (10), 2...g6 (transposes to the 2...d6 main line).
+- Traps tagged: 2...Nc6 3.d4 cxd4 4.cxd4 g6 5.d5 Ne5 6.f4; the 2...d6 main line 11...Nb4 12.a3; 7...Bxf3 8.Bxf3 Qxd4 9.Bxc6+ (2...d5 / 2...Nc6 IQP lines).
+
+## Chess review fixes (Session 3)
+
+- 4...g6 5.Nf3 Bg7: 6.dxc5 replaced by 6.Be2 (depth 20: 21 cp behind Na3); the position after 6.Be2 has no sample data, so it stays a leaf.
+- 8.Bxf3 (after 7...Bxf3): idea says the bishop hits the queen and ...Qxd4 runs into Bxc6+; new trap line. The reviewer's suggested plan said Bxc6+ "opens the d-file"; the d-file was already open, Bxc6+ removes the knight that guards d4, so the wording was corrected.
+- 7.Be3 plan (after 6...O-O-O): the c-file does not open after dxc5 (White's c3 pawn stays); the plan now says b4 and b5 can open the b- and c-files toward the king.
+- Text fixes for 12.b4 / 13.Bxc4 plan (Qa4 hits a6, verified), 5.Bxd7+, 5.dxe5, 7.d5 (2...Nc6 ...6...a6), 10.Bb5+, 13.Bc5, 7.dxc5.
+- New: 2...Nf6 3.e5 Nd5 4.d4 d6 5.Nf3 (...Nc6 6.Bc4, ...cxd4 6.cxd4, ...dxe5 6.dxe5, ...e6 transposes, ...Bg4 6.Qb3); 7...e6 transposition in the 2...Nf6 main line; one more move after 2...e6 3.d4 a6 4.Bd3 (...d5, ...cxd4, ...Nc6, ...Nf6), 2...d6 3.d4 Nf6 4.Bd3 (...cxd4, ...e6, ...g6, ...b6: every reply in the 11-game sample) and 2...g6 3.d4 Bg7 4.dxc5 (...Qa5, ...Qc7, ...Na6, ...Nf6). After the chess reviewer's sign-off, the 4...Qa5 5.Be3 plan now leads with e5 against ...Nf6 (...Nd5 and ...Ng4 drop the knight to the queen on d1; checked with chess.js). Positions with no sample data were filled by engine judgment.
