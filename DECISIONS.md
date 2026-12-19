@@ -100,3 +100,7 @@
 - T0 starts from 2df98ad with the merged move sounds. All paused work stays separate. The owner delegated the choice of a fifth pack. Add Black Caro-Kann after the core four to cover 1.e4 and teach the same center from both sides.
 - Schedule by the first four position fields. Use a simple SM-2 style interval increase with a short retry on a lapse. It works offline and the next due time can be explained directly from each answer. Replacing the target move invalidates its old schedule.
 - Count six full moves for report coverage. The study page accepts only legal paths in a local repertoire and never accepts a live board or an arbitrary position in a URL.
+
+### T0 verification
+
+A new extension tab can start a request before Playwright attaches the archive fixture. The test browser blocks outside traffic. The manual lookup test now retries only if the tab reported a failed fetch and the fixture observed zero archive requests. It still requires the expected player and exactly one intercepted archive call. The independent reviewer reproduced this case. No change to live or automatic review behavior.

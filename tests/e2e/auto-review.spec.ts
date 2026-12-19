@@ -118,7 +118,13 @@ test('turning auto-review off stops automatic lookups and preserves the one-clic
   const opening = context.waitForEvent('page')
   await button.click()
   const review = await opening
-  await expect(review.locator('#Black strong')).toHaveText('Goi_Manne')
+  // A newly opened extension tab can query the archive before Playwright
+  // attaches its route. Only recover a blocked request that missed the fixture.
+  const black = review.locator('#Black strong')
+  const blocked = review.getByRole('alert').filter({ hasText: 'Failed to fetch' })
+  await expect(black.or(blocked)).toBeVisible()
+  if (calls.length === 0 && await blocked.isVisible()) await review.locator('#retry').click()
+  await expect(black).toHaveText('Goi_Manne')
   expect(calls).toHaveLength(1)
 })
 
