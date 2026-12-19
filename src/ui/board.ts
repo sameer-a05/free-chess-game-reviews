@@ -55,6 +55,7 @@ export function createBoard(root: HTMLElement, black: boolean, play: (uci: strin
       turnColor,
       check: chess.isCheck(),
       lastMove: played ? squares(played) : undefined,
+      highlight: { custom: new Map() },
       movable: {
         color: ended ? undefined : turnColor,
         dests,
@@ -109,9 +110,14 @@ export function createBoard(root: HTMLElement, black: boolean, play: (uci: strin
       marker.innerHTML = badge(label)
     }
   }
+  /** A non-arrow marker on one square (the trainer's first hint). show() clears it. */
+  function hint(square?: string) {
+    api.set({ highlight: { custom: new Map(square ? [[square as Key, 'hint']] : []) } })
+  }
   return {
     show,
     annotate,
+    hint,
     flip: api.toggleOrientation,
     destroy() {
       revision++

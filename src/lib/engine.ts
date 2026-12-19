@@ -33,6 +33,9 @@ function parseInfo(message: string): Line | undefined {
   }
 }
 
+/** Optional playing strength for a sparring engine. Analysis engines never set it. */
+export type Strength = { skill?: number; elo?: number }
+
 /** One UCI session per engine, with one active search at a time. */
 export class Engine {
   private readonly started = performance.now()
@@ -47,6 +50,7 @@ export class Engine {
     private variations = MULTIPV,
     private threaded = false,
     private hashMb = HASH_MB,
+    private strength?: Strength,
   ) {
     this.worker = new Worker(
       browser.runtime.getURL(
@@ -93,6 +97,12 @@ export class Engine {
       if (this.threaded) this.worker.postMessage('setoption name Threads value ' + ENGINE_THREADS)
       this.worker.postMessage('setoption name Hash value ' + this.hashMb)
       this.worker.postMessage('setoption name MultiPV value ' + this.variations)
+      if (this.strength?.skill !== undefined)
+        this.worker.postMessage('setoption name Skill Level value ' + this.strength.skill)
+      if (this.strength?.elo !== undefined) {
+        this.worker.postMessage('setoption name UCI_LimitStrength value true')
+        this.worker.postMessage('setoption name UCI_Elo value ' + this.strength.elo)
+      }
       this.worker.postMessage('isready')
     } else if (this.stage === 'ready' && message === 'readyok') {
       clearTimeout(this.timer)
@@ -119,12 +129,15 @@ export class Engine {
         clearTimeout(this.timer)
         const job = this.queue.shift()!
         const bestMoveUci = message.split(/\s+/)[1]!
-        if (!this.latest || this.latest.depth !== job.depth || this.latest.pv[0] !== bestMoveUci) {
+        // A limited-strength engine may deliberately play a move other than its main line.
+        const limited = this.strength?.skill !== undefined || this.strength?.elo !== undefined
+        if (!this.latest || this.latest.depth !== job.depth || (!limited && this.latest.pv[0] !== bestMoveUci)) {
           job.reject(new Error('Stockfish did not return a complete search at depth ' + job.depth + '.'))
         } else {
           console.debug('Stockfish reached depth', this.latest.depth)
           job.resolve({
             ...this.latest,
+            ...(limited && this.latest.pv[0] !== bestMoveUci && { pv: [bestMoveUci] }),
             bestMoveUci,
             ...(this.runnerUp?.depth === job.depth && { second: this.runnerUp }),
           })

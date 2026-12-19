@@ -79,6 +79,10 @@ SOFTWARE.
 
 [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings/tree/48a8c0e733facfdc9a3723fe882e51ec28014074) is dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The five CC0 tables contain 3,865 named lines. This package includes all 3,865 named positions and 4,117 unnamed intermediate positions, keyed by the first four FEN fields using chess.js. Run `node scripts/openings.mjs PATH_TO_TSV_DIRECTORY` to regenerate it.
 
+## Opening Trainer popularity data
+
+The opponent-reply weights in `src/trainer/repertoires/*.popularity.json` and the `weight` of each opponent move in the compiled packs are counts derived from the [Lichess open database](https://database.lichess.org/) (November 2026 standard rated games, the first 1 GB of `lichess_db_standard_rated_2026-11.pgn.zst`; rated blitz and rapid games where both players are rated 1400 to 2000). The database is released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Only aggregate move counts are bundled, never games or player names. `node scripts/trainer/sample.mjs` downloads the same bytes and rebuilds the counts; the download stays out of Git. That script decompresses with [fzstd 0.1.1](https://github.com/101arrowz/fzstd) (MIT) at build time only; fzstd is not part of the extension. The repertoire moves, ideas and plans are original to this project and covered by its GPL version 3 license.
+
 ## Sounds
 
 The seven sounds in `public/sounds/` are original to this project. `scripts/sounds.mjs` synthesizes them from decaying sine resonances and seeded, filtered noise, so `node scripts/sounds.mjs` regenerates the same files. No recordings, samples or third-party sound sets are used, and nothing is copied from or modeled on another site's audio files. They are part of Free Chess Review and covered by its GPL version 3 license.
