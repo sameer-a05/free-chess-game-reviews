@@ -6,8 +6,9 @@
 //   await check([{ key, uci }], { depth: 20 })  // fills src/trainer/repertoires/engine.json
 //
 // CLI (always through the shared lock):
-//   node scripts/heavy.mjs "content: engine" -- node scripts/trainer/engine.mjs items.json [--depth 20] [--workers 8]
-//   items.json is an array of { key, uci }; key is the 4-field FEN.
+//   node scripts/heavy.mjs "content: engine" -- node scripts/trainer/engine.mjs items.json [--depth 20] [--workers 8] [--file src/trainer/repertoires/<id>.engine.json]
+//   items.json is an array of { key, uci }; key is the 4-field FEN. Every move must be legal
+//   in its position: an illegal one throws before any search (Stockfish would ignore it).
 //
 // For each item the engine searches the position openly (best move and score) and, if
 // the owner move is different, searches again with `searchmoves <uci>`. Scores are in
@@ -19,6 +20,7 @@ import { existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { Chess } from 'chess.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 export const CACHE = join(ROOT, 'src/trainer/repertoires/engine.json')
@@ -113,6 +115,16 @@ class Uci {
   }
 }
 
+/** Throws unless `uci` is a legal move in the position `key` (4-field FEN). */
+export function assertLegal(key, uci) {
+  let ok = false
+  try {
+    const board = new Chess(`${key} 0 1`)
+    ok = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] })?.lan === uci
+  } catch {}
+  if (!ok) throw new Error(`illegal move ${uci} in ${key}`)
+}
+
 /** Fills the cache for every { key, uci } missing at the requested depth. Returns the cache. */
 export async function check(items, { depth = 20, workers, file = CACHE, log = console.error } = {}) {
   const cache = readCache(file)
@@ -122,6 +134,7 @@ export async function check(items, { depth = 20, workers, file = CACHE, log = co
     const k = cacheKey(key, uci)
     if (seen.has(k)) continue
     seen.add(k)
+    assertLegal(key, uci)
     const hit = cache[k]
     if (hit && hit.depth >= depth && hit.engine === ENGINE_NAME) continue
     todo.push({ key, uci, k })
@@ -133,15 +146,17 @@ export async function check(items, { depth = 20, workers, file = CACHE, log = co
   let done = 0
   let dirty = 0
   const t0 = Date.now()
+  let failed = false
   const run = async () => {
     const e = new Uci()
-    await e.init()
     try {
-      while (next < todo.length) {
+      await e.init()
+      while (!failed && next < todo.length) {
         const item = todo[next++]
         const fen = `${item.key} 0 1`
         const open = await e.search(fen, depth)
         const forced = open.best === item.uci ? open : await e.search(fen, depth, item.uci)
+        if (failed) break
         cache[item.k] = { engine: ENGINE_NAME, depth, best: open.best, bestCp: open.cp, moveCp: forced.cp }
         done++
         if (++dirty >= 10) {
@@ -153,6 +168,9 @@ export async function check(items, { depth = 20, workers, file = CACHE, log = co
           log(`[engine] ${done}/${todo.length} (${rate.toFixed(1)} s each across engines, ~${(((todo.length - done) * rate) / 60).toFixed(1)} min left)`)
         }
       }
+    } catch (err) {
+      failed = true
+      throw err
     } finally {
       e.quit()
     }
@@ -165,17 +183,19 @@ export async function check(items, { depth = 20, workers, file = CACHE, log = co
   return cache
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2)
   const opt = (name, d) => {
     const i = args.indexOf(name)
     return i >= 0 ? Number(args[i + 1]) : d
   }
-  const file = args.find((a) => !a.startsWith('--') && !/^\d+$/.test(a))
+  const fi = args.indexOf('--file')
+  const out = fi >= 0 ? resolve(args[fi + 1]) : CACHE
+  const file = args.find((a, i) => !a.startsWith('--') && !/^\d+$/.test(a) && args[i - 1] !== '--file')
   if (!file) {
-    console.error('usage: node scripts/trainer/engine.mjs items.json [--depth 20] [--workers 8]')
+    console.error('usage: node scripts/trainer/engine.mjs items.json [--depth 20] [--workers 8] [--file <cache.json>]')
     process.exit(2)
   }
   const items = JSON.parse(readFileSync(file, 'utf8'))
-  await check(items, { depth: opt('--depth', 20), workers: opt('--workers', undefined) })
+  await check(items, { depth: opt('--depth', 20), workers: opt('--workers', undefined), file: out })
 }

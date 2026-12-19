@@ -8,7 +8,8 @@
  * mark stored alternatives and switched-off lines. A position reached again by transposition is
  * written out only the first time.
  *
- * Import reads one or more games (no custom start positions), checks every move with chess.js,
+ * Import reads one or more games (no custom start positions; a FEN tag equal to the standard
+ * start is accepted), checks every move with chess.js,
  * and merges them into the pack: new moves are added, an owner move played as a main
  * continuation (not as a variation, not marked inactive) becomes the active move there, and
  * comments replace ideas and plans. Two different active owner moves for one position, an
@@ -169,7 +170,8 @@ export function parsePgn(text: string): ParsedPgn {
     if (tag !== undefined) {
       if (inGame && stack[0]!.last) finish()
       const v = value!.replace(/\\(.)/g, '$1')
-      if (tag === 'FEN' || (tag === 'SetUp' && v === '1')) custom = true
+      // [SetUp "1"] is harmless with a FEN of the standard start; any other FEN is refused.
+      if (tag === 'FEN') custom = key(v) !== ROOT
       if (tag === 'FCRPack') result.pack = v
       continue
     }
@@ -269,7 +271,13 @@ export function mergePgn(pack: Pack, pgn: string): Pack {
         throw new Error(`Two different repertoire moves for one position: ${a} and ${b}.`)
       }
       if (!main.length) {
-        throw new Error(`Every move at ${describe(list[0]!.ply, list[0]!.san)} is marked inactive.`)
+        const open = list.find((m) => !m.inactive)
+        if (!open) {
+          throw new Error(`Every move at ${describe(list[0]!.ply, list[0]!.san)} is marked inactive.`)
+        }
+        throw new Error(
+          `No repertoire move is given at ${describe(open.ply, open.san)}: it appears only as a variation.`,
+        )
       }
       chosen = main[0]
     }

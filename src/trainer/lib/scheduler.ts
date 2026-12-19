@@ -15,8 +15,12 @@
  * - Stale-review guard: a card stores the move it was learned for. If the owner edits the
  *   repertoire so the position expects a different move, the old schedule no longer matches:
  *   it is not due, not learned, and the next answer starts a fresh card.
+ * - A real-game departure (dueToday) at an existing card makes it due now and resets its streak
+ *   (lapses and ease stay), so the next correct answer schedules 1 day, then 6, then x ease.
  * - History lives in chrome.storage.local under `trainer.history.v1`, bounded to the last 500
- *   answers and 2000 game ids, and every read-modify-write runs under a Web Lock.
+ *   answers, 2000 game ids and 5000 cards, and every read-modify-write runs under a Web Lock.
+ *   Over the card cap, cards that are not due go first, least recently reviewed first (last
+ *   review = due - interval); cards written by the current call are always kept.
  */
 import type { CardState, History, Line, Options, Pack } from '../types'
 import { candidates, key, targets, type Candidate } from './graph'
@@ -32,6 +36,7 @@ export const MIN_EASE = 1.3
 export const MAX_DAYS = 180
 export const MAX_ATTEMPTS = 500
 export const MAX_GAMES = 2000
+export const MAX_CARDS = 5000
 /** Accuracy covers this many recent answers in the pack. */
 export const RECENT = 50
 
@@ -72,6 +77,20 @@ function normalizeHistory(value: unknown): History {
   }
 }
 
+/** Drops cards beyond `max`: not-due cards first, least recently reviewed first. Cards in
+ * `keep` are never dropped. Mutates and returns `history`. */
+export function pruneCards(history: History, now: number, keep: Set<string>, max = MAX_CARDS) {
+  const excess = Object.keys(history.cards).length - max
+  if (excess <= 0) return history
+  const due = (card: CardState) => (card.due <= now ? 1 : 0)
+  const drop = Object.entries(history.cards)
+    .filter(([pos]) => !keep.has(pos))
+    .sort(([, a], [, b]) => due(a) - due(b) || a.due - a.interval - (b.due - b.interval))
+    .slice(0, excess)
+  for (const [pos] of drop) delete history.cards[pos]
+  return history
+}
+
 export async function loadHistory(): Promise<History> {
   return normalizeHistory((await browser.storage.local.get(HISTORY_KEY))[HISTORY_KEY])
 }
@@ -85,6 +104,7 @@ export function record(fen: string, uci: string, correct: boolean): Promise<Hist
     history.cards[pos] = schedule(history.cards[pos], uci, correct, at)
     history.attempts.push({ key: pos, uci, correct, at })
     history.attempts = history.attempts.slice(-MAX_ATTEMPTS)
+    pruneCards(history, at, new Set([pos]))
     await browser.storage.local.set({ [HISTORY_KEY]: history })
     return history
   })
@@ -100,20 +120,24 @@ export async function dueToday(items: { key: string; uci: string; id: string }[]
     const seen = new Set(history.seen)
     const now = Date.now()
     let changed = false
+    const touched = new Set<string>()
     for (const item of items) {
       if (before.has(item.id)) continue
       seen.add(item.id)
       changed = true
       const pos = key(item.key)
       const old = history.cards[pos]
-      // A real-game deviation is a request to practice, not a failed drill.
+      touched.add(pos)
+      // A real-game deviation is a request to practice, not a failed drill: due now and the
+      // streak starts over, but lapses (and so ease) are untouched.
       history.cards[pos] =
         old?.uci === item.uci
-          ? { ...old, due: Math.min(now, old.due) }
+          ? { ...old, due: Math.min(now, old.due), streak: 0 }
           : { uci: item.uci, due: now, streak: 0, lapses: 0, interval: 0 }
     }
     if (changed) {
       history.seen = [...seen].slice(-MAX_GAMES)
+      pruneCards(history, now, touched)
       await browser.storage.local.set({ [HISTORY_KEY]: history })
     }
   })

@@ -155,7 +155,11 @@ it('rejects invalid imports without storing anything', async () => {
   const loopy = fixture()
   add(loopy, 'Nf3 Nf6')
   expect(() => mergePgn(loopy, '1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 *')).toThrow('loops back')
-  await reject('1. e4 c5 2. c3 {[%fcr inactive]} *', 'marked inactive')
+  await reject('1. e4 c5 2. c3 {[%fcr inactive]} *', 'Every move at 2.c3 is marked inactive.')
+  await reject(
+    '1. e4 c5 2. c3 {[%fcr inactive]} (2. Nf3) *',
+    'No repertoire move is given at 2.Nf3: it appears only as a variation.',
+  )
   expect(storage.local.set).not.toHaveBeenCalled()
   expect(walk(base, uci('e4 c5 c3'))).toBeDefined()
 })
@@ -172,4 +176,16 @@ it('parses comments, escapes and variations into positions', () => {
   const reply = [...parsed.nodes.values()][1]!.get('c7c5')!
   expect(reply.idea).toBeUndefined()
   expect(reply.ply).toBe(1)
+})
+
+it('accepts a SetUp tag whose FEN is the standard start position', () => {
+  const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+  const parsed = parsePgn(`[SetUp "1"]\n[FEN "${start}"]\n\n1. e4 c5 *`)
+  expect(parsed.nodes.get(ROOT)?.get('e2e4')?.main).toBe(true)
+  expect(parsePgn('[SetUp "1"]\n\n1. e4 *').nodes.size).toBe(1)
+  expect(() => parsePgn(`[FEN "${start.replace('KQkq', 'Kk')}"]\n\n1. e4 *`)).toThrow('standard position')
+  // A later game's custom FEN is still refused.
+  expect(() => parsePgn(`[FEN "${start}"]\n\n1. e4 *\n\n[FEN "8/8/8/8/8/8/8/K6k w - - 0 1"]\n\n1. Kb2 *`)).toThrow(
+    'standard position',
+  )
 })

@@ -1,6 +1,6 @@
 # Checkpoint: trainer/logic
 
-Last code commit: 0e838f4 (run `git log -1 origin/trainer/logic` for this note's own commit).
+Last code commit: 03c94c9 (run `git log -1 origin/trainer/logic` for this note's own commit).
 
 ## Done
 
@@ -67,11 +67,40 @@ overlay.ts: `Overlay` type, `OVERLAY_PREFIX`, `ADDED_SHARE`, `emptyOverlay`, `is
 
 pgn.ts: `parsePgn(text)`, `mergePgn(pack, pgn)`, types `ParsedPgn`, `PgnMove`.
 
+## Review fixes (03c94c9, after merging trainer/main with trainer/shared)
+
+All six findings of the independent review are fixed, with tests:
+
+1. graph.ts `candidates`: a position where no move survives the filters (every move switched
+   off or inactive, or under mainOnly no main reply) now ends its line as a leaf instead of
+   dropping it, so `toggleLine(..., false)` removes only what lies beyond the edge. The owner
+   card before it stays in candidates, lines, cards, progress and pathTo. Under mainOnly a main
+   owner move whose replies are all non-main also ends there (previously the whole main line,
+   including its owner cards, vanished). Lines with an empty path are no longer returned.
+   Weights still sum to 1.
+2. scheduler.ts `dueToday`: at an existing card, due = min(now, due) and streak = 0 (lapses
+   and ease untouched), so the next correct answer schedules 1, then 6 days, then x ease.
+3. overlay.ts `applyOverlay`: an added edge is skipped when its target reaches the current
+   position through stored edges (`reaches`), not only when it is on the current DFS path.
+4. pgn.ts: `[SetUp "1"]` with a FEN whose key is the standard start is accepted; any other FEN
+   is refused as before.
+5. pgn.ts: when no move at an owner position is a main continuation but some are not marked
+   inactive, the error reads "No repertoire move is given at 2.Nf3: it appears only as a
+   variation." The "Every move at X is marked inactive." wording stays when all are marked.
+6. scheduler.ts: `History.cards` is capped at `MAX_CARDS` = 5000 by `pruneCards` in `record`
+   and `dueToday`: not-due cards first, least recently reviewed first (due - interval); cards
+   written by the current call are kept. New exports: `MAX_CARDS`, `pruneCards`.
+
+Tests: 41 in the logic suites (graph 6, scheduler 13, editor 12, pgn 8, fair-play 2); full
+`npx vitest run` 269 passed; `npx tsc --noEmit` clean. Full verify not run by this role (the
+lead verifies the staged merge).
+
 ## Half-finished
 
 Nothing.
 
 ## Next step
 
-Wait for integration feedback from UI and games. If the lead wants an `Overlay` type or an
+Lead: stage trainer/logic onto trainer/main, verify, independent re-review of 03c94c9, merge.
+Then wait for integration feedback from UI and games. If the lead wants an `Overlay` type or an
 "added" flag on `Edge` in types.ts, move it there and re-export.
