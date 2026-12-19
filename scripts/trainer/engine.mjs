@@ -120,7 +120,7 @@ export function assertLegal(key, uci) {
   let ok = false
   try {
     const board = new Chess(`${key} 0 1`)
-    ok = !!board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] })
+    ok = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] })?.lan === uci
   } catch {}
   if (!ok) throw new Error(`illegal move ${uci} in ${key}`)
 }
