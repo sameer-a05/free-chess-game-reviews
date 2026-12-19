@@ -1,0 +1,41 @@
+# Checkpoint: trainer UI (branch trainer/ui)
+
+Owner: Trainer UI agent. Files: `src/entrypoints/trainer/`, `src/trainer/ui/`, `tests/e2e/trainer*.spec.ts` (not trainer-games, trainer-play, trainer-fair), `tests/e2e/trainer-helpers.ts`, `docs/screenshots/trainer-*.png`.
+
+## State
+
+- Last code commit: see `git log -1 -- src/trainer/ui src/entrypoints/trainer` on trainer/ui (T5: editor; T4 was 62b4144, T2 974d29b).
+- Merged in: origin/trainer/main, trainer/shared (c204244, exports `notation`), origin/trainer/logic (f5d2dbe, full API incl. editor), origin/trainer/games (mountReport, mounted on Home).
+- Screenshots are written only with `TRAINER_SCREENSHOTS=1` (helper `shot` in `tests/e2e/trainer-helpers.ts`).
+
+## Done (T2)
+
+- `trainer.html` (WXT entrypoint `src/entrypoints/trainer/`), dark theme with the review page palette, header with brand, link back to `review.html`, sound mute/volume.
+- Home: one card per pack (side, name, positions, due, % learned, accuracy, a learned meter), Learn / Drill / Play it out, **Drill everything due**, Repertoire report slot (mounts `mountReport` from `src/trainer/games/index.ts` when that file exists in the build, found with `import.meta.glob`; otherwise a placeholder). "No repertoires yet" when no pack is built.
+- Drill: `pickLine` (due first by default), opponent replies auto-played with sounds, correct move = sound + check + idea, wrong move = illegal sound, piece goes back, "Not your repertoire move", the move and its idea, `record(..., false)`; Hint 1 = `board.hint(from)`, Hint 2 = shows the move (a lapse is recorded on the first hint); Skip plays the move (lapse); line end shows the leaf plan, Next line (Space), Play it out button (goes to mode=play). One record per card per line.
+- Drawer: options (due first, main lines only, include rare sidelines, pack or all; saved under `trainer.ui.v1`) and a compact tree of the active pack (click a move to drill lines through it).
+- Deep links `?pack&path&mode`, every UCI segment checked against the pack edges (`walk`), no FEN accepted. Bad links fall back to Home with a notice.
+- Keyboard: Escape = Home, Space = Next line, H = Hint.
+- Test fixture (`src/trainer/ui/fixture.ts`): loaded only when no pack is built AND `trainer.fixture.v1` is true in storage (only the e2e tests set it).
+- e2e `tests/e2e/trainer.spec.ts` (9 tests, all pass): home, correct move, wrong move, hints, line end + plan + Space, progress across reload, deep links, Escape + 1920 layout, 1280 fit. Tests derive expected moves from the built pack JSON (or the fixture), so they keep working once alapin.json lands.
+- Screenshots: `docs/screenshots/trainer-{home,drill}-{1280,1920}.png`, `trainer-drill-end-1280.png`.
+
+## Done (T4)
+
+- Learn (`src/trainer/ui/learn.ts`): picks the first line with an unlearned card (or lines through a deep-link path, starting at that position), steps with ←/→/Home/End or the buttons, green arrow plus idea for each owner move (Learn only), opponent moves show their sample share, the owner may play the arrowed move on the board; at the end the plan, then **Play it back** (no arrows, trainer plays replies, wrong move corrected with a hint marker, Hint button) which records answers (`record`); Next line (Space).
+- Play it out (`src/trainer/ui/playout.ts`): from the path (or the end of a main line from Home, or the drill's line end), strength picker over `LEVELS` (saved in `trainer.ui.v1` as `level`), `playReply` with an AbortController, Stop and review any time (also while Stockfish thinks), `gradePlay` list with grade and best move, Restart, tree drawer to pick another start.
+- e2e: `tests/e2e/trainer-learn.spec.ts` (3) and `tests/e2e/trainer-playout.spec.ts` (3, records worker `postMessage` to check `UCI_LimitStrength` / `UCI_Elo` / depth for the chosen level). With trainer.spec.ts: 15 passed.
+
+## Done (T5)
+
+- Editor (`src/trainer/ui/editor.ts`, `?mode=edit`, reachable from each Home card's "Edit repertoire" and the report's edit links): navigates every stored edge (inactive and switched-off too), lists the moves at the position with their state (your move, stored alternative, share of games, off); **Use this move** (`edit`), playing a new owner move makes it active and runs `checkMove` (warning above 0.5 pawns, never blocks; the old move stays as a stored alternative), playing a new opponent move adds the reply, **Turn off / Turn on** (`toggleLine`), **Export PGN** (dialog with text, copy, download), **Import PGN** (dialog, readable errors, nothing stored on failure), **Reset** with a confirm dialog (`resetPack`, then reload the bundled pack). ←/→ step, Escape Home.
+- `data.ts` calls `lib.loadPacks` directly; `app.ts` `open()` replaces the page's copy of a pack with the one passed in (report edits), so links into new moves validate.
+- e2e `tests/e2e/trainer-editor.spec.ts` (5): alternative, engine warning, add reply + toggle (+ Home total drops, deep link through an off edge), PGN round trip + reset + bad PGN, bad edit link. All trainer specs: 20 passed. `npx vitest run tests/trainer`: 50 passed.
+
+## Half-finished / waiting on others
+
+- Screenshots in docs/screenshots still show the test fixture; retake with TRAINER_SCREENSHOTS=1 once alapin.json is in the build.
+
+## Next step
+
+T7 polish: narrow layouts (< 900 px stacks; check 390 px and 768 px), an aria pass (live regions, labels on tree and choice rows, focus after route changes), keyboard (Tab order, focus return after dialogs), `prefers-reduced-motion` (opponent reply delay and board animation already follow it), then retake screenshots with the Alapin pack.
