@@ -22,6 +22,8 @@ application of junk overlays, concurrent edits, PGN round trip (White and Black)
 ordinary PGN, rejected imports, the stale-review guard and dueToday idempotence.
 `npx tsc --noEmit` is clean.
 
+Full `npm run verify` at f5d2dbe (through heavy.mjs): typecheck, 262 unit tests and build passed; e2e 28/29, with the one failure in `tests/e2e/auto-review.spec.ts:103` (no trainer code involved). That spec then passed 18/18 with `--repeat-each 3`, so it is flaky, not a regression.
+
 ## Behaviour notes for UI and games
 
 - Call `loadPacks(packs)` once at start-up with the bundled packs from `src/trainer/packs.ts`;
