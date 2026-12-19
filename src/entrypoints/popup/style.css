@@ -164,3 +164,13 @@ body {
   border-top: 1px solid var(--line);
   font-weight: 600;
 }
+.primary-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+#trainer {
+  background: #214c40;
+  color: #a7ead6;
+  white-space: nowrap;
+}
