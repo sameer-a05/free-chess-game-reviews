@@ -1,0 +1,85 @@
+// The trainer page: routes between Home and the study modes with ?pack, ?path and ?mode.
+import { NAME } from '../../lib/config'
+import { brand } from '../../ui/shared'
+import { icon } from '../../ui/icons'
+import { preloadSounds } from '../../ui/sound'
+import { connectSoundControls, soundControls } from '../../ui/sound-settings'
+import type { Pack } from '../types'
+import { linkFor, loadPacks, parseLink, type Mode } from './data'
+import { mountDrill } from './drill'
+import { mountHome } from './home'
+import { loadSettings, saveSettings, type Settings } from './settings'
+
+export async function startTrainer(app: HTMLElement) {
+  document.title = 'Opening Trainer · ' + NAME
+  app.innerHTML = `<div class="page">
+    <header class="top">
+      <a class="home-link" href="trainer.html" aria-label="Opening Trainer home">${brand}</a>
+      <span class="title">Opening Trainer</span>
+      <nav class="links" aria-label="Pages"><a href="review.html" id="to-reviews">${icon('graph', 16)}Game reviews</a></nav>
+      ${soundControls()}
+    </header>
+    <main id="view"></main>
+  </div>`
+  connectSoundControls(app)
+  void preloadSounds()
+  const view = app.querySelector<HTMLElement>('#view')!
+  let packs: Pack[] = []
+  let fixture = false
+  try {
+    ;({ packs, fixture } = await loadPacks())
+  } catch {
+    packs = []
+  }
+  let settings: Settings = await loadSettings()
+  let teardown: (() => void) | undefined
+
+  function open(mode: Mode, pack?: Pack, path: string[] = [], due = false) {
+    history.pushState(null, '', linkFor(mode, pack, path, due))
+    route()
+  }
+  function home(notice?: string) {
+    if (location.search) history.pushState(null, '', location.pathname)
+    route(notice)
+  }
+
+  function route(notice?: string) {
+    teardown?.()
+    teardown = undefined
+    window.scrollTo(0, 0)
+    const link = parseLink(location.search, packs)
+    if (!link || 'error' in link || !packs.length) {
+      if (link && location.search) history.replaceState(null, '', location.pathname)
+      void mountHome(view, {
+        packs,
+        fixture,
+        notice: notice ?? (link && 'error' in link ? link.error : undefined),
+        open,
+      })
+      view.querySelector<HTMLElement>('h1')?.focus?.()
+      return
+    }
+    if (link.mode === 'drill') {
+      teardown = mountDrill(view, {
+        packs,
+        pack: link.pack,
+        path: link.path,
+        due: link.due,
+        settings,
+        saveSettings(s) {
+          settings = s
+          void saveSettings(s)
+        },
+        home: () => home(),
+        open,
+      })
+      return
+    }
+    // Learn, Play it out and the editor arrive in the next milestones.
+    history.replaceState(null, '', location.pathname)
+    route('That study mode is coming in the next update.')
+  }
+
+  window.addEventListener('popstate', () => route())
+  route()
+}
