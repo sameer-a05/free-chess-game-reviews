@@ -36,7 +36,7 @@ describe('Practice this line', () => {
     const record = pgn('1.e4 e5 2.Nc3 Nf6 3.Bc4')
     expect(matchGame(record, ' owner ', packs)).toMatchObject({
       title: 'Vienna',
-      message: 'You played 3.Bc4. Your line calls for 3.f4.',
+      message: 'You left your repertoire on move 3 (played 3.Bc4, your line is 3.f4).',
       path: ['e2e4', 'e7e5', 'b1c3', 'g8f6'],
     })
     expect(matchGame(record, '', packs)).toBeUndefined()
@@ -47,18 +47,18 @@ describe('Practice this line', () => {
 
   it('uses Black move numbers and drops the last played move at a leaf', () => {
     expect(matchGame(pgn('1.d4 Nf6 2.Nf3 e6', 'b'), 'Owner', packs)).toMatchObject({
-      message: 'You played 2...e6. Your line calls for 2...g6.',
+      message: 'You left your repertoire on move 2 (played 2...e6, your line is 2...g6).',
       path: ['d2d4', 'g8f6', 'g1f3'],
     })
     const end = matchGame(pgn('1.e4 c5 2.c3 d5 3.exd5 Qxd5 4.d4', 'w'), 'Owner', packs)
     expect(end?.path).toHaveLength(6)
-    expect(end?.message).toContain('through 4.d4')
+    expect(end?.message).toBe('You followed your repertoire to the end of the line on move 4.')
   })
 
   it('detects an opponent deviation, even one that later transposes', () => {
     const result = matchGame(pgn('1.d4 Nf6 2.c4 g6 3.Nf3', 'b'), 'Owner', packs)
-    expect(result?.message).toContain('opponent left the line with 2.c4')
-    expect(result?.path).toEqual(['d2d4'])
+    expect(result?.message).toBe('Your opponent left your repertoire on move 2 (played 2.c4).')
+    expect(result?.path).toEqual(['d2d4', 'g8f6'])
   })
 })
 
@@ -71,7 +71,11 @@ describe('Finished game report', () => {
       game('5', '1.d4 d5', 'b'),
     ]
     const report = reportFor(games, packs)
-    expect(report.coverage).toEqual({ w: { total: 3, covered: 2 }, b: { total: 2, covered: 1 } })
+    // Game 2 ended in book before move 6, which still counts as staying in the repertoire.
+    expect(report.coverage).toEqual({
+      w: { total: 3, covered: 3, early: 0, outside: 0 },
+      b: { total: 2, covered: 1, early: 1, outside: 0 },
+    })
     expect(report.owner).toHaveLength(2)
     expect(report.due.map(({ uci, id }) => [uci, id])).toEqual([['d2c3', '3'], ['g8f6', '5']])
   })
@@ -83,6 +87,11 @@ describe('Finished game report', () => {
       game('6', '1.c4', 'b'),
     ], packs)
     expect(report.gaps.map(d => [d.played.san, d.count])).toEqual([['e6', 2], ['d5', 1], ['c4', 1]])
+    expect(report.gaps[0]?.replies).toEqual({ d2d4: 1 })
+    expect(report.coverage).toEqual({
+      w: { total: 5, covered: 1, early: 1, outside: 3 },
+      b: { total: 1, covered: 0, early: 0, outside: 1 },
+    })
     expect(report.opponents.map(d => d.played.san)).toEqual(['Nf6'])
     expect(report.due).toHaveLength(0)
   })

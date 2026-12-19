@@ -1,0 +1,77 @@
+.games-report {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.games-report .gr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.games-report h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.games-report .gr-muted,
+.games-report .gr-note {
+  color: var(--muted);
+}
+.games-report .gr-status:empty,
+.games-report .gr-meta:empty {
+  display: none;
+}
+.games-report .gr-details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 4px 0;
+}
+.games-report .gr-details[open] {
+  display: grid;
+  gap: 14px;
+}
+.games-report .gr-coverage {
+  border-collapse: collapse;
+  width: 100%;
+}
+.games-report .gr-coverage caption {
+  text-align: left;
+  color: var(--muted);
+  padding-bottom: 4px;
+}
+.games-report .gr-coverage th,
+.games-report .gr-coverage td {
+  text-align: left;
+  padding: 4px 10px 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.games-report .gr-coverage thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.games-report .gr-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+.games-report .gr-list li > * {
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.games-report .gr-list button {
+  padding: 5px 10px;
+}
+.games-report .gr-lichess {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.games-report .gr-lichess input {
+  width: 14em;
+}
