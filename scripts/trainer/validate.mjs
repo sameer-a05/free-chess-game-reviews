@@ -92,7 +92,8 @@ export function validatePack({ id, pgn, json, popularity = {}, engine = {}, exce
   for (const p of built.problems) errors.push(`pgn: ${p}`)
   if (id && built.pack.id !== id) errors.push(`[PackId "${built.pack.id}"] does not match pack ${id}`)
   if (json === undefined) errors.push(`committed JSON is missing; run node scripts/trainer/build.mjs --pack ${id}`)
-  else if (json !== serializePack(built.pack)) errors.push(`committed JSON differs from the PGN build; run node scripts/trainer/build.mjs --pack ${id}`)
+  // Line endings may be CRLF in a Windows checkout; content is what counts.
+  else if (json.replace(/\r\n/g, '\n') !== serializePack(built.pack)) errors.push(`committed JSON differs from the PGN build; run node scripts/trainer/build.mjs --pack ${id}`)
   let pack
   try {
     pack = json === undefined ? built.pack : JSON.parse(json)

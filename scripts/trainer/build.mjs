@@ -164,7 +164,7 @@ export function compile(text, { popularity = {} } = {}) {
   node(START)
   let seq = 0
 
-  const walk = (moves, fen, parentTag, label) => {
+  const walk = (moves, fen, parentTag, trail) => {
     let chess = new Chess(fen)
     let prevTag = parentTag
     for (const mv of moves) {
@@ -173,13 +173,15 @@ export function compile(text, { popularity = {} } = {}) {
       const n = node(key)
       const c = readComments(mv.comments)
       const turn = chess.turn()
-      const where = `${chess.moveNumber()}${turn === 'w' ? '.' : '...'}${mv.san}${label}`
+      const here = `${chess.moveNumber()}${turn === 'w' ? '.' : '...'}${mv.san}`
+      const where = [...trail.slice(-7), here].join(' ')
       for (const p of c.problems) problems.push(`${where}: ${p}`)
       const tag = c.tag || prevTag
       // Alternatives to this move start from the same position; they are compiled after it so
       // the PGN's main move comes first.
+      const trailBefore = trail
       const alternatives = () => {
-        for (const v of mv.vars) walk(v, before, tag === 'main' ? 'sideline' : tag, label)
+        for (const v of mv.vars) walk(v, before, tag === 'main' ? 'sideline' : tag, trailBefore)
       }
       let res
       try {
@@ -217,12 +219,13 @@ export function compile(text, { popularity = {} } = {}) {
         nn.plan = c.plan
       }
       prevTag = tag
+      trail = [...trail, here]
       const after = chess.fen()
       alternatives()
       chess = new Chess(after)
     }
   }
-  walk(line, new Chess().fen(), 'main', '')
+  walk(line, new Chess().fen(), 'main', [])
 
   const out = {}
   for (const key of [...nodes.keys()].sort()) {
