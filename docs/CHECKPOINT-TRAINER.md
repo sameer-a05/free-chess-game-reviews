@@ -6,7 +6,7 @@ Read [the plan](OPENING_TRAINER.md) and [contracts](TRAINER_CONTRACTS.md). Base 
 |---|---|---|---|
 | trainer/main | T0 tip | Contracts and worktrees | Lead supplies sample, engine cache and shared UI hooks, validates Alapin |
 | trainer/content | T0 base | Ready | Alapin PGN, compiler and validator, then other packs |
-| trainer/logic | T0 base | Ready | Graph, scheduling, persistence, editing, PGN tests |
+| trainer/logic | T2 logic tip | Weighted active paths, spaced recall, game departures, local history and 9 unit tests | Add editor overlays, round-trip RAV PGN and T5 tests |
 | trainer/ui | T0 base | Ready | Home and Drill, then Learn, play and editor |
 | trainer/games | T0 base | Ready | Deviation detection, reports and archive tests |
 | trainer/review | T0 base | Read-only | Independently reproduce each milestone and recheck fixes |
