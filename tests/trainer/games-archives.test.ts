@@ -148,6 +148,31 @@ describe('refresh', () => {
     expect(next.snapshot.games.every((g) => g.id.startsWith('lichess:'))).toBe(true)
   })
 
+  it('merges into the snapshot as saved when the archives arrive (another tab may have written)', async () => {
+    const { data } = memoryStorage()
+    data.username = OWNER
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    serve()
+    const served = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation(async (input, init) => {
+      await gate
+      return served(input, init)
+    })
+    const pending = refresh(packs)
+    // Another tab saves a Lichess name and a refresh of its own while this one waits.
+    await setLichess('other_tab')
+    const other = { id: 'chesscom:999', color: 'w' as const, moves: ['e2e4'], end: 1 }
+    data[STORAGE] = { ...(data[STORAGE] as object), accounts: { chesscom: OWNER }, games: [other] }
+    release()
+    const { snapshot } = await pending
+    expect(snapshot.lichess).toBe('other_tab')
+    expect(snapshot.accounts).toEqual({ chesscom: OWNER })
+    expect(snapshot.games.map((g) => g.id)).toContain('chesscom:999')
+    expect(snapshot.games.length).toBeGreaterThan(1)
+    expect(data[STORAGE]).toEqual(snapshot)
+  })
+
   it('rejects an invalid Lichess name without a request', async () => {
     memoryStorage()
     await expect(setLichess('bad name!')).rejects.toThrow('valid Lichess username')
