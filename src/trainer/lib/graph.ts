@@ -74,7 +74,9 @@ export interface Candidate extends Line {
 }
 
 /** Every drillable line (root to leaf along active edges) with its probability and the owner
- * prompts on it. Probabilities multiply conditional reply frequencies, so a reply with many
+ * prompts on it. A position where no move survives the filters (all switched off or inactive,
+ * or no main reply under mainOnly) ends its line like a leaf, so switching off an edge removes
+ * only what lies beyond it. Probabilities multiply conditional reply frequencies, so a reply with many
  * continuations does not become more likely simply because more lines were written for it. */
 export function candidates(pack: Pack, options = all): Candidate[] {
   const result: Candidate[] = []
@@ -84,10 +86,10 @@ export function candidates(pack: Pack, options = all): Candidate[] {
   function visit(pos: string, weight: number) {
     const node = pack.nodes[pos]
     if (seen.has(pos)) return
-    if (!node || node.moves.length === 0) {
-      result.push({ pack, path: [...path], weight, prompts: [...prompts] })
-      return
+    const leaf = () => {
+      if (path.length) result.push({ pack, path: [...path], weight, prompts: [...prompts] })
     }
+    if (!node || node.moves.length === 0) return leaf()
     const owner = isOwner(pack, pos)
     const moves = active(node).sort((a, b) => order[a.tag] - order[b.tag])
     const sample = moves.reduce((n, edge) => n + edge.weight, 0)
@@ -104,6 +106,9 @@ export function candidates(pack: Pack, options = all): Candidate[] {
     if (!choices.length && !options.mainOnly && moves.length) {
       choices.push(moves.reduce((a, b) => (a.weight >= b.weight ? a : b)))
     }
+    // Nothing survives (every move switched off, or under mainOnly no main reply): the line ends
+    // here, so the owner prompt that led to this position stays drillable.
+    if (!choices.length) return leaf()
     const weights = choices.map((edge) => (owner ? 1 : replyWeight(edge, sample)))
     const sum = weights.reduce((n, w) => n + w, 0)
     seen.add(pos)

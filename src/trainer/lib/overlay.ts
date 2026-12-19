@@ -118,7 +118,9 @@ export function applyOverlay(base: Pack, overlay: Overlay): Pack {
       for (const uci of ordered) {
         if (node.moves.some((edge) => edge.uci === uci)) continue
         const move = play(pos, uci)
-        if (!move || state.get(move.next) === 1) continue
+        // Skip a move back to a position on the current path, or to one not visited yet that
+        // leads back here through stored edges: either would make a cycle.
+        if (!move || state.get(move.next) === 1 || reaches(pack, move.next, pos)) continue
         const edge: Edge = {
           uci,
           san: move.san,

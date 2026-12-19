@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import {
+  MAX_CARDS,
   RETRY,
   ROOT,
   candidates,
@@ -16,6 +17,7 @@ import {
   pickDue,
   pickLine,
   progress,
+  pruneCards,
   record,
   schedule,
   totalDue,
@@ -186,4 +188,52 @@ it('treats a move into a position with no stored node as the end of a line, and 
   const { data } = memoryStorage()
   data['trainer.history.v1'] = { cards: 3, attempts: 'x' }
   expect(await loadHistory()).toEqual(emptyHistory())
+})
+
+it('a real-game departure at a learned card resets its streak but keeps lapses and ease', async () => {
+  memoryStorage()
+  vi.stubGlobal('navigator', {})
+  const start = 10 * day
+  vi.useFakeTimers().setSystemTime(start)
+  const h = emptyHistory()
+  h.cards[ROOT] = { uci: move, streak: 3, interval: 14 * day, due: start + 5 * day, lapses: 1 }
+  await browser.storage.local.set({ 'trainer.history.v1': h })
+  await dueToday([{ key: ROOT, uci: move, id: 'game' }])
+  expect((await loadHistory()).cards[ROOT]).toEqual({ ...h.cards[ROOT], due: start, streak: 0 })
+  const gaps: number[] = []
+  for (let i = 0; i < 3; i++) {
+    const before = (await loadHistory()).cards[ROOT]!.due
+    vi.setSystemTime(before)
+    gaps.push(((await record(ROOT, move, true)).cards[ROOT]!.due - before) / day)
+  }
+  // One earlier lapse: ease 2.3, so 1, 6, then 14 days.
+  expect(gaps).toEqual([1, 6, 14])
+  expect((await loadHistory()).cards[ROOT]).toMatchObject({ streak: 3, lapses: 1 })
+})
+
+it('bounds stored cards, dropping not-due and least recently reviewed cards first', async () => {
+  const card = (due: number, interval: number) => ({ uci: move, streak: 1, interval, due, lapses: 0 })
+  const h = emptyHistory()
+  h.cards.dueOld = card(10, 5)
+  h.cards.oldReview = card(200, 190)
+  h.cards.newReview = card(200, 50)
+  h.cards.kept = card(150, 145)
+  h.cards.recent = card(300, 10)
+  pruneCards(h, 100, new Set(['kept']), 3)
+  expect(Object.keys(h.cards).sort()).toEqual(['dueOld', 'kept', 'recent'])
+  expect(pruneCards(h, 100, new Set(), 3).cards).toHaveProperty('dueOld')
+  // When only due cards are left to drop, the oldest goes.
+  h.cards.dueNew = card(90, 1)
+  pruneCards(h, 100, new Set(['kept', 'recent']), 3)
+  expect(Object.keys(h.cards).sort()).toEqual(['dueNew', 'kept', 'recent'])
+
+  memoryStorage()
+  vi.stubGlobal('navigator', {})
+  const full = emptyHistory()
+  for (let i = 0; i < MAX_CARDS; i++) full.cards[`pos ${i} w -`] = card(day * 1000 + i, day)
+  await browser.storage.local.set({ 'trainer.history.v1': full })
+  const after = await record(ROOT, move, true)
+  expect(Object.keys(after.cards)).toHaveLength(MAX_CARDS)
+  expect(after.cards[ROOT]?.streak).toBe(1)
+  expect(after.cards['pos 0 w -']).toBeUndefined()
 })

@@ -216,6 +216,20 @@ it('applies overlays leniently: junk, illegal moves, missing positions and loops
   expect(sanitizeOverlay(null)).toEqual(emptyOverlay())
 })
 
+it('skips an added move into a position not visited yet that leads back through stored edges', () => {
+  // 1.Nf3 Nf6 reaches P; 1.Nc3 Nf6 2.Nb1 Ng4 3.Nf3 Nf6 reaches X (after 2.Nb1) and then P too.
+  const pack = fixture('b')
+  const p = add(pack, 'Nf3 Nf6').last
+  const x = add(pack, 'Nc3 Nf6 Nb1').last
+  add(pack, 'Nc3 Nf6 Nb1 Ng4 Nf3 Nf6')
+  expect(validatePack(pack, true)).toEqual([])
+  // 3.Ng1 at P would reach X, which is only visited later in the walk: P -> X -> ... -> P.
+  const result = applyOverlay(pack, { ...emptyOverlay(), added: { [p]: ['f3g1'] } })
+  expect(result).toEqual(pack)
+  expect(result.nodes[p]!.moves.some((e) => e.next === x)).toBe(false)
+  expect(validatePack(result)).toEqual([])
+})
+
 it('rejects edits that are illegal, off the tree or loop back, and leaves storage alone', async () => {
   await loadPacks([base])
   await expect(edit(base, afterC5, 'e2e5')).rejects.toThrow('not legal')

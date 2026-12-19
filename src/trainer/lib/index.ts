@@ -25,6 +25,7 @@ export {
 export {
   DAY,
   HISTORY_KEY,
+  MAX_CARDS,
   RETRY,
   dueToday,
   ease,
@@ -36,6 +37,7 @@ export {
   pickDue,
   pickLine,
   progress,
+  pruneCards,
   record,
   schedule,
   totalDue,
