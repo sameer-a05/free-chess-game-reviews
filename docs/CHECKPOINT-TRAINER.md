@@ -19,7 +19,7 @@ Read [the plan](OPENING_TRAINER.md) and [contracts](TRAINER_CONTRACTS.md). Base 
 | trainer/content | cc96c6e (merged shared) | Rebuild from zero | Alapin PGN, compiler, validator, engine cache, coverage report |
 | trainer/logic | 59acfef + merge 1e5c7fe | Graph, weighted picks, SM-2 scheduler, local history, 9 unit tests | Editor overlays, RAV PGN round trip, T5 tests |
 | trainer/ui | 974d29b | T2 done: trainer.html, Home, Drill, deep links, 9 e2e tests, screenshots on a fixture pack (see docs/checkpoints/trainer-ui.md) | T4 Learn and Play it out, then T5 editor screens |
-| trainer/games | 9f286c0 + merge 067926f | Pure matching, coverage, deviation grouping, due lists, 6 tests | Archive snapshots, report UI, matchGame for the review link |
+| trainer/games | 906bb4b (+ checkpoint 6f6e474) | T6 code done: mountReport (coverage per color adds up, uncovered replies, departures, auto-due cards), matchGame, Chess.com + Lichess archives on demand, 17 unit tests, e2e trainer-games.spec.ts on the fixture pack (see docs/checkpoints/trainer-games.md) | Rerun e2e on alapin.json; e2e for Add a line / Add this reply after the T5 editor; lead wires the review link |
 | trainer/review | none (read-only) | Not started this session | Reproduce each milestone candidate |
 | trainer/chess | none (read-only) | Not started this session | Review the Alapin pack when the validator passes |
 
