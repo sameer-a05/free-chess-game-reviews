@@ -1,4 +1,5 @@
-import type { Pack } from '../../src/trainer/types'
+import type { Chess } from 'chess.js'
+import type { Color, Pack } from '../../src/trainer/types'
 
 export type Popularity = Record<string, Record<string, number>>
 export interface PgnMove {
@@ -10,7 +11,8 @@ export const ROOT: string
 export const REPERTOIRES: string
 export const START: string
 export function fenKey(fen: string): string
-export function turnOf(key: string): string
+export function turnOf(key: string): Color
+export function boardOf(key: string): Chess
 export function parsePgn(text: string): { headers: Record<string, string>; line: PgnMove[]; problems: string[] }
 export function compile(text: string, options?: { popularity?: Popularity }): { pack: Pack; scope: string[]; problems: string[] }
 export function serializePack(pack: Pack): string

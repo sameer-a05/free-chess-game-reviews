@@ -7,7 +7,8 @@ Owner: content agent. Worktree `~/Desktop/free-chess-review-worktrees/trainer-co
 - **Done**
   - Compiler `scripts/trainer/build.mjs` (PGN convention documented at the top: `[PackId]`, `[PackName]`, `[PackColor]`, `[Scope]`, idea comments after owner moves, `{Plan: ...}`, `[%tag main|sideline|trap]`, `[%inactive]`). Deterministic, one node per line, LF only (`src/trainer/repertoires/.gitattributes`).
   - Validator `scripts/trainer/validate.mjs`: offline by default (committed files only), `--refresh` (popularity from `scripts/trainer/sample.json`, then rebuilds the JSON), `--engine` (fills depth-20 records through `engine.mjs` and prunes records for moves no longer in the pack; run through the lock), `--pack <id>`, `--verbose`. Checks legality, engine records (fail closed, stale exceptions fail), the Session 2 coverage rule, one active owner move, main-line continuity (a main line always ends at a plan), ideas and plans, and that the committed JSON equals the PGN build.
-  - Unit tests `tests/trainer/` (25 tests, 2 files, all pass).
+  - Validator hardening from the independent T1 review (S1-S4, N1-N3, N5): the Scope exempts only its own path and the pack must play exactly the Scope there (active owner move, only opponent reply), the Scope is printed in the report header; a missing `<id>.popularity.json` fails, and so does a first opponent position after the Scope with no sample data; run-as-script detection compares `realpathSync.native` paths (symlinks, Windows drive case); cross-pack check: packs of the same color must agree on the active move at every shared owner position (also run with `--pack`, reporting conflicts that involve that pack); engine records must carry `ENGINE_NAME` from engine.mjs and a string `best`; `--pack` without an id or with an unknown id exits 2 with a message (build.mjs too); build.d.mts declares `boardOf` and `turnOf(): Color`.
+  - Unit tests: `tests/trainer/content.test.ts` 27 tests (strongest tag on merged moves, inactive only if every path says so, conflicting plans, Scope limited to its path, missing popularity, cross-pack conflict); `npx vitest run tests/trainer` 86 tests in 9 files, all pass; `tsc --noEmit` clean.
   - Alapin pack `src/trainer/repertoires/alapin.{pgn,json,popularity.json,engine.json}`: chess reviewer findings 1-12 fixed (b101f9b text fixes, f080355 coverage/depth), popularity refreshed from the rebuilt sample (merge of trainer/shared f9e16ae), passes offline and with fresh depth-20 records, no exceptions.
 - **Half-finished**: nothing. Chess reviewer signed off on 8c802c7 with one plan should-fix (4...Qa5 5.Be3), now done.
 - **Next step**: lead stages trainer/content (Alapin) with trainer/main; then T3 packs (vienna, fantasy) with the same pipeline.
@@ -22,6 +23,13 @@ Engine run: `node scripts/heavy.mjs "content: alapin engine" -- node scripts/tra
 - The rebuilt sample changed one status: 2...e6 3.d4 cxd4 4.cxd4 Nf6 5.Nc3 (32 games) needed ...Nc6 (12.5%) and ...d6 (6.3%); both added (5...Nc6 6.d5; 5...d6 transposes to the 2...d6 lines).
 - Main lines (tag main), one per Black second move: 2...d5 (14 moves, IQP), 2...Nf6 (13), 2...e6 French Advance (11), 2...d6 (13), 2...Nc6 via 4...d5 exd5 (12), 2...e5 (10), 2...g6 (transposes to the 2...d6 main line).
 - Traps tagged: 2...Nc6 3.d4 cxd4 4.cxd4 g6 5.d5 Ne5 6.f4; the 2...d6 main line 11...Nb4 12.a3; 7...Bxf3 8.Bxf3 Qxd4 9.Bxc6+ (2...d5 / 2...Nc6 IQP lines).
+
+## Near-limit owner moves (40-50 cp behind the engine's best at depth 20)
+
+- 2...d5 3.exd5 Qxd5 4.d4 Nc6 5.Nf3 Bg4 6.Be2 e6 7.O-O: 48 cp (best h3).
+- 2...d5 3.exd5 Qxd5 4.d4 Nc6 5.Nf3 Bg4 6.Be2 O-O-O 7.Be3: 46 cp (best h3).
+- 2...Nc6 3.d4 e6 4.Nf3: 45 cp (best d5).
+- 2...d5 3.exd5 Qxd5 4.d4 Nc6 5.Nf3 Bg4 6.Be2 Nf6 7.O-O: 44 cp (best dxc5).
 
 ## Chess review fixes (Session 3)
 

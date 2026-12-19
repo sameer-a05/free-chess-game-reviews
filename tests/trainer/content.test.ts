@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { compile, extractPopularity, fenKey, parsePgn, serializePack, serializePopularity, START } from '../../scripts/trainer/build.mjs'
 import type { Popularity } from '../../scripts/trainer/build.mjs'
-import { validatePack } from '../../scripts/trainer/validate.mjs'
+import { ENGINE_NAME, crossPackErrors, validatePack } from '../../scripts/trainer/validate.mjs'
 import type { EngineRecord } from '../../scripts/trainer/validate.mjs'
 import { Chess } from 'chess.js'
 import type { Pack } from '../../src/trainer/types'
@@ -30,14 +30,17 @@ function passing(pack: Pack, loss: Record<string, number> = {}): Record<string, 
     if (key.split(' ')[1] !== pack.color) continue
     for (const e of node.moves) {
       const k = `${key}|${e.uci}`
-      out[k] = { engine: 'fixture', depth: 20, best: e.uci, bestCp: 30, moveCp: 30 - (loss[e.san] ?? 0) }
+      out[k] = { engine: ENGINE_NAME, depth: 20, best: e.uci, bestCp: 30, moveCp: 30 - (loss[e.san] ?? 0) }
     }
   }
   return out
 }
 
-function check(pgn: string, opts: { popularity?: Popularity; engine?: Record<string, EngineRecord>; exceptions?: Record<string, string>; json?: string } = {}) {
-  const popularity = opts.popularity ?? {}
+/** Default sample: a little data at the first opponent position after the Scope (required). */
+const SOME_DATA: Popularity = { [AFTER_C3]: { d7d5: 9 } }
+
+function check(pgn: string, opts: { popularity?: Popularity | null; engine?: Record<string, EngineRecord>; exceptions?: Record<string, string>; json?: string } = {}) {
+  const popularity = opts.popularity === null ? undefined : (opts.popularity ?? SOME_DATA)
   const built = compile(pgn, { popularity })
   return validatePack({
     id: 't',
@@ -194,7 +197,8 @@ describe('validator', () => {
     const r = check(BASE)
     const statuses = Object.fromEntries(r.report.rows.map((x) => [x.line, x.status]))
     expect(statuses['1.e4']).toBe('scope')
-    expect(statuses['1.e4 c5 2.c3']).toBe('no data')
+    expect(statuses['1.e4 c5 2.c3']).toBe('low data')
+    expect(statuses['1.e4 c5 2.c3 d5 3.exd5']).toBe('no data')
     expect(statuses['1.e4 c5 2.c3 d5 3.exd5 Qxd5 4.d4']).toBe('leaf')
   })
 
@@ -205,8 +209,12 @@ describe('validator', () => {
     delete engine[c3]
     const r = check(BASE, { engine })
     expect(r.errors.join('\n')).toMatch(/no depth-20 engine record for c3/)
-    const shallow = { ...passing(pack), [c3]: { engine: 'x', depth: 18, best: 'c2c3', bestCp: 0, moveCp: 0 } }
+    const shallow = { ...passing(pack), [c3]: { engine: ENGINE_NAME, depth: 18, best: 'c2c3', bestCp: 0, moveCp: 0 } }
     expect(check(BASE, { engine: shallow }).errors.join('\n')).toMatch(/no depth-20 engine record for c3/)
+    const otherEngine = { ...passing(pack), [c3]: { engine: 'Some other engine', depth: 24, best: 'c2c3', bestCp: 0, moveCp: 0 } }
+    expect(check(BASE, { engine: otherEngine }).errors.join('\n')).toMatch(/no depth-20 engine record for c3/)
+    const noBest = { ...passing(pack), [c3]: { engine: ENGINE_NAME, depth: 20, bestCp: 0, moveCp: 0 } as unknown as EngineRecord }
+    expect(check(BASE, { engine: noBest }).errors.join('\n')).toMatch(/no depth-20 engine record for c3/)
   })
 
   it('fails an owner move more than half a pawn worse unless it has an exception, and flags stale exceptions', () => {
@@ -235,4 +243,78 @@ describe('validator', () => {
     const json = serializePack(compile(BASE).pack).replace('Build the center.', 'Edited by hand.')
     expect(check(BASE, { json }).errors.join('\n')).toMatch(/differs from the PGN build/)
   })
+
+  it('limits the Scope exemption to the Scope path, where the pack must play exactly the Scope', () => {
+    // A Scope that reaches past 2.c3 would exempt the position after 2.c3, which has two replies.
+    const wide = check(BASE.replace('[Scope "e2e4 c7c5"]', '[Scope "e2e4 c7c5 c2c3 d7d5"]'), {
+      popularity: { [AFTER_C3]: { d7d5: 100, g8f6: 20, e7e6: 100 } },
+    })
+    expect(wide.errors.join('\n')).toMatch(/\[Scope\] at 1\.e4 c5 2\.c3 the pack must have exactly one reply \(d5\), found d5, Nf6/)
+    expect(wide.errors.join('\n')).toMatch(/cover 54\.5% of 220 games/)
+    expect(wide.report.rows.find((r) => r.key === AFTER_C3)!.status).toBe('FAIL')
+    // A Scope move that the pack does not play.
+    const off = check(BASE.replace('[Scope "e2e4 c7c5"]', '[Scope "e2e4 e7e5"]'))
+    expect(off.errors.join('\n')).toMatch(/\[Scope\] move e5 \(e7e5\) at 1\.e4 is not in the pack/)
+    // The Scope is printed in the report.
+    expect(check(BASE).report.scope).toBe('1.e4 c5')
+  })
+
+  it('fails when the popularity file is missing or has no data after the Scope', () => {
+    expect(check(BASE, { popularity: null }).errors.join('\n')).toMatch(/t\.popularity\.json is missing/)
+    expect(check(BASE, { popularity: {} }).errors.join('\n')).toMatch(/1\.e4 c5 2\.c3: the first opponent position after the Scope has no sample data/)
+    expect(check(BASE).errors).toEqual([])
+  })
 })
+
+describe('transposition merging', () => {
+  // The same moves are reached by 2...e6 3.d4 d5 4.e5 and by 2...d5 3.e5 e6 4.d4 (a sideline).
+  const merged = (mainTail: string, sideTail: string) =>
+    HEAD +
+    `1.e4 {a} c5 2.c3 {b} e6 (2...d5 3.e5 {x} e6 4.d4 {y} Nc6 ${sideTail}) 3.d4 {c} d5 4.e5 {d} Nc6 ${mainTail} *`
+  const AT = keyAfter('e4', 'c5', 'c3', 'e6', 'd4', 'd5', 'e5', 'Nc6')
+  const BEFORE = keyAfter('e4', 'c5', 'c3', 'e6', 'd4', 'd5', 'e5')
+
+  it('keeps the strongest tag on a merged move', () => {
+    const { pack, problems } = compile(merged('5.Nf3 {e} {Plan: p}', '5.Nf3 {Plan: p}'))
+    expect(problems).toEqual([])
+    // ...Nc6 is main on the 2...e6 path and a sideline on the 2...d5 path: main wins.
+    expect(pack.nodes[BEFORE]!.moves.map((e) => [e.san, e.tag])).toEqual([['Nc6', 'main']])
+    const trap = compile(merged('5.Nf3 {e} {Plan: p}', '5.Nf3 {[%tag trap]} {Plan: p}'))
+    expect(trap.problems).toEqual([])
+    expect(trap.pack.nodes[AT]!.moves[0]!.tag).toBe('main')
+  })
+
+  it('keeps a move active unless every path marks it inactive', () => {
+    const one = compile(merged('5.Nf3 {e} {Plan: p} (5.Be2 {[%inactive] f} {Plan: q})', '5.Be2 {Plan: q}'))
+    expect(one.problems).toEqual([])
+    expect(one.pack.nodes[AT]!.moves.map((e) => [e.san, !!e.inactive]).sort()).toEqual([
+      ['Be2', false],
+      ['Nf3', false],
+    ])
+    const both = compile(merged('5.Nf3 {e} {Plan: p} (5.Be2 {[%inactive] f} {Plan: q})', '5.Nf3 {Plan: p} (5.Be2 {[%inactive]} {Plan: q})'))
+    expect(both.problems).toEqual([])
+    expect(both.pack.nodes[AT]!.moves.map((e) => [e.san, !!e.inactive]).sort()).toEqual([
+      ['Be2', true],
+      ['Nf3', false],
+    ])
+  })
+
+  it('flags conflicting plans for one position', () => {
+    expect(compile(merged('5.Nf3 {e} {Plan: one}', '5.Nf3 {Plan: two}')).problems.join()).toMatch(/different plan/)
+  })
+})
+
+describe('cross-pack check', () => {
+  const other = (move: string, id = 'u', color = 'w') =>
+    compile(`[PackId "${id}"]\n[PackName "U"]\n[PackColor "${color}"]\n[Scope "e2e4 c7c5"]\n\n1.e4 {a} c5 2.c3 {b} d5 3.exd5 {Trade.} Qxd5 ${move} *`).pack
+
+  it('fails when two packs of the same color play different moves at one position', () => {
+    const t = compile(BASE).pack
+    const errors = crossPackErrors([t, other('4.Nf3 {x} {Plan: y}')])
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toMatch(/packs t and u: different active moves at 1\.e4 c5 2\.c3 d5 3\.exd5 Qxd5 \(t: d4, u: Nf3\)/)
+    expect(crossPackErrors([t, other('4.d4 {x} {Plan: y}')])).toEqual([])
+    expect(crossPackErrors([t, other('4.Nf3 {x} {Plan: y}')], ['vienna'])).toEqual([])
+  })
+})
+

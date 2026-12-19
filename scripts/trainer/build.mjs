@@ -35,9 +35,9 @@
 //
 // Output is deterministic: nodes sorted by key, one node per line; owner moves active first
 // then in PGN order; opponent moves by weight, then PGN order.
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { Chess } from 'chess.js'
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -305,10 +305,25 @@ export function buildPack(id, dir = REPERTOIRES) {
   return result
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+/** True when this module is the script node was started with (symlinks and drive case resolved). */
+function isMain() {
+  if (!process.argv[1]) return false
+  try {
+    return realpathSync.native(process.argv[1]) === realpathSync.native(fileURLToPath(import.meta.url))
+  } catch {
+    return false
+  }
+}
+
+if (isMain()) {
   const args = process.argv.slice(2)
   const i = args.indexOf('--pack')
-  const ids = i >= 0 ? [args[i + 1]] : packIds()
+  const all = packIds()
+  if (i >= 0 && (!args[i + 1] || args[i + 1].startsWith('--') || !all.includes(args[i + 1]))) {
+    console.error(`[build] --pack needs a pack id; known packs: ${all.join(', ') || 'none'}`)
+    process.exit(2)
+  }
+  const ids = i >= 0 ? [args[i + 1]] : all
   let failed = false
   for (const id of ids) {
     const { pack, problems } = buildPack(id)
