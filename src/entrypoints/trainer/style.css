@@ -583,6 +583,118 @@ dialog .inline {
   flex: 0 0 48px;
 }
 
+/* Editor */
+.edit-link {
+  justify-self: start;
+  background: transparent;
+  color: var(--muted);
+  padding: 4px 6px;
+  font-size: 13px;
+}
+.edit-link:hover {
+  color: var(--text);
+}
+.choices {
+  padding: 10px 16px 12px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+}
+.choices h2 {
+  font-size: 14px;
+  color: var(--muted);
+}
+#choices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  max-height: 210px;
+  overflow-y: auto;
+}
+#choices li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#choices .go {
+  min-width: 92px;
+  justify-content: flex-start;
+  padding: 5px 9px;
+  background: var(--shade);
+}
+#choices .status {
+  flex: 1;
+  color: var(--muted);
+  font-size: 13px;
+}
+#choices li[data-state='active'] .status {
+  color: var(--accent);
+  font-weight: 700;
+}
+#choices li[data-state='off'] .go {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.row-actions {
+  display: flex;
+  gap: 6px;
+}
+.row-actions button {
+  padding: 5px 9px;
+  font-size: 13px;
+}
+#warning {
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+#warning.warn {
+  background: #4a2f22;
+  color: #ffc2a6;
+}
+#warning.fine {
+  background: #2c3a24;
+  color: #cfe9b8;
+}
+#warning.checking {
+  background: var(--shade);
+  color: var(--muted);
+}
+.editor-dialog {
+  width: min(620px, calc(100vw - 28px));
+}
+.editor-dialog > * + * {
+  margin-top: 12px;
+}
+.editor-dialog textarea {
+  width: 100%;
+  font: 12px/1.4 ui-monospace, Consolas, monospace;
+}
+.editor-dialog .inline {
+  gap: 8px;
+}
+.editor-dialog .close {
+  display: flex;
+  padding: 6px;
+  color: var(--muted);
+  background: transparent;
+}
+a.button {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: var(--hover);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.session[data-mode='edit'] .actions button {
+  flex: 1;
+}
+
 /* Narrow windows: stack the panel under the board. */
 @media (max-width: 900px) {
   body {

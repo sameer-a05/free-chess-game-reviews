@@ -8,6 +8,7 @@ import type { Pack } from '../types'
 import { linkFor, loadPacks, parseLink, type Mode } from './data'
 import { mountDrill } from './drill'
 import { mountHome } from './home'
+import { mountEditor } from './editor'
 import { mountLearn } from './learn'
 import { mountPlayout } from './playout'
 import { loadSettings, saveSettings, type Settings } from './settings'
@@ -36,7 +37,14 @@ export async function startTrainer(app: HTMLElement) {
   let settings: Settings = await loadSettings()
   let teardown: (() => void) | undefined
 
+  /** Packs edited elsewhere on the page (the report's Add a line, the editor) replace the copy
+   * loaded at start, so links into the new moves validate. */
+  function update(pack: Pack) {
+    const i = packs.findIndex((p) => p.id === pack.id)
+    if (i >= 0) packs[i] = pack
+  }
   function open(mode: Mode, pack?: Pack, path: string[] = [], due = false) {
+    if (pack) update(pack)
     history.pushState(null, '', linkFor(mode, pack, path, due))
     route()
   }
@@ -92,9 +100,12 @@ export async function startTrainer(app: HTMLElement) {
       teardown = mountPlayout(view, { pack: link.pack, path: link.path, ...settingsHooks, home: () => home(), open })
       return
     }
-    // The editor arrives in the next milestone.
+    if (link.mode === 'edit' && link.pack) {
+      teardown = mountEditor(view, { pack: link.pack, path: link.path, update, home: () => home(), open })
+      return
+    }
     history.replaceState(null, '', location.pathname)
-    route('That study mode is coming in the next update.')
+    route('Pick a repertoire first.')
   }
 
   window.addEventListener('popstate', () => route())

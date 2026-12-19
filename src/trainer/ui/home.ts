@@ -70,7 +70,8 @@ export async function mountHome(view: HTMLElement, ctx: HomeContext) {
         <button type="button" data-mode="learn">${icon('book', 17)}Learn</button>
         <button type="button" data-mode="drill" class="primary">${icon('target', 17)}Drill</button>
         <button type="button" data-mode="play">${icon('play', 16)}Play it out</button>
-      </div>`
+      </div>
+      <button type="button" class="edit-link" data-mode="edit">${icon('edit', 14)}Edit repertoire</button>`
     for (const button of card.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
       const mode = button.dataset.mode as Mode
       button.setAttribute('aria-label', `${button.textContent!.trim()} · ${sideName(pack)} · ${pack.name}`)

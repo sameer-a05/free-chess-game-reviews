@@ -9,9 +9,9 @@ export const FIXTURE_FLAG = 'trainer.fixture.v1'
 export const MODES = ['drill', 'learn', 'play', 'edit'] as const
 export type Mode = (typeof MODES)[number]
 
-/** The packs the page works with. The logic agent's overlay (owner edits) is applied
- * when its loadPacks is available. With no bundled pack, the Playwright-only test
- * fixture is loaded if the test flag is set; otherwise the list is empty. */
+/** The packs the page works with, with the owner's edits (overlay) applied. With no bundled
+ * pack, the Playwright-only test fixture is loaded if the test flag is set; otherwise the
+ * list is empty. */
 export async function loadPacks(): Promise<{ packs: Pack[]; fixture: boolean }> {
   let base = bundled
   let fixture = false
@@ -22,8 +22,7 @@ export async function loadPacks(): Promise<{ packs: Pack[]; fixture: boolean }> 
       fixture = true
     }
   }
-  const overlay = (lib as unknown as { loadPacks?: (base: Pack[]) => Promise<Pack[]> }).loadPacks
-  return { packs: overlay ? await overlay(base) : base, fixture }
+  return { packs: await lib.loadPacks(base), fixture }
 }
 
 export const sideName = (pack: Pack) => (pack.color === 'w' ? 'White' : 'Black')
