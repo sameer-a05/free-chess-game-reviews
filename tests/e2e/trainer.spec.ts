@@ -11,8 +11,7 @@ import {
   play,
   session,
   sounds,
-  wrongMove,
-} from './trainer-helpers'
+  wrongMove, shot } from './trainer-helpers'
 
 const pack = firstPack()
 const black = pack.color === 'b'
@@ -32,7 +31,7 @@ test('home lists the repertoires with honest progress and no gamification', asyn
   await expect(page.locator('#to-reviews')).toHaveAttribute('href', 'review.html')
   const text = (await page.locator('body').innerText()).toLowerCase()
   for (const word of ['streak', ' xp', 'badge', 'level up', 'reminder']) expect(text).not.toContain(word)
-  await page.screenshot({ path: 'docs/screenshots/trainer-home-1280.png' })
+  await shot(page, 'home-1280')
 })
 
 test('a correct move plays its sound, earns a check and the trainer replies', async ({ page, root }) => {
@@ -118,7 +117,7 @@ test('the end of a line shows its plan, then Next line (Space) starts another', 
   await expect(page.locator('#comment')).toHaveText(plan!)
   await expect(page.locator('#next-line')).toHaveClass(/primary/)
   await expect(page.locator('#prompt')).toContainText('found without help')
-  await page.screenshot({ path: 'docs/screenshots/trainer-drill-end-1280.png' })
+  await shot(page, 'drill-end-1280')
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
   await page.keyboard.press('Space')
   await expect(page.locator('#verdict')).not.toHaveText('Line complete')
@@ -165,7 +164,7 @@ test('deep links open a validated position and reject anything else', async ({ p
 test('Escape goes back home and the page has a layout at a large desktop size', async ({ page, root }) => {
   await page.setViewportSize({ width: 1920, height: 1080 })
   await openTrainer(page, root)
-  await page.screenshot({ path: 'docs/screenshots/trainer-home-1920.png' })
+  await shot(page, 'home-1920')
   await card(page).getByRole('button', { name: /^Drill/ }).click()
   const fen = await ownerTurn(page)
   await page.locator('#drawer summary').click()
@@ -173,7 +172,7 @@ test('Escape goes back home and the page has a layout at a large desktop size', 
   await expect(page.locator('.tree button[aria-current]')).toHaveCount(1)
   await play(page, expected(pack, fen).uci, black)
   await ownerTurn(page, fen)
-  await page.screenshot({ path: 'docs/screenshots/trainer-drill-1920.png' })
+  await shot(page, 'drill-1920')
   const board = (await page.locator('#board').boundingBox())!
   const panel = (await page.locator('.panel').boundingBox())!
   expect(board.width).toBeGreaterThan(700)
@@ -193,5 +192,5 @@ test('drill at 1280x800 fits the window', async ({ page, root }) => {
   expect(board.y + board.height).toBeLessThanOrEqual(800)
   expect(panel.x + panel.width).toBeLessThanOrEqual(1280)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280)
-  await page.screenshot({ path: 'docs/screenshots/trainer-drill-1280.png' })
+  await shot(page, 'drill-1280')
 })

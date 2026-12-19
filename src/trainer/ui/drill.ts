@@ -76,6 +76,7 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
     mainOnly: $<HTMLInputElement>('#opt-main').checked,
     includeRare: $<HTMLInputElement>('#opt-rare').checked,
     pack: ctx.pack ? ctx.settings.pack : select.value,
+    level: ctx.settings.level,
   })
   $('#options').onchange = () => {
     const s = settings()

@@ -4,8 +4,9 @@ Owner: Trainer UI agent. Files: `src/entrypoints/trainer/`, `src/trainer/ui/`, `
 
 ## State
 
-- Last code commit: see `git log -1 -- src/trainer/ui src/entrypoints/trainer` on trainer/ui (T2: trainer page, Home and Drill).
-- Merged in: origin/trainer/main, origin/trainer/shared, origin/trainer/logic (398fdc9).
+- Last code commit: see `git log -1 -- src/trainer/ui src/entrypoints/trainer` on trainer/ui (T4: Learn and Play it out; T2 was 974d29b).
+- Merged in: origin/trainer/main, trainer/shared (c204244, exports `notation`), origin/trainer/logic (398fdc9).
+- Screenshots are written only with `TRAINER_SCREENSHOTS=1` (helper `shot` in `tests/e2e/trainer-helpers.ts`).
 
 ## Done (T2)
 
@@ -19,12 +20,17 @@ Owner: Trainer UI agent. Files: `src/entrypoints/trainer/`, `src/trainer/ui/`, `
 - e2e `tests/e2e/trainer.spec.ts` (9 tests, all pass): home, correct move, wrong move, hints, line end + plan + Space, progress across reload, deep links, Escape + 1920 layout, 1280 fit. Tests derive expected moves from the built pack JSON (or the fixture), so they keep working once alapin.json lands.
 - Screenshots: `docs/screenshots/trainer-{home,drill}-{1280,1920}.png`, `trainer-drill-end-1280.png`.
 
+## Done (T4)
+
+- Learn (`src/trainer/ui/learn.ts`): picks the first line with an unlearned card (or lines through a deep-link path, starting at that position), steps with ←/→/Home/End or the buttons, green arrow plus idea for each owner move (Learn only), opponent moves show their sample share, the owner may play the arrowed move on the board; at the end the plan, then **Play it back** (no arrows, trainer plays replies, wrong move corrected with a hint marker, Hint button) which records answers (`record`); Next line (Space).
+- Play it out (`src/trainer/ui/playout.ts`): from the path (or the end of a main line from Home, or the drill's line end), strength picker over `LEVELS` (saved in `trainer.ui.v1` as `level`), `playReply` with an AbortController, Stop and review any time (also while Stockfish thinks), `gradePlay` list with grade and best move, Restart, tree drawer to pick another start.
+- e2e: `tests/e2e/trainer-learn.spec.ts` (3) and `tests/e2e/trainer-playout.spec.ts` (3, records worker `postMessage` to check `UCI_LimitStrength` / `UCI_Elo` / depth for the chosen level). With trainer.spec.ts: 15 passed.
+
 ## Half-finished / waiting on others
 
-- `notation` from `src/ui/move-list.ts` is not exported yet (lead request). `src/trainer/ui/notation.ts` uses it when exported, else plain SAN.
 - `loadPacks` overlay (logic) not in the barrel yet; `data.ts` calls it when present.
-- Learn, Play it out and edit modes route back Home with "coming in the next update".
+- Edit mode routes back Home with "coming in the next update".
 
 ## Next step
 
-T4: `src/trainer/ui/learn.ts` (walk a line, idea per owner move, green arrow via `board.annotate(undefined, [uci])`, arrows to step, then replay from memory) and `src/trainer/ui/playout.ts` (`playReply` with `LEVELS` picker, Stop, `gradePlay` review), wire in `app.ts`, tests in `tests/e2e/trainer-learn.spec.ts` and `tests/e2e/trainer-playout.spec.ts`.
+T5: merge origin/trainer/logic (editor API f5d2dbe) and origin/trainer/games (mountReport), switch `data.ts` to `loadPacks` directly, make `open()` in app.ts accept the pack passed in (report edits), then `src/trainer/ui/editor.ts` (mode=edit: alternatives, new move with `checkMove` warning > 0.5, add reply, toggle line, PGN import/export, reset) with `tests/e2e/trainer-editor.spec.ts`.

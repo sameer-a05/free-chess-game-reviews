@@ -12,7 +12,7 @@ import { sideName, usable } from './data'
 import { renderLine } from './notation'
 
 export type Board = ReturnType<typeof createBoard>
-export type State = 'idle' | 'opponent' | 'owner' | 'busy' | 'done'
+export type State = 'idle' | 'watch' | 'opponent' | 'owner' | 'thinking' | 'busy' | 'done'
 
 const MODE_LABEL = { drill: 'Drill', learn: 'Learn', play: 'Play it out', edit: 'Edit' }
 

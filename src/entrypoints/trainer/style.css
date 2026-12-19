@@ -543,6 +543,46 @@ dialog .inline {
   gap: 8px;
 }
 
+/* Play it out */
+.actions .level {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.actions .level select {
+  flex: 1;
+  padding: 7px 9px;
+}
+.graded {
+  margin: 0;
+  padding: 8px 16px 10px 36px;
+  display: grid;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  max-height: 180px;
+  overflow-y: auto;
+}
+.graded li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.graded .grade {
+  font-weight: 700;
+  color: var(--ok);
+}
+.graded li:is([data-grade='Inaccuracy'], [data-grade='Mistake'], [data-grade='Blunder'], [data-grade='Miss']) .grade {
+  color: var(--miss);
+}
+.session[data-mode='learn'] #prev,
+.session[data-mode='learn'] #step {
+  flex: 0 0 48px;
+}
+
 /* Narrow windows: stack the panel under the board. */
 @media (max-width: 900px) {
   body {

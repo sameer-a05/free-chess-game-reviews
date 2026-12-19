@@ -5,8 +5,10 @@ export const SETTINGS_KEY = 'trainer.ui.v1'
 export interface Settings extends Options {
   /** A pack id, or '' for all repertoires. */
   pack: string
+  /** Play it out strength, an index into LEVELS. */
+  level: number
 }
-export const DEFAULT_SETTINGS: Settings = { dueFirst: true, mainOnly: false, includeRare: false, pack: '' }
+export const DEFAULT_SETTINGS: Settings = { dueFirst: true, mainOnly: false, includeRare: false, pack: '', level: 0 }
 
 export async function loadSettings(): Promise<Settings> {
   try {
@@ -16,6 +18,7 @@ export async function loadSettings(): Promise<Settings> {
       for (const name of ['dueFirst', 'mainOnly', 'includeRare'] as const)
         if (typeof value[name] === 'boolean') s[name] = value[name]
       if (typeof value.pack === 'string') s.pack = value.pack
+      if (Number.isInteger(value.level) && value.level! >= 0 && value.level! <= 2) s.level = value.level!
     }
     return s
   } catch {

@@ -8,6 +8,8 @@ import type { Pack } from '../types'
 import { linkFor, loadPacks, parseLink, type Mode } from './data'
 import { mountDrill } from './drill'
 import { mountHome } from './home'
+import { mountLearn } from './learn'
+import { mountPlayout } from './playout'
 import { loadSettings, saveSettings, type Settings } from './settings'
 
 export async function startTrainer(app: HTMLElement) {
@@ -75,7 +77,22 @@ export async function startTrainer(app: HTMLElement) {
       })
       return
     }
-    // Learn, Play it out and the editor arrive in the next milestones.
+    const settingsHooks = {
+      settings,
+      saveSettings(s: Settings) {
+        settings = s
+        void saveSettings(s)
+      },
+    }
+    if (link.mode === 'learn' && link.pack) {
+      teardown = mountLearn(view, { pack: link.pack, path: link.path, home: () => home(), open })
+      return
+    }
+    if (link.mode === 'play' && link.pack) {
+      teardown = mountPlayout(view, { pack: link.pack, path: link.path, ...settingsHooks, home: () => home(), open })
+      return
+    }
+    // The editor arrives in the next milestone.
     history.replaceState(null, '', location.pathname)
     route('That study mode is coming in the next update.')
   }

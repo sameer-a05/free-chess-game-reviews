@@ -80,3 +80,9 @@ export async function finishLine(page: Page, pack: Pack) {
   }
   throw new Error('Line did not end')
 }
+
+/** Writes docs/screenshots/trainer-<name>.png only when TRAINER_SCREENSHOTS=1, so routine runs
+ * in other worktrees leave the committed screenshots alone. */
+export async function shot(page: Page, name: string) {
+  if (process.env.TRAINER_SCREENSHOTS === '1') await page.screenshot({ path: `docs/screenshots/trainer-${name}.png` })
+}
