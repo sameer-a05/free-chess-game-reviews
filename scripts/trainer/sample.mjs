@@ -9,14 +9,18 @@
 // players are rated 1400 to 2000, and counts the moves played in the first MAX_PLY
 // half-moves. The same month and byte budget always give the same result.
 //
-// Output (both ignored by Git, rebuilt by this script):
-//   scripts/trainer/sample.json       { "<4-field FEN>": { "<uci>": count } }
-//   scripts/trainer/sample-meta.json  source, filters and totals
+// Output (rebuilt by this script):
+//   scripts/trainer/sample.json       { "<4-field FEN>": { "<uci>": count } } (ignored by Git)
+//   scripts/trainer/sample-meta.json  source, filters and totals (committed)
 //
 // Counting uses a move trie that only records the children of a node after it has
 // been reached EXPAND times, so memory stays bounded while every line that club
 // players actually repeat is counted. The trie is then replayed once with chess.js
-// and merged by position, so transpositions share their counts.
+// and merged by position, so transpositions share their counts. Because a node's replies
+// are recorded only from its EXPAND-th visit on, each path into a position loses its first
+// EXPAND-1 games: a position's total (the sum of its reply counts) is slightly below the
+// number of games that reached it. Reply shares are unaffected. Move-quality glyphs
+// (Nf3?!) are stripped so analysed and unanalysed games share trie nodes.
 import { createReadStream, createWriteStream, existsSync, mkdirSync, statSync, writeFileSync, renameSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -89,8 +93,9 @@ const tokenRe = /\{[^}]*\}|\([^)]*\)|\$\d+|\d+\.(?:\.\.)?|1-0|0-1|1\/2-1\/2|\*/g
 function sansOf(movetext) {
   const out = []
   for (const tok of movetext.replace(tokenRe, ' ').split(/\s+/)) {
-    if (!tok) continue
-    out.push(tok)
+    const san = tok.replace(/[?!]+$/, '')
+    if (!san) continue
+    out.push(san)
     if (out.length >= MAX_PLY) break
   }
   return out
@@ -198,6 +203,7 @@ const meta = {
   filters: { event: 'Rated Blitz or Rated Rapid', minElo: MIN_ELO, maxElo: MAX_ELO, bothPlayers: true },
   maxPly: MAX_PLY,
   expandAfter: EXPAND,
+  note: 'Counts are games that continued from a position after the move trie expanded it; each path into a position drops its first expandAfter-1 games, so totals are slightly below games reached. Shares are unbiased.',
   minGamesPerPosition: MIN_KEEP,
   gamesRead: stats.games,
   gamesKept: stats.kept,
