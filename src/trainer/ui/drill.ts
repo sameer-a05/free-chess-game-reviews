@@ -26,7 +26,7 @@ export interface DrillContext {
 const actions = `
   <button type="button" id="hint" title="Hint (H). Counts as a miss." aria-keyshortcuts="H">${icon('bulb', 17)}Hint</button>
   <button type="button" id="skip" title="Play the repertoire move for me (S). Counts as a miss." aria-keyshortcuts="S">${icon('next', 17)}Skip</button>
-  <button type="button" id="next-line" title="Next line (Space)" aria-keyshortcuts="Space">${icon('right', 17)}Next line</button>
+  <button type="button" id="next-line" title="Next line (Space at the end of a line). Before the end it leaves this line without scoring the rest." aria-keyshortcuts="Space">${icon('right', 17)}Next line</button>
   <button type="button" id="play-out" hidden title="Keep playing this position against Stockfish">${icon('play', 16)}Play it out</button>`
 
 function drawer(packs: Pack[], s: Settings) {
@@ -300,7 +300,8 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
       ctx.home()
     } else if (e.key === ' ' && !control) {
       e.preventDefault()
-      if (!$<HTMLButtonElement>('#next-line').disabled) void nextLine()
+      // Space only moves on once the line is over, so a stray key never drops a line mid-way.
+      if (ui.root.dataset.state === 'done' && !$<HTMLButtonElement>('#next-line').disabled) void nextLine()
     } else if (e.key === 'h' || e.key === 'H') {
       hint()
     } else if (e.key === 's' || e.key === 'S') {

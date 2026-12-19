@@ -50,6 +50,8 @@ Owner: Trainer UI agent. Files: `src/entrypoints/trainer/`, `src/trainer/ui/`, `
 
 - Full `npm run verify` on trainer/ui at 8a2283e (through the lock): typecheck clean, vitest 285 passed, e2e 59 passed (30 trainer), exit 0.
 
+- Review nits (ui+games review): Learn `nextLine()` returns if the view was torn down while saving; Drill Space acts only at a line end (or the empty/caught-up states), the Next line button title says it leaves a line without scoring the rest. e2e in trainer-a11y.spec.ts. Trainer e2e 31 passed, vitest 285.
+
 ## Half-finished / waiting on others
 
 - Screenshots in docs/screenshots still show the test fixture; retake with TRAINER_SCREENSHOTS=1 once alapin.json is in the build.

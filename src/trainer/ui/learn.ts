@@ -231,6 +231,7 @@ export function mountLearn(view: HTMLElement, ctx: LearnContext) {
 
   async function nextLine() {
     await saving
+    if (destroyed) return
     load(choose([]))
   }
 

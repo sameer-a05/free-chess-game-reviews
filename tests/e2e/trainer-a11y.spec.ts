@@ -177,3 +177,26 @@ test('reduced motion: no transitions and a minimal reply delay', async ({ page, 
   const slow = await replyTime(page)
   expect(slow - fast).toBeGreaterThan(200)
 })
+
+test('Space does not drop a drill line mid-way; Space then Escape in Learn leaves cleanly', async ({ page, root }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await openTrainer(page, root, `?pack=${pack.id}&mode=drill`)
+  const fen = await ownerTurn(page)
+  const moves = await page.locator('.moves button').count()
+  await page.locator('#opening-heading').focus()
+  await page.keyboard.press('Space')
+  await page.waitForTimeout(300)
+  await expect(session(page)).toHaveAttribute('data-fen', fen)
+  await expect(page.locator('.moves button')).toHaveCount(moves)
+  await expect(page.locator('#next-line')).toHaveAttribute('title', /without scoring/)
+  for (let i = 0; i < 5; i++) {
+    await page.goto(root + `/trainer.html?pack=${pack.id}&mode=learn`)
+    await expect(session(page)).toHaveAttribute('data-state', 'watch')
+    await page.keyboard.press('Space')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.home h1')).toBeFocused()
+  }
+  await page.waitForTimeout(300)
+  expect(errors).toEqual([])
+})
