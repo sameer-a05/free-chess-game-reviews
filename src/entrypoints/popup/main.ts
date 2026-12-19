@@ -58,7 +58,10 @@ ${pasteForm}
 </footer>`
 connectSoundControls()
 element<HTMLButtonElement>('#trainer').onclick = () => {
-  void browser.tabs.create({ url: '/trainer.html' }).then(() => window.close())
+  browser.tabs
+    .create({ url: '/trainer.html' })
+    .then(() => window.close())
+    .catch((err: unknown) => console.error('Could not open the Opening Trainer', err))
 }
 const username = element<HTMLInputElement>('#username')
 const validation = element('#validation')
