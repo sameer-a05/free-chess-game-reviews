@@ -24,7 +24,10 @@ element('#app').innerHTML = `${brand}
     <small id="auto-notice">Save your username once. We check your public archive during play and briefly afterward. Reviews open in a background tab.</small>
     <p id="auto-error" role="alert"></p>
   </div>
-  <button id="last" type="button" class="primary">Review my last game</button>
+  <div class="primary-actions">
+    <button id="last" type="button" class="primary">Review my last game</button>
+    <button id="trainer" type="button">Opening Trainer</button>
+  </div>
 </form>
 ${pasteForm}
 <div class="sound-option"><span aria-hidden="true">Move sounds</span>${soundControls()}</div>
@@ -54,6 +57,9 @@ ${pasteForm}
   ${COFFEE_URL ? '<a target="_blank" rel="noopener noreferrer" href="' + COFFEE_URL + '">Buy me a coffee</a>' : ''}
 </footer>`
 connectSoundControls()
+element<HTMLButtonElement>('#trainer').onclick = () => {
+  void browser.tabs.create({ url: '/trainer.html' }).then(() => window.close())
+}
 const username = element<HTMLInputElement>('#username')
 const validation = element('#validation')
 const save = element<HTMLButtonElement>('#save')
