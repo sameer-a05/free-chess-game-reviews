@@ -1,0 +1,19 @@
+{
+  "source": "https://database.lichess.org/standard/lichess_db_standard_rated_2026-11.pgn.zst",
+  "license": "CC0 1.0 (Lichess open database)",
+  "month": "2026-11",
+  "bytes": 1000000000,
+  "filters": {
+    "event": "Rated Blitz or Rated Rapid",
+    "minElo": 1400,
+    "maxElo": 2000,
+    "bothPlayers": true
+  },
+  "maxPly": 32,
+  "expandAfter": 6,
+  "minGamesPerPosition": 5,
+  "gamesRead": 3047489,
+  "gamesKept": 965643,
+  "positions": 35314,
+  "startPositionGames": 965643
+}
