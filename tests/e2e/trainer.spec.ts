@@ -1,0 +1,197 @@
+// T2: trainer page, Home and Drill (plan 2.3 to 2.5, milestone T2).
+import { test, expect } from './extension'
+import {
+  clearSounds,
+  expected,
+  finishLine,
+  firstPack,
+  key,
+  openTrainer,
+  ownerTurn,
+  play,
+  session,
+  sounds,
+  wrongMove,
+} from './trainer-helpers'
+
+const pack = firstPack()
+const black = pack.color === 'b'
+const card = (page: import('@playwright/test').Page) => page.locator(`.pack[data-pack="${pack.id}"]`)
+
+test('home lists the repertoires with honest progress and no gamification', async ({ page, root }) => {
+  await openTrainer(page, root)
+  await expect(card(page)).toBeVisible()
+  await expect(card(page)).toContainText('positions')
+  await expect(card(page)).toContainText('0 due')
+  await expect(card(page)).toContainText('0% learned')
+  await expect(card(page).getByRole('button', { name: /^Drill/ })).toBeVisible()
+  await expect(card(page).getByRole('button', { name: /^Learn/ })).toBeVisible()
+  await expect(card(page).getByRole('button', { name: /^Play it out/ })).toBeVisible()
+  await expect(page.locator('#drill-due')).toBeDisabled()
+  await expect(page.locator('#report')).toBeVisible()
+  await expect(page.locator('#to-reviews')).toHaveAttribute('href', 'review.html')
+  const text = (await page.locator('body').innerText()).toLowerCase()
+  for (const word of ['streak', ' xp', 'badge', 'level up', 'reminder']) expect(text).not.toContain(word)
+  await page.screenshot({ path: 'docs/screenshots/trainer-home-1280.png' })
+})
+
+test('a correct move plays its sound, earns a check and the trainer replies', async ({ page, root }) => {
+  await openTrainer(page, root)
+  await card(page).getByRole('button', { name: /^Drill/ }).click()
+  const fen = await ownerTurn(page)
+  await expect(page.locator('#hint')).toBeEnabled()
+  // No arrows in Drill.
+  await expect(page.locator('#board .cg-shapes line')).toHaveCount(0)
+  await clearSounds(page)
+  const right = expected(pack, fen)
+  await play(page, right.uci, black)
+  await expect(page.locator('#verdict')).toHaveClass('ok')
+  await expect(page.locator('#verdict')).toContainText(right.san)
+  if (right.idea) await expect(page.locator('#comment')).toHaveText(right.idea)
+  await expect(page.locator('.moves button.ok')).toHaveCount(1)
+  const next = await ownerTurn(page, fen)
+  expect(next).not.toBe(fen)
+  const played = await sounds(page)
+  // The owner's move and, unless the line ended, the trainer's reply.
+  expect(played.length).toBeGreaterThanOrEqual(1)
+  expect(played.every((e) => ['move', 'capture', 'castle', 'check', 'promote', 'end'].includes(e))).toBe(true)
+  if ((await session(page).getAttribute('data-state')) === 'owner') expect(played.length).toBeGreaterThanOrEqual(2)
+})
+
+test('a wrong move goes back, names the repertoire move and is rescheduled', async ({ page, root }) => {
+  await openTrainer(page, root)
+  await card(page).getByRole('button', { name: /^Drill/ }).click()
+  const fen = await ownerTurn(page)
+  const right = expected(pack, fen)
+  await clearSounds(page)
+  await play(page, wrongMove(pack, fen), black)
+  await expect(page.locator('#verdict')).toHaveText('Not your repertoire move')
+  await expect(page.locator('#comment')).toContainText(right.san)
+  await expect(session(page)).toHaveAttribute('data-state', 'owner')
+  await expect(session(page)).toHaveAttribute('data-fen', fen)
+  // The piece went back and the piece to move is marked (not an arrow).
+  await expect(page.locator('#board square.hint')).toHaveCount(1)
+  expect(await sounds(page)).toContain('illegal')
+  const stored = await page.evaluate(async () => {
+    const value = await (globalThis as any).chrome.storage.local.get('trainer.history.v1')
+    return value['trainer.history.v1']
+  })
+  const scheduled = stored.cards[key(fen)]
+  expect(scheduled.uci).toBe(right.uci)
+  expect(scheduled.lapses).toBe(1)
+  expect(scheduled.due - Date.now()).toBeLessThan(60 * 60 * 1000)
+  // Playing the right move now continues the line, marked as missed.
+  await play(page, right.uci, black)
+  await ownerTurn(page, fen)
+  await expect(page.locator('.moves button.miss')).toHaveCount(1)
+})
+
+test('hint: first press marks the piece, second shows the move, and it counts as a miss', async ({ page, root }) => {
+  await openTrainer(page, root)
+  await card(page).getByRole('button', { name: /^Drill/ }).click()
+  const fen = await ownerTurn(page)
+  const right = expected(pack, fen)
+  await page.locator('#hint').click()
+  await expect(page.locator('#verdict')).toHaveText('Hint')
+  await expect(page.locator('#board square.hint')).toHaveCount(1)
+  await expect(page.locator('#comment')).not.toContainText(right.san)
+  await page.locator('#hint').click()
+  await expect(page.locator('#verdict')).toContainText(right.san)
+  await expect(page.locator('#hint')).toBeDisabled()
+  await play(page, right.uci, black)
+  await ownerTurn(page, fen)
+  await expect(page.locator('.moves button.miss')).toHaveCount(1)
+  const lapses = await page.evaluate(async (k) => {
+    const value = await (globalThis as any).chrome.storage.local.get('trainer.history.v1')
+    return value['trainer.history.v1'].cards[k].lapses
+  }, key(fen))
+  expect(lapses).toBe(1)
+})
+
+test('the end of a line shows its plan, then Next line (Space) starts another', async ({ page, root }) => {
+  await openTrainer(page, root)
+  await card(page).getByRole('button', { name: /^Drill/ }).click()
+  const end = await finishLine(page, pack)
+  await expect(page.locator('#verdict')).toHaveText('Line complete')
+  const plan = pack.nodes[key(end)]?.plan
+  expect(plan).toBeTruthy()
+  await expect(page.locator('#comment')).toHaveText(plan!)
+  await expect(page.locator('#next-line')).toHaveClass(/primary/)
+  await expect(page.locator('#prompt')).toContainText('found without help')
+  await page.screenshot({ path: 'docs/screenshots/trainer-drill-end-1280.png' })
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await page.keyboard.press('Space')
+  await expect(page.locator('#verdict')).not.toHaveText('Line complete')
+  await expect(session(page)).toHaveAttribute('data-state', /owner|opponent/)
+})
+
+test('progress persists across a reload', async ({ page, root }) => {
+  await openTrainer(page, root)
+  await card(page).getByRole('button', { name: /^Drill/ }).click()
+  const fen = await ownerTurn(page)
+  await play(page, expected(pack, fen).uci, black)
+  await ownerTurn(page, fen)
+  await page.keyboard.press('Escape')
+  await expect(card(page)).toHaveAttribute('data-learned', '1')
+  await page.reload()
+  await expect(card(page)).toHaveAttribute('data-learned', '1')
+  await expect(card(page)).not.toContainText('No drills yet')
+  await expect(card(page)).toContainText('Accuracy 100%')
+})
+
+test('deep links open a validated position and reject anything else', async ({ page, root }) => {
+  // The first two plies of the pack's first owner line.
+  const first = pack.nodes['rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -']!.moves[0]!
+  const reply = pack.nodes[first.next]!.moves.find((e) => !e.inactive && !e.disabled)!
+  await openTrainer(page, root, `?pack=${pack.id}&path=${first.uci}.${reply.uci}&mode=drill`)
+  const fen = await ownerTurn(page)
+  if (!black) expect(key(fen)).toBe(reply.next)
+  await expect(page.locator('.moves button').first()).toHaveAttribute('data-san', first.san)
+  await expect(page.locator('.moves button').nth(1)).toHaveAttribute('data-san', reply.san)
+
+  for (const bad of [
+    `?pack=${pack.id}&path=e2e4.h7h5.zz&mode=drill`,
+    `?pack=${pack.id}&path=a2a3&mode=drill`,
+    `?pack=nope&mode=drill`,
+    `?pack=${pack.id}&mode=fen`,
+    `?pack=${pack.id}&fen=8/8/8/8/8/8/8/8&mode=drill&path=${encodeURIComponent('8/8/8')}`,
+  ]) {
+    await page.goto(root + '/trainer.html' + bad)
+    await expect(page.locator('#notice')).toBeVisible()
+    await expect(page.locator('.session')).toHaveCount(0)
+  }
+})
+
+test('Escape goes back home and the page has a layout at a large desktop size', async ({ page, root }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await openTrainer(page, root)
+  await page.screenshot({ path: 'docs/screenshots/trainer-home-1920.png' })
+  await card(page).getByRole('button', { name: /^Drill/ }).click()
+  const fen = await ownerTurn(page)
+  await page.locator('#drawer summary').click()
+  await expect(page.locator('#opt-due')).toBeChecked()
+  await expect(page.locator('.tree button[aria-current]')).toHaveCount(1)
+  await play(page, expected(pack, fen).uci, black)
+  await ownerTurn(page, fen)
+  await page.screenshot({ path: 'docs/screenshots/trainer-drill-1920.png' })
+  const board = (await page.locator('#board').boundingBox())!
+  const panel = (await page.locator('.panel').boundingBox())!
+  expect(board.width).toBeGreaterThan(700)
+  expect(panel.x).toBeGreaterThan(board.x + board.width)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.home')).toBeVisible()
+})
+
+test('drill at 1280x800 fits the window', async ({ page, root }) => {
+  await openTrainer(page, root)
+  await card(page).getByRole('button', { name: /^Drill/ }).click()
+  const fen = await ownerTurn(page)
+  await play(page, expected(pack, fen).uci, black)
+  await ownerTurn(page, fen)
+  const board = (await page.locator('#board').boundingBox())!
+  const panel = (await page.locator('.panel').boundingBox())!
+  expect(board.y + board.height).toBeLessThanOrEqual(800)
+  expect(panel.x + panel.width).toBeLessThanOrEqual(1280)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280)
+  await page.screenshot({ path: 'docs/screenshots/trainer-drill-1280.png' })
+})
