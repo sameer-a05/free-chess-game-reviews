@@ -15,15 +15,18 @@ Read [the plan](OPENING_TRAINER.md) and [contracts](TRAINER_CONTRACTS.md). Base 
 | Branch | Last code commit | State | Next step |
 |---|---|---|---|
 | trainer/main | 7ff8e76 (T0) + docs | Contracts, checkpoint | Integrate trainer/shared and T1 content after verify and independent review |
-| trainer/shared | cc96c6e (WIP) | Lead hooks: `scripts/trainer/sample.mjs` (1 GB Lichess sample), `scripts/trainer/engine.mjs` (parallel depth-20 cache), `board.hint()`, optional `Engine` strength, `src/trainer/play.ts`, popup `#trainer`, fair-play unit test. Typecheck and fair-play test pass | Full verify through the lock, independent review, merge into trainer/main |
+| trainer/shared | c204244 | Verify passed at fad953b (typecheck, 231 units, build, 29 e2e). Independent reviewer is reproducing. Lead hooks: `scripts/trainer/sample.mjs` (1 GB Lichess sample), `scripts/trainer/engine.mjs` (parallel depth-20 cache), `board.hint()`, optional `Engine` strength, `src/trainer/play.ts`, popup `#trainer`, fair-play unit test. Typecheck and fair-play test pass | Full verify through the lock, independent review, merge into trainer/main |
 | trainer/content | cc96c6e (merged shared) | Rebuild from zero | Alapin PGN, compiler, validator, engine cache, coverage report |
 | trainer/logic | 59acfef + merge 1e5c7fe | Graph, weighted picks, SM-2 scheduler, local history, 9 unit tests | Editor overlays, RAV PGN round trip, T5 tests |
-| trainer/ui | cc96c6e (merged shared) | Not started | trainer.html, home, Drill (T2) |
+| trainer/ui | 974d29b | T2 done: trainer.html, Home, Drill, deep links, 9 e2e tests, screenshots on a fixture pack (see docs/checkpoints/trainer-ui.md) | T4 Learn and Play it out, then T5 editor screens |
 | trainer/games | 9f286c0 + merge 067926f | Pure matching, coverage, deviation grouping, due lists, 6 tests | Archive snapshots, report UI, matchGame for the review link |
 | trainer/review | none (read-only) | Not started this session | Reproduce each milestone candidate |
 | trainer/chess | none (read-only) | Not started this session | Review the Alapin pack when the validator passes |
 
 ## Sample
+
+Sample built: 965,643 of 3,047,489 games kept, 35,314 positions (sample-meta.json on trainer/shared). Copied into trainer-content.
+
 
 `node scripts/heavy.mjs "lead: sample" -- node --max-old-space-size=6144 scripts/trainer/sample.mjs` downloads the first 1,000,000,000 bytes of `lichess_db_standard_rated_2026-11.pgn.zst` to `.trainer-data/` (ignored), keeps rated blitz and rapid games with both players 1400 to 2000 (about 1 million games), and writes `scripts/trainer/sample.json` (ignored) and `scripts/trainer/sample-meta.json`. A partial download resumes. Copy `sample.json` into other worktrees; never commit it.
 
