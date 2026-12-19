@@ -2,6 +2,12 @@
 
 Read [the plan](OPENING_TRAINER.md) and [contracts](TRAINER_CONTRACTS.md). Base main is 2df98ad. The owner chose to include the Black Caro-Kann pack at T3b. Do not touch v14 branches or publish to the store. Each row names the branch's last code commit at this push; run `git log -1 origin/<branch>` for the exact tip.
 
+## Session 3 (2026-12-19, a Mac)
+
+- **Machine.** This session runs on a Mac (Apple M3, 8 cores, 16 GB, about 10 GB free disk). The lead clone is `~/Desktop/free chess review` (branch trainer/main). Sibling worktrees are in `~/Desktop/free-chess-review-worktrees/trainer-<role>` (stage, shared, content, content-kid, content-caro, logic, ui, games, plus read-only review and chess). The Lichess sample download is shared at `~/Desktop/free-chess-review-worktrees/.trainer-data` and symlinked into worktrees (`.trainer-data` is in the repo's `info/exclude`).
+- **Step 2 (save local work): the Windows worktrees `C:\Users\sameer\Downloads\trainer-<role>` are not on this machine**, so nothing there could be checked, committed or pushed from here. On GitHub, trainer/content-kid and trainer/content-caro are still at 402d210 (no KID or Caro work pushed) and trainer/content has no Vienna or Fantasy files. If the Windows machine is available, run `git add -A && git commit -m "WIP <role>" && git push` in trainer-content, trainer-content-kid, trainer-content-caro and trainer-ui there; the lead will merge it. Until then this session rebuilds that work from the pushed branches.
+- All new worktrees here are clean at their origin tips.
+
 ## Session 2 recovery (2026-12-18, new machine)
 
 - **No pull requests exist** on GitHub for this repo (the API returns an empty list for open and closed PRs). The previous session's work is only on the pushed `trainer/*` branches.
