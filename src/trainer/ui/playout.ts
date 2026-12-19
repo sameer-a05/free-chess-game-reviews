@@ -10,7 +10,7 @@ import { gradePlay, LEVELS, playReply } from '../play'
 import type { Pack } from '../types'
 import { walk, type Mode } from './data'
 import { numberOf } from './notation'
-import { mountSession, renderTree } from './session'
+import { mountSession, renderTree, shortcuts } from './session'
 import type { Settings } from './settings'
 
 export interface PlayContext {
@@ -193,18 +193,17 @@ export function mountPlayout(view: HTMLElement, ctx: PlayContext) {
   stop.onclick = () => void review()
   $('#restart').onclick = setup
 
-  const keys = (e: KeyboardEvent) => {
-    if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return
+  const removeKeys = shortcuts((e) => {
+    if (e.key !== 'Escape') return
     e.preventDefault()
     ctx.home()
-  }
-  document.addEventListener('keydown', keys)
+  })
   setup()
 
   return () => {
     destroyed = true
     controller.abort()
-    document.removeEventListener('keydown', keys)
+    removeKeys()
     ui.destroy()
   }
 }

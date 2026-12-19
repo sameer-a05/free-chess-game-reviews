@@ -14,6 +14,8 @@ export interface HomeContext {
   packs: Pack[]
   fixture: boolean
   notice?: string
+  /** True once the page has moved on to another route: Home then renders nothing. */
+  stale?(): boolean
   open(mode: Mode, pack?: Pack, path?: string[], due?: boolean): void
 }
 
@@ -26,11 +28,12 @@ export async function mountHome(view: HTMLElement, ctx: HomeContext) {
   } catch {
     // Progress just starts empty.
   }
+  if (ctx.stale?.()) return
   const due = totalDue(ctx.packs, history)
   view.innerHTML = `<section class="home">
     <div class="home-head">
       <div>
-        <h1>Opening Trainer</h1>
+        <h1 tabindex="-1">Opening Trainer</h1>
         <p class="muted">Learn your repertoire and drill it against the replies club players really choose.</p>
       </div>
       <button type="button" id="drill-due" class="primary" ${due ? '' : 'disabled'}>${icon('target', 18)}Drill everything due<span class="count">${due}</span></button>

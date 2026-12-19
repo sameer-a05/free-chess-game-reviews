@@ -39,10 +39,19 @@ Owner: Trainer UI agent. Files: `src/entrypoints/trainer/`, `src/trainer/ui/`, `
 - innerHTML audit: every pack, PGN, idea, plan and error string reaches the DOM via textContent or `escape()`; the innerHTML templates only hold static markup and escaped names.
 - Results: tsc clean, vitest 285 passed, trainer e2e 22 passed (incl. trainer-games).
 
+## Done (T7 polish, session 3)
+
+- Layout: < 900 px stacks the board over the panel; < 560 px tightens padding, icon-only "Game reviews" link, one-column options, wrapping editor rows. Checked by e2e at 390x844 and 768x1024 (every mode, drawer open, no sideways scroll), 1280x800 fit and 1920 (existing tests).
+- Accessibility: coach bubble is `role=status aria-live=polite aria-atomic`, prompt `aria-live=polite`, move errors `aria-live=assertive`; tree rows, choice rows (now with their status) and icon buttons labelled; focus moves to the view heading (`h1[tabindex=-1]`, with a visually hidden mode name) after every route change, and `document.title` names the view; Home no longer renders over a newer route (`stale()`); editor dialogs keep Tab inside, Escape closes them only, focus returns to the opener.
+- Keyboard: a "Type a move" box in every session (SAN or UCI, same path as a board move, readable error) so Drill, Learn, Play it out and the editor work without a mouse. Shortcuts via `shortcuts()` in session.ts ignore modifiers, open dialogs and text fields/selects/sliders: Drill H hint, S skip, Space next line, Escape home; Learn ←/→/Home/End, Space, H; editor ←/→; Escape in the move box only clears it. `aria-keyshortcuts` on the buttons.
+- Reduced motion: CSS transitions/animations off, board animation off (shared board), opponent reply delay 60 ms instead of 450 ms (`replyDelay()`).
+- Editor: Add/Edit idea on your active move (dialog, `edit(pack, path, uci, idea)`, '' removes), the idea shown under the row as text.
+- e2e: new `tests/e2e/trainer-a11y.spec.ts` (7: 390 and 768 layouts, keyboard-only drill, Learn arrows + focus after route changes incl. back/forward, live regions + labels, dialog focus trap/return, reduced motion reply timing) and an idea test in trainer-editor.spec.ts. 390/768 screenshots are written with TRAINER_SCREENSHOTS=1 (`home-390`, `drill-390`, `home-768`, `drill-768`).
+
 ## Half-finished / waiting on others
 
 - Screenshots in docs/screenshots still show the test fixture; retake with TRAINER_SCREENSHOTS=1 once alapin.json is in the build.
 
 ## Next step
 
-T7 polish: narrow layouts (< 900 px stacks; check 390 px and 768 px), an aria pass (live regions, labels on tree and choice rows, focus after route changes), keyboard (Tab order, focus return after dialogs), `prefers-reduced-motion` (opponent reply delay and board animation already follow it), then retake screenshots with the Alapin pack.
+Lead: after alapin.json is merged, run the trainer specs with TRAINER_SCREENSHOTS=1 to retake every trainer-*.png (now including the 390/768 ones). UI: T6.2 review-page link is the games/review owners'; remaining UI work is whatever the independent review of trainer/ui finds.

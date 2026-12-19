@@ -8,7 +8,7 @@ import { playMoveSound } from '../../ui/sound'
 import type { Edge, Pack } from '../types'
 import { fenAfter, keyAfter, loadPacks, walk, type Mode, type Step } from './data'
 import { numberOf } from './notation'
-import { mountSession, renderTree } from './session'
+import { mountSession, renderTree, shortcuts } from './session'
 import { escape } from './drill'
 
 export interface EditContext {
@@ -106,7 +106,7 @@ export function mountEditor(view: HTMLElement, ctx: EditContext) {
       <span class="row-actions"></span>`
     const goButton = item.querySelector<HTMLButtonElement>('.go')!
     goButton.textContent = label
-    goButton.setAttribute('aria-label', `Go to ${label}`)
+    goButton.setAttribute('aria-label', `Go to ${label} · ${status}`)
     goButton.onclick = () => go([...path, edge.uci])
     const actions = item.querySelector('.row-actions')!
     if (mine && edge.inactive && !edge.disabled) {
@@ -117,6 +117,21 @@ export function mountEditor(view: HTMLElement, ctx: EditContext) {
       use.setAttribute('aria-label', `Use ${label} as your move`)
       use.onclick = () => void apply(() => edit(pack, path, edge.uci), `${label} is now your move.`)
       actions.append(use)
+    }
+    if (state === 'active') {
+      const ideaButton = document.createElement('button')
+      ideaButton.type = 'button'
+      ideaButton.className = 'idea-edit'
+      ideaButton.textContent = edge.idea ? 'Edit idea' : 'Add idea'
+      ideaButton.setAttribute('aria-label', `${edge.idea ? 'Edit' : 'Add'} the idea of ${label}`)
+      ideaButton.onclick = () => editIdea(edge, label)
+      actions.append(ideaButton)
+      if (edge.idea) {
+        const idea = document.createElement('p')
+        idea.className = 'idea'
+        idea.textContent = edge.idea
+        item.append(idea)
+      }
     }
     const toggle = document.createElement('button')
     toggle.type = 'button'
@@ -170,16 +185,59 @@ export function mountEditor(view: HTMLElement, ctx: EditContext) {
     }
   }
 
+  /** A modal dialog: Tab stays inside it, Escape or Close closes it, and focus goes back to
+   * the control that opened it. */
   function dialog(title: string, body: string) {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : undefined
     const d = document.createElement('dialog')
     d.className = 'editor-dialog'
-    d.setAttribute('aria-label', title)
-    d.innerHTML = `<div class="inline"><h2>${escape(title)}</h2><button type="button" class="close" aria-label="Close">${icon('close', 18)}</button></div>${body}`
+    d.setAttribute('aria-labelledby', 'dialog-title')
+    d.innerHTML = `<div class="inline"><h2 id="dialog-title">${escape(title)}</h2><button type="button" class="close" aria-label="Close">${icon('close', 18)}</button></div>${body}`
     d.querySelector<HTMLButtonElement>('.close')!.onclick = () => d.close()
-    d.onclose = () => d.remove()
+    d.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return
+      const items = [...d.querySelectorAll<HTMLElement>('button, [href], input, textarea, select')].filter((el) => !(el as HTMLButtonElement).disabled && el.offsetParent !== null)
+      const first = items[0]
+      const last = items.at(-1)
+      if (!first || !last) return
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    })
+    d.onclose = () => {
+      d.remove()
+      if (opener?.isConnected) opener.focus()
+    }
     document.body.append(d)
     d.showModal()
     return d
+  }
+
+  function editIdea(edge: Edge, label: string) {
+    const d = dialog('Idea for ' + label, `<form id="idea-form"><label for="idea-in">What this move is for. It is shown in Learn and after the move in Drill.</label>
+      <textarea id="idea-in" rows="4" maxlength="600"></textarea><p role="alert" id="idea-error" hidden></p>
+      <div class="inline"><button type="button" id="idea-cancel">Cancel</button><button class="primary">Save idea</button></div></form>`)
+    const area = d.querySelector<HTMLTextAreaElement>('#idea-in')!
+    area.value = edge.idea ?? ''
+    area.focus()
+    d.querySelector<HTMLButtonElement>('#idea-cancel')!.onclick = () => d.close()
+    d.querySelector<HTMLFormElement>('#idea-form')!.onsubmit = async (e) => {
+      e.preventDefault()
+      const error = d.querySelector<HTMLElement>('#idea-error')!
+      try {
+        changed(await edit(pack, path, edge.uci, area.value))
+        d.close()
+        go(path, true)
+        ui.prompt(area.value.trim() ? `Idea for ${label} saved.` : `Idea for ${label} removed.`)
+      } catch (err) {
+        error.hidden = false
+        error.textContent = err instanceof Error ? err.message : 'The idea could not be saved.'
+      }
+    }
   }
 
   $('#export').onclick = () => {
@@ -235,9 +293,7 @@ export function mountEditor(view: HTMLElement, ctx: EditContext) {
   }
 
   $('#back').onclick = () => ctx.home()
-  const keys = (e: KeyboardEvent) => {
-    if (e.defaultPrevented || document.querySelector('dialog[open]')) return
-    if ((e.target as HTMLElement).closest('input, select, textarea')) return
+  const removeKeys = shortcuts((e) => {
     if (e.key === 'Escape') {
       e.preventDefault()
       ctx.home()
@@ -251,13 +307,13 @@ export function mountEditor(view: HTMLElement, ctx: EditContext) {
         go([...path, next.uci])
       }
     }
-  }
-  document.addEventListener('keydown', keys)
+  })
   go(path)
 
   return () => {
     check?.abort()
-    document.removeEventListener('keydown', keys)
+    removeKeys()
+    document.querySelector('dialog.editor-dialog')?.remove()
     ui.destroy()
   }
 }

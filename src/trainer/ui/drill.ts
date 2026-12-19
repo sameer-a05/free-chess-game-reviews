@@ -5,7 +5,7 @@ import { playMoveSound, playSound } from '../../ui/sound'
 import { icon } from '../../ui/icons'
 import type { History, Line, Pack } from '../types'
 import { fenAfter, keyAfter, linesThrough, walk, type Mode, type Step } from './data'
-import { mountSession, renderTree } from './session'
+import { mountSession, renderTree, replyDelay, shortcuts } from './session'
 import { numberOf } from './notation'
 import type { Settings } from './settings'
 
@@ -23,12 +23,10 @@ export interface DrillContext {
   open(mode: Mode, pack: Pack, path: string[]): void
 }
 
-const REPLY_MS = 450
-
 const actions = `
-  <button type="button" id="hint" title="Hint (H). Counts as a miss.">${icon('bulb', 17)}Hint</button>
-  <button type="button" id="skip" title="Play the repertoire move for me. Counts as a miss.">${icon('next', 17)}Skip</button>
-  <button type="button" id="next-line" title="Next line (Space)">${icon('right', 17)}Next line</button>
+  <button type="button" id="hint" title="Hint (H). Counts as a miss." aria-keyshortcuts="H">${icon('bulb', 17)}Hint</button>
+  <button type="button" id="skip" title="Play the repertoire move for me (S). Counts as a miss." aria-keyshortcuts="S">${icon('next', 17)}Skip</button>
+  <button type="button" id="next-line" title="Next line (Space)" aria-keyshortcuts="Space">${icon('right', 17)}Next line</button>
   <button type="button" id="play-out" hidden title="Keep playing this position against Stockfish">${icon('play', 16)}Play it out</button>`
 
 function drawer(packs: Pack[], s: Settings) {
@@ -178,7 +176,7 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
         render()
         ui.prompt(`${line!.pack.color === 'w' ? 'Black' : 'White'} played ${numberOf(step.ply)} ${step.ply.san}. Your move.`)
         advance()
-      }, REPLY_MS)
+      }, replyDelay())
       return
     }
     card = { recorded: false, hints: 0, missed: false }
@@ -296,22 +294,19 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
   $('#next-line').onclick = () => void nextLine()
   $('#play-out').onclick = () => line && ctx.open('play', line.pack, line.path)
 
-  const keys = (e: KeyboardEvent) => {
-    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
-    if (document.querySelector('dialog[open]')) return
-    const target = e.target as HTMLElement
-    const typing = target.closest('input, select, textarea, button, summary, a')
+  const removeKeys = shortcuts((e, control) => {
     if (e.key === 'Escape') {
       e.preventDefault()
       ctx.home()
-    } else if (e.key === ' ' && !typing) {
+    } else if (e.key === ' ' && !control) {
       e.preventDefault()
       if (!$<HTMLButtonElement>('#next-line').disabled) void nextLine()
-    } else if ((e.key === 'h' || e.key === 'H') && !target.closest('input, select, textarea')) {
+    } else if (e.key === 'h' || e.key === 'H') {
       hint()
+    } else if (e.key === 's' || e.key === 'S') {
+      skip()
     }
-  }
-  document.addEventListener('keydown', keys)
+  })
 
   void loadHistory()
     .then((h) => {
@@ -323,7 +318,7 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
   return () => {
     destroyed = true
     clearTimeout(timer)
-    document.removeEventListener('keydown', keys)
+    removeKeys()
     ui.destroy()
   }
 }

@@ -187,3 +187,31 @@ test('every line turned off: Drill and Learn explain instead of failing', async 
   await expect(page.locator(`.card.pack[data-pack="${pack.id}"]`)).toHaveAttribute('data-total', '0')
   expect(errors).toEqual([])
 })
+
+test('edit the idea of your move: shown in the editor and in Learn, kept as text', async ({ page, root }) => {
+  await openTrainer(page, root, link(ownerAt.path))
+  const k = ownerAt.fen.split(' ').slice(0, 4).join(' ')
+  const mine = active(pack, k)!
+  const text = '<b>Grab space</b> & keep the c-pawn back.'
+  await row(page, mine.uci).getByRole('button', { name: /(Edit|Add) the idea/ }).click()
+  const dialog = page.locator('dialog.editor-dialog')
+  await expect(dialog.locator('#idea-in')).toBeFocused()
+  await expect(dialog.locator('#idea-in')).toHaveValue(mine.idea ?? '')
+  await dialog.locator('#idea-in').fill(text)
+  await dialog.getByRole('button', { name: 'Save idea' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(row(page, mine.uci).locator('.idea')).toHaveText(text)
+  await expect(row(page, mine.uci)).toHaveAttribute('data-state', 'active')
+  expect((await overlay(page)).ideas).toBeTruthy()
+  // Learn shows it as plain text at that position.
+  await page.goto(root + `/trainer.html?pack=${pack.id}${ownerAt.path.length ? '&path=' + ownerAt.path.join('.') : ''}&mode=learn`)
+  await expect(page.locator('#comment')).toHaveText(text)
+  await expect(page.locator('#comment b')).toHaveCount(0)
+  // An empty idea removes it.
+  await page.goto(root + '/trainer.html' + link(ownerAt.path))
+  await row(page, mine.uci).getByRole('button', { name: /Edit the idea/ }).click()
+  await page.locator('#idea-in').fill('')
+  await page.getByRole('button', { name: 'Save idea' }).click()
+  await expect(page.locator('#prompt')).toContainText('removed')
+  await expect(row(page, mine.uci).locator('.idea')).toHaveCount(0)
+})

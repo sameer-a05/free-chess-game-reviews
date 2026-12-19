@@ -13,6 +13,8 @@ import { mountLearn } from './learn'
 import { mountPlayout } from './playout'
 import { loadSettings, saveSettings, type Settings } from './settings'
 
+const MODE_TITLE: Record<Mode, string> = { drill: 'Drill', learn: 'Learn', play: 'Play it out', edit: 'Edit repertoire' }
+
 export async function startTrainer(app: HTMLElement) {
   document.title = 'Opening Trainer · ' + NAME
   app.innerHTML = `<div class="page">
@@ -53,9 +55,18 @@ export async function startTrainer(app: HTMLElement) {
     route(notice)
   }
 
+  let routes = 0
+  /** After a route change, focus goes to the new view's main heading so keyboard and screen
+   * reader users start there. */
+  function arrive(label: string) {
+    document.title = label + ' · Opening Trainer · ' + NAME
+    view.querySelector<HTMLElement>('h1[tabindex]')?.focus({ preventScroll: true })
+  }
+
   function route(notice?: string) {
     teardown?.()
     teardown = undefined
+    const token = ++routes
     window.scrollTo(0, 0)
     const link = parseLink(location.search, packs)
     if (!link || 'error' in link || !packs.length) {
@@ -65,12 +76,17 @@ export async function startTrainer(app: HTMLElement) {
         fixture,
         notice: notice ?? (link && 'error' in link ? link.error : undefined),
         open,
-      })
-      view.querySelector<HTMLElement>('h1')?.focus?.()
+        stale: () => token !== routes,
+      }).then(() => token === routes && arrive('Repertoires'))
       return
     }
+    teardown = mount(link)
+    if (teardown) arrive(MODE_TITLE[link.mode])
+  }
+
+  function mount(link: Exclude<ReturnType<typeof parseLink>, undefined | { error: string }>): (() => void) | undefined {
     if (link.mode === 'drill') {
-      teardown = mountDrill(view, {
+      return mountDrill(view, {
         packs,
         pack: link.pack,
         path: link.path,
@@ -83,7 +99,6 @@ export async function startTrainer(app: HTMLElement) {
         home: () => home(),
         open,
       })
-      return
     }
     const settingsHooks = {
       settings,
@@ -93,19 +108,17 @@ export async function startTrainer(app: HTMLElement) {
       },
     }
     if (link.mode === 'learn' && link.pack) {
-      teardown = mountLearn(view, { pack: link.pack, path: link.path, home: () => home(), open })
-      return
+      return mountLearn(view, { pack: link.pack, path: link.path, home: () => home(), open })
     }
     if (link.mode === 'play' && link.pack) {
-      teardown = mountPlayout(view, { pack: link.pack, path: link.path, ...settingsHooks, home: () => home(), open })
-      return
+      return mountPlayout(view, { pack: link.pack, path: link.path, ...settingsHooks, home: () => home(), open })
     }
     if (link.mode === 'edit' && link.pack) {
-      teardown = mountEditor(view, { pack: link.pack, path: link.path, update, home: () => home(), open })
-      return
+      return mountEditor(view, { pack: link.pack, path: link.path, update, home: () => home(), open })
     }
     history.replaceState(null, '', location.pathname)
     route('Pick a repertoire first.')
+    return undefined
   }
 
   window.addEventListener('popstate', () => route())

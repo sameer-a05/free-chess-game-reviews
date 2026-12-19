@@ -7,7 +7,7 @@ import { icon } from '../../ui/icons'
 import type { History, Pack } from '../types'
 import { fenAfter, keyAfter, linesThrough, walk, type Mode, type Step } from './data'
 import { numberOf } from './notation'
-import { mountSession, renderTree } from './session'
+import { mountSession, renderTree, replyDelay, shortcuts } from './session'
 
 export interface LearnContext {
   pack: Pack
@@ -16,14 +16,12 @@ export interface LearnContext {
   open(mode: Mode, pack: Pack, path: string[]): void
 }
 
-const REPLY_MS = 450
-
 const actions = `
-  <button type="button" id="prev" title="Previous move (←)" aria-label="Previous move">${icon('previous', 18)}</button>
-  <button type="button" id="step" title="Next move (→)" aria-label="Next move">${icon('next', 18)}</button>
-  <button type="button" id="hint" hidden title="Hint (H)">${icon('bulb', 17)}Hint</button>
+  <button type="button" id="prev" title="Previous move (←)" aria-label="Previous move" aria-keyshortcuts="ArrowLeft">${icon('previous', 18)}</button>
+  <button type="button" id="step" title="Next move (→)" aria-label="Next move" aria-keyshortcuts="ArrowRight">${icon('next', 18)}</button>
+  <button type="button" id="hint" hidden title="Hint (H)" aria-keyshortcuts="H">${icon('bulb', 17)}Hint</button>
   <button type="button" id="recall" title="Play this line back from memory">${icon('undo', 17)}Play it back</button>
-  <button type="button" id="next-line" title="Next line (Space)">${icon('right', 17)}Next line</button>`
+  <button type="button" id="next-line" title="Next line (Space)" aria-keyshortcuts="Space">${icon('right', 17)}Next line</button>`
 
 /** The share of an opponent reply among the active replies at its position. */
 function share(pack: Pack, step: Step) {
@@ -91,6 +89,7 @@ export function mountLearn(view: HTMLElement, ctx: LearnContext) {
 
   // Watching: step through with the arrows; the owner may also play the arrowed move.
   function watch(index: number) {
+    if (!steps.length) return
     clearTimeout(timer)
     phase = 'watch'
     at = Math.max(0, Math.min(index, steps.length))
@@ -172,7 +171,7 @@ export function mountLearn(view: HTMLElement, ctx: LearnContext) {
         playMoveSound(s.fen, s.edge.uci)
         at++
         advance()
-      }, REPLY_MS)
+      }, replyDelay())
       return
     }
     missed = false
@@ -242,12 +241,7 @@ export function mountLearn(view: HTMLElement, ctx: LearnContext) {
   recallButton.onclick = recall
   $('#next-line').onclick = () => void nextLine()
 
-  const keys = (e: KeyboardEvent) => {
-    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
-    if (document.querySelector('dialog[open]')) return
-    const target = e.target as HTMLElement
-    if (target.closest('input, select, textarea')) return
-    const control = target.closest('button, summary, a')
+  const removeKeys = shortcuts((e, control) => {
     if (e.key === 'Escape') {
       e.preventDefault()
       ctx.home()
@@ -269,8 +263,7 @@ export function mountLearn(view: HTMLElement, ctx: LearnContext) {
     } else if (e.key === 'h' || e.key === 'H') {
       showHint()
     }
-  }
-  document.addEventListener('keydown', keys)
+  })
 
   void loadHistory()
     .then((h) => (history = h))
@@ -280,7 +273,7 @@ export function mountLearn(view: HTMLElement, ctx: LearnContext) {
   return () => {
     destroyed = true
     clearTimeout(timer)
-    document.removeEventListener('keydown', keys)
+    removeKeys()
     ui.destroy()
   }
 }

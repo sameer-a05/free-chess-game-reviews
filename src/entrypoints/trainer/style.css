@@ -695,6 +695,70 @@ a.button {
   flex: 1;
 }
 
+/* Accessibility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+.move-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 16px 0;
+}
+.move-form label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.move-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 9px;
+  border-radius: 7px;
+  color: var(--text);
+}
+.move-form input[aria-invalid='true'] {
+  border-color: var(--miss);
+}
+.move-form button {
+  padding: 6px 12px;
+}
+.move-error {
+  flex: 1 1 100%;
+  font-size: 13px;
+  color: var(--miss);
+}
+.move-error:empty {
+  display: none;
+}
+#choices .idea {
+  flex: 1 1 100%;
+  margin: 0 0 4px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#choices li {
+  flex-wrap: wrap;
+}
+#comment,
+#verdict {
+  overflow-wrap: anywhere;
+}
+
 /* Narrow windows: stack the panel under the board. */
 @media (max-width: 900px) {
   body {
@@ -716,6 +780,60 @@ a.button {
   .home-head {
     flex-direction: column;
     align-items: stretch;
+  }
+}
+@media (max-width: 560px) {
+  body {
+    --size: calc(100vw - 20px);
+  }
+  .page {
+    width: calc(100% - 20px);
+  }
+  .top {
+    gap: 10px;
+  }
+  .links a {
+    padding: 7px 9px;
+  }
+  .links a {
+    font-size: 0;
+    gap: 0;
+  }
+  .sound-controls input[type='range'] {
+    width: 64px;
+  }
+  .card {
+    padding: 14px;
+  }
+  .coach {
+    padding: 10px 12px 6px;
+    gap: 10px;
+  }
+  #coach-picker {
+    width: 48px;
+  }
+  #prompt {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .move-form,
+  .actions,
+  .choices {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .options {
+    grid-template-columns: 1fr;
+  }
+  .actions button {
+    min-width: calc(50% - 4px);
+  }
+  .session[data-mode='learn'] #prev,
+  .session[data-mode='learn'] #step {
+    min-width: 0;
+  }
+  #choices .go {
+    min-width: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
