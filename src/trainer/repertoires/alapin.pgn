@@ -531,7 +531,7 @@
          5. e5 {Kick the knight while the open d-file makes ...Nd5 impossible.}
          {Plan: The knight has no good square: ...Nd5 and ...Ng4 drop it to the queen, and ...Ne4 is met by Qd4. After ...Ng8, develop with Nf3, Be3 and Bc4 and castle.})
       5. Be3 {Protect the extra pawn on c5 and develop.}
-      {Plan: Play Nd2 and Ngf3, then Be2 and castle. The bishop on e3 guards c5, so Black has to spend more moves to win the pawn back.})
+      {Plan: If Black plays ...Nf6, e5 kicks the knight: ...Nd5 and ...Ng4 drop it to the queen. Otherwise play Nd2 and Ngf3, then Be2 and castle; the bishop on e3 guards c5.})
    4. cxd4 {Two central pawns.}
    4... Bg7
      (4... d5
