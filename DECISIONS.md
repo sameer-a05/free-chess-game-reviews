@@ -104,3 +104,11 @@
 ### T0 verification
 
 A new extension tab can start a request before Playwright attaches the archive fixture. The test browser blocks outside traffic. The manual lookup test now retries only if the tab reported a failed fetch and the fixture observed zero archive requests. It still requires the expected player and exactly one intercepted archive call. The independent reviewer reproduced this case. No change to live or automatic review behavior.
+
+### Session 2 (2026-12-18)
+
+- The previous session's unpushed content, UI and shared worktrees were on another machine and could not be recovered here. The rebuild starts from the pushed branches. Nothing pushed was lost.
+- Popularity sample: the first 1 GB of the November 2026 Lichess dump, rated blitz and rapid, both players 1400 to 2000, about 1 million games (the old sample had 14,736, too thin 8 to 14 half-moves deep). One fixed month and byte budget make the sample reproducible. Counting uses a move trie that records a node's replies only after 6 visits, which bounds memory and drops only each line's first few games.
+- Coverage (owner instruction): apply the 90% reply-coverage rule only where the sample has at least 200 games. Below that, include replies down to a 5% share and report the position as low data instead of failing it. With few games a 90% target would force rare one-off replies into the repertoire.
+- Engine checks run in Node with the npm package's full NNUE single-threaded Stockfish 19 at depth 20, several processes in parallel. A depth-20 search takes about 2 seconds per position on the Ryzen 5 5600.
+
