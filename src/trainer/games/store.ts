@@ -2,6 +2,7 @@
 // Archive traffic happens only in refresh(), which the owner starts with a button.
 import { getUsername } from '../../lib/storage'
 import { dueToday } from '../lib'
+import { locked } from '../lib/storage'
 import type { Pack } from '../types'
 import { chesscomGames, lichessGames, validLichessName } from './archives'
 import { reportFor, type Game, type Report } from './report'
@@ -38,11 +39,13 @@ export async function accounts(snapshot?: Snapshot) {
 export async function setLichess(name: string): Promise<Snapshot> {
   const value = name.trim()
   if (value && !validLichessName(value)) throw new Error('Enter a valid Lichess username.')
-  const snapshot = await loadSnapshot()
-  if (value) snapshot.lichess = value
-  else delete snapshot.lichess
-  await save(snapshot)
-  return snapshot
+  return locked(STORAGE, async () => {
+    const snapshot = await loadSnapshot()
+    if (value) snapshot.lichess = value
+    else delete snapshot.lichess
+    await save(snapshot)
+    return snapshot
+  })
 }
 
 export class NoAccountError extends Error {
@@ -87,22 +90,30 @@ export async function refresh(packs: Pack[], now = Date.now()): Promise<Refreshe
     }
   }
   if (!read) throw new Error(warnings.join(' '))
-  // Keep older cached games of the same accounts; drop games of a changed account.
-  const same = (site: 'chesscom' | 'lichess', name: string) =>
-    !!name && previous.accounts?.[site]?.toLowerCase() === name.toLowerCase()
-  const kept = previous.games.filter((g) =>
-    g.id.startsWith('chesscom:') ? same('chesscom', chesscom) : same('lichess', lichess),
-  )
-  const byId = new Map<string, Game>()
-  for (const game of [...fetched, ...kept]) if (!byId.has(game.id)) byId.set(game.id, game)
-  const games = [...byId.values()].sort((a, b) => (b.end ?? 0) - (a.end ?? 0)).slice(0, MAX_GAMES)
-  const snapshot: Snapshot = {
-    ...(lichess && { lichess }),
-    accounts: { ...(chesscom && { chesscom }), ...(lichess && { lichess }) },
-    updated: now,
-    games,
-  }
-  await save(snapshot)
+  // Merge into the snapshot as it is now (another tab may have refreshed meanwhile), under a
+  // lock so two tabs never overwrite each other's games.
+  const snapshot = await locked(STORAGE, async () => {
+    const latest = await loadSnapshot()
+    // Keep older cached games of the same accounts; drop games of a changed account.
+    const same = (site: 'chesscom' | 'lichess', name: string) =>
+      !!name && latest.accounts?.[site]?.toLowerCase() === name.toLowerCase()
+    const kept = latest.games.filter((g) =>
+      g.id.startsWith('chesscom:') ? same('chesscom', chesscom) : same('lichess', lichess),
+    )
+    const byId = new Map<string, Game>()
+    for (const game of [...fetched, ...kept]) if (!byId.has(game.id)) byId.set(game.id, game)
+    const games = [...byId.values()].sort((a, b) => (b.end ?? 0) - (a.end ?? 0)).slice(0, MAX_GAMES)
+    const next: Snapshot = {
+      // The Lichess setting as saved now (setLichess may have run in another tab).
+      ...(latest.lichess && { lichess: latest.lichess }),
+      accounts: { ...(chesscom && { chesscom }), ...(lichess && { lichess }) },
+      updated: now,
+      games,
+    }
+    await save(next)
+    return next
+  })
+  const games = snapshot.games
   const report = reportFor(games, packs)
   await dueToday(report.due)
   return { snapshot, report, warnings }

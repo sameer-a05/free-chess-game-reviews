@@ -35,6 +35,13 @@ describe('Add a line', () => {
     })
   })
 
+  it('explains, without asking the engine, when the uncovered reply leaves no move', async () => {
+    const check = vi.fn<Check>(async () => ({ loss: 0, best: 'e4' }))
+    const mate = { ...french, path: ['f2f3', 'e7e5', 'g2g4'], played: { ...french.played, uci: 'd8h4', san: 'Qh4#' }, replies: {} }
+    await expect(suggest(mate, check, new AbortController().signal)).rejects.toThrow('This reply is checkmate, so there is no move to add.')
+    expect(check).not.toHaveBeenCalled()
+  })
+
   it('adds the reply and the owner move to the overlay in one write', async () => {
     const { data, local } = memoryStorage()
     vi.stubGlobal('navigator', {})
