@@ -32,6 +32,13 @@ Owner: Trainer UI agent. Files: `src/entrypoints/trainer/`, `src/trainer/ui/`, `
 - `data.ts` calls `lib.loadPacks` directly; `app.ts` `open()` replaces the page's copy of a pack with the one passed in (report edits), so links into new moves validate.
 - e2e `tests/e2e/trainer-editor.spec.ts` (5): alternative, engine warning, add reply + toggle (+ Home total drops, deep link through an off edge), PGN round trip + reset + bad PGN, bad edit link. All trainer specs: 20 passed. `npx vitest run tests/trainer`: 50 passed.
 
+## Done (phase 1 of session 3)
+
+- Merged origin/trainer/main and origin/trainer/logic (03c94c9 review fixes: candidates end a line where nothing survives the filters, empty paths dropped, dueToday streak reset, pruneCards); origin/trainer/games was already in. No conflicts.
+- Empty repertoires: Drill shows "No lines to drill" (points to the drawer options and Edit repertoire), Learn shows "Nothing to learn here" with its buttons disabled, Play it out from Home starts from the opening position with a note, Home shows 0 positions. e2e `every line turned off` in trainer-editor.spec.ts (no page errors).
+- innerHTML audit: every pack, PGN, idea, plan and error string reaches the DOM via textContent or `escape()`; the innerHTML templates only hold static markup and escaped names.
+- Results: tsc clean, vitest 285 passed, trainer e2e 22 passed (incl. trainer-games).
+
 ## Half-finished / waiting on others
 
 - Screenshots in docs/screenshots still show the test fixture; retake with TRAINER_SCREENSHOTS=1 once alapin.json is in the build.

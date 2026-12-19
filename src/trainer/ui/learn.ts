@@ -66,10 +66,22 @@ export function mountLearn(view: HTMLElement, ctx: LearnContext) {
   function load(line: string[] | undefined, start = 0) {
     clearTimeout(timer)
     if (!line) {
+      phase = 'watch'
+      path = []
+      steps = []
+      at = 0
       ui.setState('done')
-      ui.coach('Nothing to learn here', 'This repertoire has no active line yet.', 'info')
+      board.show(fenAfter([]))
+      board.annotate(undefined, [])
+      ui.moves([])
+      $('.tree').replaceChildren()
+      prev.disabled = step.disabled = recallButton.disabled = true
+      hint.hidden = true
+      ui.coach('Nothing to learn here', 'Every line of this repertoire is turned off. Turn lines back on with Edit repertoire.', 'info')
+      ui.prompt('')
       return
     }
+    recallButton.disabled = false
     path = line
     previous = line.join()
     steps = walk(pack, line) ?? []

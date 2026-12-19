@@ -70,7 +70,13 @@ export function mountPlayout(view: HTMLElement, ctx: PlayContext) {
       path = p
       setup()
     })
-    ui.coach('Play it out', 'Play on from here against Stockfish. Stop whenever you like to see how your moves held up.', 'info')
+    ui.coach(
+      'Play it out',
+      path.length || ctx.path.length
+        ? 'Play on from here against Stockfish. Stop whenever you like to see how your moves held up.'
+        : 'No active line in this repertoire, so the game starts from the opening position. Stop whenever you like to see how your moves held up.',
+      'info',
+    )
     refresh()
     turn()
   }

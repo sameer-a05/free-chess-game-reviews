@@ -156,3 +156,34 @@ test('edit links reject paths that are not in the pack', async ({ page, root }) 
   await expect(page.locator('#notice')).toBeVisible()
   await expect(session(page)).toHaveCount(0)
 })
+
+test('every line turned off: Drill and Learn explain instead of failing', async ({ page, root }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await openTrainer(page, root, link([]))
+  await expect(session(page)).toHaveAttribute('data-mode', 'edit')
+  // Turn off every move at the start position.
+  for (;;) {
+    const on = page.locator('#choices li:not([data-state="off"])')
+    if (!(await on.count())) break
+    const uci = (await on.first().getAttribute('data-uci'))!
+    await on.first().getByRole('button', { name: /^Turn off/ }).click()
+    await expect(row(page, uci)).toHaveAttribute('data-state', 'off')
+  }
+  await page.goto(root + `/trainer.html?pack=${pack.id}&mode=drill`)
+  await expect(page.locator('#verdict')).toHaveText('No lines to drill')
+  await expect(page.locator('#comment')).toContainText('Edit repertoire')
+  await expect(page.locator('#hint')).toBeDisabled()
+  await page.keyboard.press('Space')
+  await expect(page.locator('#verdict')).toHaveText('No lines to drill')
+  await page.goto(root + `/trainer.html?pack=${pack.id}&mode=learn`)
+  await expect(page.locator('#verdict')).toHaveText('Nothing to learn here')
+  await expect(page.locator('#recall')).toBeDisabled()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Space')
+  await expect(page.locator('#verdict')).toHaveText('Nothing to learn here')
+  // Home still renders with zero positions.
+  await page.goto(root + '/trainer.html')
+  await expect(page.locator(`.card.pack[data-pack="${pack.id}"]`)).toHaveAttribute('data-total', '0')
+  expect(errors).toEqual([])
+})

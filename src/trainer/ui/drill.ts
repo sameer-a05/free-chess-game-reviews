@@ -32,7 +32,7 @@ const actions = `
   <button type="button" id="play-out" hidden title="Keep playing this position against Stockfish">${icon('play', 16)}Play it out</button>`
 
 function drawer(packs: Pack[], s: Settings) {
-  const options = packs.map((p) => `<option value="${p.id}">${p.color === 'w' ? 'White' : 'Black'} · ${escape(p.name)}</option>`).join('')
+  const options = packs.map((p) => `<option value="${escape(p.id)}">${p.color === 'w' ? 'White' : 'Black'} · ${escape(p.name)}</option>`).join('')
   return `<form id="options" class="options">
     <label><input type="checkbox" id="opt-due" ${s.dueFirst ? 'checked' : ''}> Due first</label>
     <label><input type="checkbox" id="opt-main" ${s.mainOnly ? 'checked' : ''}> Main lines only</label>
@@ -274,8 +274,18 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
 
   function empty() {
     line = undefined
+    steps = []
+    at = 0
     ui.setState('done')
-    ui.coach('No lines to drill', 'These options leave no line with a move for you. Change them in the drawer below.', 'info')
+    board.show(fenAfter([]))
+    ui.moves([])
+    $('.tree').replaceChildren()
+    ui.coach(
+      'No lines to drill',
+      'Every line here is turned off, or the options in the drawer below leave no line with a move for you. Change the options, or turn lines back on with Edit repertoire.',
+      'info',
+    )
+    ui.prompt('')
     $<HTMLButtonElement>('#hint').disabled = true
     $<HTMLButtonElement>('#skip').disabled = true
   }
