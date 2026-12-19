@@ -48,6 +48,8 @@ Owner: Trainer UI agent. Files: `src/entrypoints/trainer/`, `src/trainer/ui/`, `
 - Editor: Add/Edit idea on your active move (dialog, `edit(pack, path, uci, idea)`, '' removes), the idea shown under the row as text.
 - e2e: new `tests/e2e/trainer-a11y.spec.ts` (7: 390 and 768 layouts, keyboard-only drill, Learn arrows + focus after route changes incl. back/forward, live regions + labels, dialog focus trap/return, reduced motion reply timing) and an idea test in trainer-editor.spec.ts. 390/768 screenshots are written with TRAINER_SCREENSHOTS=1 (`home-390`, `drill-390`, `home-768`, `drill-768`).
 
+- Full `npm run verify` on trainer/ui at 8a2283e (through the lock): typecheck clean, vitest 285 passed, e2e 59 passed (30 trainer), exit 0.
+
 ## Half-finished / waiting on others
 
 - Screenshots in docs/screenshots still show the test fixture; retake with TRAINER_SCREENSHOTS=1 once alapin.json is in the build.
