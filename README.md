@@ -10,6 +10,12 @@ For a first installation, extract the extension ZIP, open `chrome://extensions`,
 
 This branch holds a development build for local testing. The ZIP has the Chrome Manifest V3 files at its root. It is separate from the GitHub source archive. There is no Chrome Web Store release yet.
 
+## Opening Trainer preview (Alapin only, not a release)
+
+[**Download the trainer preview ZIP · Alapin**](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-trainer-preview-alapin.zip) · SHA-256 `d96d7aef00cdfb7af00430475066e217ba73b915fdb81262a3b7cc3df6382484` · source [44f35b0](https://github.com/sameer-a05/free-chess-game-reviews/tree/44f35b02b416fcc6aa7134896286fb23f1bee843) on `trainer/main`
+
+A preview of the Opening Trainer with one repertoire, **White vs the Sicilian: Alapin (2.c3)**. Open it with the **Opening Trainer** button in the popup. Everything else is the 1.3.0 review extension. Chrome shows its version as 1.3.0; it is not a new release, and the Vienna, Fantasy, King's Indian and Caro-Kann packs are not in it yet. Install it the same way as the builds below (Load unpacked, folder with `manifest.json`). To keep your 1.3.0 copy, load the preview from a different folder and turn the other copy off while testing.
+
 | Version | Matching source and build instructions | Verification |
 | --- | --- | --- |
 | 1.3.0 | [09a0a03](https://github.com/sameer-a05/free-chess-game-reviews/tree/09a0a03f448a27333cc32eafd3825df7cbcd68c0) | [SHA-256 checksum](SHA256SUMS.txt) |
