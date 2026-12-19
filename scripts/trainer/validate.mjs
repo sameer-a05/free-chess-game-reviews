@@ -7,6 +7,7 @@
 //                                               scripts/trainer/sample.json, then rebuild <id>.json
 //   node scripts/heavy.mjs "content: alapin engine" -- node scripts/trainer/validate.mjs --pack alapin --engine
 //                                               fill missing depth-20 engine records (always via the lock)
+//                                               and drop records for moves no longer in the pack
 //   --verbose                                   print every row of the coverage table
 //
 // Checks, per pack:
@@ -164,7 +165,26 @@ export function validatePack({ id, pgn, json, popularity = {}, engine = {}, exce
     }
     // 5. Plans at leaves.
     if (node.moves.length === 0 && !(node.plan && node.plan.trim())) errors.push(`${at(key)}: leaf without a plan`)
+    if (node.plan && node.moves.length) warnings.push(`${at(key)}: plan on a position that continues; it is only shown if a line stops here`)
     if (node.plan && node.plan.length > 480) warnings.push(`${at(key)}: the plan is long (${node.plan.length} characters)`)
+  }
+
+  // 5b. Main lines are continuous: every position reached through main-tagged moves either
+  // continues with a main-tagged move or is a leaf (which carries a plan), so a "main lines
+  // only" drill always ends at a plan.
+  {
+    const seen = new Set()
+    const stack = pack.nodes[START] ? [START] : []
+    while (stack.length) {
+      const key = stack.pop()
+      if (seen.has(key)) continue
+      seen.add(key)
+      const node = pack.nodes[key]
+      if (!node || node.moves.length === 0) continue
+      const main = node.moves.filter((e) => e.tag === 'main' && !e.inactive && !e.disabled)
+      if (!main.length) errors.push(`${at(key)}: the main line stops here without a plan; tag a continuation main`)
+      for (const e of main) stack.push(e.next)
+    }
   }
 
   // 2. Engine records and exceptions.
@@ -336,14 +356,18 @@ async function main(args) {
       console.error(`[validate] ${id}: popularity refreshed from the sample`)
     }
     if (flag('--engine')) {
-      const { check } = await import('./engine.mjs')
+      const { check, writeCache } = await import('./engine.mjs')
       const { pack } = compile(p.pgn, { popularity: p.popularity })
       const items = []
       for (const [key, node] of Object.entries(pack.nodes)) {
         if (turnOf(key) !== pack.color) continue
         for (const e of node.moves) items.push({ key, uci: e.uci })
       }
-      await check(items, { depth: MIN_DEPTH, file: p.files.engine })
+      const cache = await check(items, { depth: MIN_DEPTH, file: p.files.engine })
+      // Drop records for moves that are no longer in the pack, so the committed cache stays small.
+      const keep = new Set(items.map(({ key, uci }) => `${key}|${uci}`))
+      const pruned = Object.fromEntries(Object.entries(cache).filter(([k]) => keep.has(k)))
+      if (Object.keys(pruned).length !== Object.keys(cache).length) writeCache(pruned, p.files.engine)
       p = loadPack(id)
     }
     const result = validatePack(p)

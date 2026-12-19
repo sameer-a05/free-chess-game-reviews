@@ -223,6 +223,14 @@ describe('validator', () => {
     expect(orphan.errors.join('\n')).toMatch(/not an owner move in the pack/)
   })
 
+  it('requires main lines to continue to a plan', () => {
+    const pgn = HEAD + '1.e4 {a} c5 2.c3 {b} d5 (2...Nf6 {[%tag main]} 3.e5 {c} {Plan: p}) 3.exd5 {d} {Plan: q} *'
+    expect(check(pgn).errors).toEqual([])
+    // 2...e6 is the only reply but it is a sideline, so the main line stops after 2.c3.
+    const broken = HEAD + '1.e4 {a} c5 2.c3 {b} e6 {[%tag sideline]} 3.d4 {c} {Plan: p} *'
+    expect(check(broken).errors.join('\n')).toMatch(/main line stops here/)
+  })
+
   it('fails when the committed JSON differs from the PGN build', () => {
     const json = serializePack(compile(BASE).pack).replace('Build the center.', 'Edited by hand.')
     expect(check(BASE, { json }).errors.join('\n')).toMatch(/differs from the PGN build/)
