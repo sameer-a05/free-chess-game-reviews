@@ -1,6 +1,6 @@
 // Suggests a first owner move against a reply the repertoire does not cover yet.
 import { Chess } from 'chess.js'
-import * as lib from '../lib'
+import { editPack, updatePack } from '../lib'
 import type { Pack } from '../types'
 import { fenAfter, type Frequency } from './report'
 
@@ -39,27 +39,15 @@ export async function suggest(gap: Frequency, check: Check, signal: AbortSignal)
   return { uci: best.lan, san: best.san, loss: 0, source: 'engine' }
 }
 
-type Edit = (pack: Pack, path: string[], uci: string, idea?: string) => Promise<Pack>
-
-/** The logic agent's overlay editor (contract: edit(pack, path, uci, idea?)), once it exists. */
-function editor(): Edit | undefined {
-  const api: Record<string, unknown> = lib
-  return typeof api.edit === 'function' ? (api.edit as Edit) : undefined
-}
-
 /**
- * Adds moves to the owner's overlay, one after another from `path`, and returns the
- * effective pack and the route that now exists in it. Without the editor the
- * original pack and route are returned so the caller can open the editor there.
+ * Adds moves to the owner's overlay one after another from `path`, in a single locked
+ * write through the logic agent's editor, and returns the effective pack and the
+ * route that now exists in it.
  */
-export async function extend(pack: Pack, path: string[], moves: string[]): Promise<{ pack: Pack; path: string[]; added: boolean }> {
-  const edit = editor()
-  if (!edit) return { pack, path, added: false }
-  let current = pack
-  const route = [...path]
-  for (const uci of moves) {
-    current = await edit(current, route, uci)
-    route.push(uci)
-  }
-  return { pack: current, path: route, added: true }
+export async function extend(pack: Pack, path: string[], moves: string[]): Promise<{ pack: Pack; path: string[] }> {
+  const route = [...path, ...moves]
+  const updated = await updatePack(pack, (effective) =>
+    moves.reduce((current, uci, i) => editPack(current, route.slice(0, path.length + i), uci), effective),
+  )
+  return { pack: updated, path: route }
 }

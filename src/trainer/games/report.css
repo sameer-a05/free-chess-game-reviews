@@ -1,10 +1,6 @@
 .games-report {
   display: grid;
   gap: 8px;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
 }
 .games-report .gr-head {
   display: flex;

@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
+import { loadPacks } from '../../src/trainer/lib'
+import { memoryStorage } from './logic-fixture'
 import { parsePgn } from '../../src/lib/pgn'
 import { reportFor, type Game } from '../../src/trainer/games/report'
 import { matchGame } from '../../src/trainer/games'
@@ -33,8 +35,18 @@ describe('Add a line', () => {
     })
   })
 
-  it('returns the original route while the overlay editor is not available', async () => {
-    expect(await extend(vienna, ['e2e4'], ['e7e6', 'd2d4'])).toEqual({ pack: vienna, path: ['e2e4'], added: false })
+  it('adds the reply and the owner move to the overlay in one write', async () => {
+    const { data, local } = memoryStorage()
+    vi.stubGlobal('navigator', {})
+    const [base] = await loadPacks([vienna])
+    const result = await extend(base!, ['e2e4'], ['e7e6', 'd2d4'])
+    expect(result.path).toEqual(['e2e4', 'e7e6', 'd2d4'])
+    expect(local.set).toHaveBeenCalledTimes(1)
+    expect(Object.keys(data)).toEqual(['trainer.overlay.v1.vienna-game'])
+    const after = result.pack.nodes[Object.keys(result.pack.nodes).find((k) => k.startsWith('rnbqkbnr/pppp1ppp/4p3/8/4P3/8'))!]
+    expect(after?.moves.map((m) => [m.san, !!m.inactive])).toEqual([['d4', false]])
+    expect(vienna.nodes[Object.keys(vienna.nodes)[1]!]!.moves.some((m) => m.san === 'e6')).toBe(false)
+    vi.unstubAllGlobals()
   })
 })
 

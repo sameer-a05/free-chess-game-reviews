@@ -73,8 +73,10 @@ export function mountReport(root: HTMLElement, packs: Pack[], open: Open, check:
     busy: false,
     status: '',
   }
-  const section = el('section', { class: 'games-report', 'aria-labelledby': 'games-report-title' })
+  const section = el('div', { class: 'games-report' })
   root.replaceChildren(section)
+  // The trainer home gives us its card; keep its accessible name pointing at our heading.
+  if (root.hasAttribute('aria-labelledby')) root.setAttribute('aria-labelledby', 'games-report-title')
   let expanded = false
 
   const recompute = () => {
@@ -127,16 +129,10 @@ export function mountReport(root: HTMLElement, packs: Pack[], open: Open, check:
       const reply = gap.played.uci
       const result = await extend(gap.pack, gap.path, [reply, pick.uci])
       const index = gap.path.length + 1
-      const move = numbered(index, pick.san)
       const why = pick.source === 'games' ? 'your usual move here, checked by Stockfish' : 'Stockfish’s choice'
-      if (result.added) {
-        replacePack(result.pack)
-        note.textContent = `Added ${move} (${why}).`
-        open(result.pack, result.path.slice(0, index), 'edit')
-      } else {
-        note.textContent = `Suggested start: ${move} (${why}). Add it in the editor.`
-        open(gap.pack, gap.path, 'edit')
-      }
+      replacePack(result.pack)
+      note.textContent = `Added ${numbered(index, pick.san)} (${why}).`
+      open(result.pack, result.path.slice(0, index), 'edit')
     } catch (e) {
       note.textContent = e instanceof Error && e.name !== 'AbortError' ? e.message : 'Could not check a move. Please retry.'
       button.disabled = false
@@ -147,10 +143,8 @@ export function mountReport(root: HTMLElement, packs: Pack[], open: Open, check:
     button.disabled = true
     try {
       const result = await extend(item.pack, item.path, [item.played.uci])
-      if (result.added) {
-        replacePack(result.pack)
-        note.textContent = 'Added. Choose your answer in the editor.'
-      }
+      replacePack(result.pack)
+      note.textContent = 'Added. Choose your answer in the editor.'
       open(result.pack, result.path, 'edit')
     } catch (e) {
       note.textContent = e instanceof Error ? e.message : 'Could not add this reply. Please retry.'
