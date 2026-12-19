@@ -20,7 +20,10 @@
 //     replies in <id>.popularity.json: with >= 200 sample games the included replies must cover
 //     >= 90%; below 200 games every reply with a >= 5% share must be included and the position is
 //     reported as "low data"; positions not in the sample are "no data". Positions on the pack's
-//     [Scope] path choose the opening and are exempt. An opponent position with no included reply
+//     [Scope] path choose the opening and are exempt, but only there: every Scope move must be in
+//     the pack (the active move at owner positions, the only reply at opponent positions). The
+//     <id>.popularity.json file must exist, and the first opponent position after the Scope must
+//     have sample data (otherwise the coverage check would be vacuous). An opponent position with no included reply
 //     is a leaf: the line deliberately ends there, which is allowed because every leaf must carry a
 //     plan (check 5). Leaves with >= 200 games are listed so a reviewer can judge the depth.
 //  4. One active owner move at every owner-to-move position that has moves, none at leaves, no
@@ -31,10 +34,15 @@
 //  6. Pack sizes (positions, cards = owner positions with an active move, max depth in plies) and
 //     the coverage table are printed.
 // It also rebuilds each pack from its PGN in memory and fails if the committed JSON differs.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
+// Across packs: for packs of the same color, an owner position present in more than one pack
+// must have the same active move (cards are keyed by position across packs).
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { Chess } from 'chess.js'
+import { ENGINE_NAME } from './engine.mjs'
+
+export { ENGINE_NAME }
 import {
   ROOT,
   START,
@@ -86,9 +94,13 @@ function labels(pack) {
  * Validates one pack. Pure: everything comes in as text or parsed JSON.
  * @returns {{ errors: string[], warnings: string[], report: object }}
  */
-export function validatePack({ id, pgn, json, popularity = {}, engine = {}, exceptions = {} }) {
+export function validatePack({ id, pgn, json, popularity, engine = {}, exceptions = {} }) {
   const errors = []
   const warnings = []
+  if (popularity === undefined) {
+    errors.push(`${id ?? 'pack'}.popularity.json is missing; run node scripts/trainer/validate.mjs --pack ${id ?? '<id>'} --refresh`)
+    popularity = {}
+  }
   const built = compile(pgn, { popularity })
   for (const p of built.problems) errors.push(`pgn: ${p}`)
   if (id && built.pack.id !== id) errors.push(`[PackId "${built.pack.id}"] does not match pack ${id}`)
@@ -197,7 +209,7 @@ export function validatePack({ id, pgn, json, popularity = {}, engine = {}, exce
       needed.add(k)
       const rec = engine[k]
       const reason = exceptions[k]
-      if (!rec || !(rec.depth >= MIN_DEPTH) || typeof rec.bestCp !== 'number' || typeof rec.moveCp !== 'number') {
+      if (!rec || rec.engine !== ENGINE_NAME || typeof rec.best !== 'string' || !(rec.depth >= MIN_DEPTH) || typeof rec.bestCp !== 'number' || typeof rec.moveCp !== 'number') {
         errors.push(`${at(key)}: no depth-${MIN_DEPTH} engine record for ${e.san} (run validate.mjs --engine through the lock)`)
         continue
       }
@@ -214,18 +226,40 @@ export function validatePack({ id, pgn, json, popularity = {}, engine = {}, exce
   const unusedRecords = Object.keys(engine).filter((k) => !needed.has(k)).length
 
   // 3. Coverage over positions reachable through active moves.
+  // The Scope exempts only the opponent positions on its own path, and only when the pack plays
+  // exactly the Scope there: the Scope move is the active owner move, or the only opponent reply.
   const scopeKeys = new Set()
+  const scopeSans = []
+  let scopeEnd = START
   {
     const chess = new Chess()
     for (const uci of built.scope) {
-      scopeKeys.add(fenKey(chess.fen()))
+      const key = fenKey(chess.fen())
+      let san
       try {
-        chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] })
+        san = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san
       } catch {
         errors.push(`[Scope] move ${uci} is illegal`)
         break
       }
+      const ply = scopeSans.length
+      scopeSans.push(ply % 2 === 0 ? `${ply / 2 + 1}.${san}` : san)
+      const live = (pack.nodes[key]?.moves ?? []).filter((e) => !e.disabled)
+      const edge = live.find((e) => e.uci === uci)
+      if (!edge) errors.push(`[Scope] move ${san} (${uci}) at ${at(key)} is not in the pack`)
+      else if (owner(key)) {
+        if (edge.inactive) errors.push(`[Scope] move ${san} at ${at(key)} is not the active owner move`)
+      } else if (live.length !== 1) {
+        errors.push(`[Scope] at ${at(key)} the pack must have exactly one reply (${san}), found ${live.map((e) => e.san).join(', ')}`)
+      } else scopeKeys.add(key)
+      scopeEnd = fenKey(chess.fen())
     }
+  }
+  // The first opponent position after the Scope must have sample data.
+  {
+    let key = scopeEnd
+    if (pack.nodes[key] && owner(key)) key = pack.nodes[key].moves.find((e) => !e.inactive && !e.disabled)?.next
+    if (key && pack.nodes[key] && !sum(popularity[key])) errors.push(`${at(key)}: the first opponent position after the Scope has no sample data in ${pack.id}.popularity.json; run --refresh`)
   }
   const reach = new Set()
   const stack = pack.nodes[START] ? [START] : []
@@ -271,6 +305,7 @@ export function validatePack({ id, pgn, json, popularity = {}, engine = {}, exce
   const count = (s) => rows.filter((r) => r.status === s).length
   const report = {
     id: pack.id,
+    scope: scopeSans.join(' '),
     positions: keys.length,
     cards,
     ownerMoves,
@@ -295,7 +330,7 @@ export function validatePack({ id, pgn, json, popularity = {}, engine = {}, exce
 export function formatReport({ report, errors, warnings }, { verbose = false } = {}) {
   const out = []
   const r = report
-  out.push(`== ${r.id}: ${r.positions} positions, ${r.cards} cards, ${r.ownerMoves} owner moves, max depth ${r.maxDepth} plies, ${r.exceptions} engine exceptions`)
+  out.push(`== ${r.id} (scope: ${r.scope || 'none'}): ${r.positions} positions, ${r.cards} cards, ${r.ownerMoves} owner moves, max depth ${r.maxDepth} plies, ${r.exceptions} engine exceptions`)
   const c = r.coverage
   out.push(`   coverage: ${c.checked} expanded opponent positions; ${c.atLeast200} with >= ${MIN_GAMES} games (${c.ok} ok, ${r.rows.filter((x) => x.status === 'FAIL' && x.games >= MIN_GAMES).length} failing); ${c.lowData} low data; ${c.noData} no data; ${c.leaves} leaves (${c.leavesWithData} with >= ${MIN_GAMES} games)`)
   const shown = r.rows
@@ -321,7 +356,7 @@ function loadPack(id) {
     files: f,
     pgn: readFileSync(f.pgn, 'utf8'),
     json: existsSync(f.json) ? readFileSync(f.json, 'utf8') : undefined,
-    popularity: readJson(f.popularity, {}),
+    popularity: readJson(f.popularity, undefined),
     engine: readJson(f.engine, {}),
     exceptions: readJson(f.exceptions, {}),
   }
@@ -330,7 +365,12 @@ function loadPack(id) {
 async function main(args) {
   const flag = (n) => args.includes(n)
   const i = args.indexOf('--pack')
-  const ids = i >= 0 ? [args[i + 1]] : packIds()
+  const all = packIds()
+  if (i >= 0 && (!args[i + 1] || args[i + 1].startsWith('--') || !all.includes(args[i + 1]))) {
+    console.error(`[validate] --pack needs a pack id; known packs: ${all.join(', ') || 'none'}`)
+    return 2
+  }
+  const ids = i >= 0 ? [args[i + 1]] : all
   if (!ids.length) {
     console.log('[validate] no packs in src/trainer/repertoires yet')
     return 0
@@ -350,7 +390,7 @@ async function main(args) {
       const { pack, problems } = compile(p.pgn, { popularity: p.popularity })
       if (problems.length) console.error(`[validate] ${id}: PGN problems, popularity refreshed for the positions that compiled`)
       writeFileSync(p.files.popularity, serializePopularity(extractPopularity(pack, sample)))
-      const rebuilt = compile(p.pgn, { popularity: readJson(p.files.popularity, {}) })
+      const rebuilt = compile(p.pgn, { popularity: readJson(p.files.popularity, undefined) })
       if (!rebuilt.problems.length) writeFileSync(p.files.json, serializePack(rebuilt.pack))
       p = loadPack(id)
       console.error(`[validate] ${id}: popularity refreshed from the sample`)
@@ -374,9 +414,62 @@ async function main(args) {
     console.log(formatReport(result, { verbose: flag('--verbose') }))
     if (result.errors.length) failed++
   }
+  // Cross-pack check over every committed pack (also when --pack names one).
+  const packs = []
+  for (const id of all) {
+    const f = packFiles(id)
+    try {
+      if (existsSync(f.json)) packs.push(JSON.parse(readFileSync(f.json, 'utf8')))
+    } catch {
+      // An unparsable JSON is already reported by that pack's own validation.
+    }
+  }
+  const cross = crossPackErrors(packs, ids)
+  if (cross.length) {
+    console.log('== cross-pack')
+    for (const e of cross) console.log(`   ERROR: ${e}`)
+    failed++
+  }
   return failed ? 1 : 0
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+/**
+ * Packs of the same color share cards keyed by position, so an owner position present in more
+ * than one pack must have the same active move everywhere.
+ * @param {import('../../src/trainer/types').Pack[]} packs
+ * @param {string[]} [only] report only conflicts that involve one of these pack ids
+ * @returns {string[]}
+ */
+export function crossPackErrors(packs, only) {
+  const errors = []
+  const seen = new Map() // color|key -> { id, san, line }
+  for (const pack of [...packs].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    const name = labels(pack)
+    for (const [key, node] of Object.entries(pack.nodes)) {
+      if (turnOf(key) !== pack.color) continue
+      const active = node.moves.find((e) => !e.inactive && !e.disabled)
+      if (!active) continue
+      const k = `${pack.color}|${key}`
+      const prev = seen.get(k)
+      if (!prev) seen.set(k, { id: pack.id, san: active.san, uci: active.uci, line: name.get(key) ?? key })
+      else if (prev.uci !== active.uci && (!only || only.includes(prev.id) || only.includes(pack.id))) {
+        errors.push(`packs ${prev.id} and ${pack.id}: different active moves at ${prev.line} (${prev.id}: ${prev.san}, ${pack.id}: ${active.san})`)
+      }
+    }
+  }
+  return errors
+}
+
+/** True when this module is the script node was started with (symlinks and drive case resolved). */
+function isMain() {
+  if (!process.argv[1]) return false
+  try {
+    return realpathSync.native(process.argv[1]) === realpathSync.native(fileURLToPath(import.meta.url))
+  } catch {
+    return false
+  }
+}
+
+if (isMain()) {
   process.exitCode = await main(process.argv.slice(2))
 }
