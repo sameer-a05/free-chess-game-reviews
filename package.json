@@ -12,7 +12,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "verify": "npm run typecheck && npm test && npm run build && npm run e2e",
-    "postinstall": "node scripts/engine.mjs"
+    "postinstall": "node scripts/engine.mjs",
+    "trainer:validate": "node scripts/trainer/validate.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
