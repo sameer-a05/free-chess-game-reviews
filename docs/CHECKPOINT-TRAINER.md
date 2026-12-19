@@ -13,3 +13,7 @@ Read [the plan](OPENING_TRAINER.md) and [contracts](TRAINER_CONTRACTS.md). Base 
 | trainer/chess | T0 base | Read-only | Review every main line and trap plus a sideline sample |
 
 Use separate sibling worktrees trainer-<role>. Run npm ci in a new checkout. Serialize engine work, browser tests and verification with node scripts/heavy.mjs "agent and task" -- npm run verify. Only integrate verified candidates with independent review. Release steps are in T7.
+
+## T0 complete
+
+Contracts e992428 and the current checkpoint on trainer/main. Typecheck, 228 units, build and 29 browser tests passed through the shared lock. Independent reviewer approved setup and reproduced the archive interception race and retry. Trainer branches started at e992428. Games has already pushed scoring tests at 526dcf2. The lead is staging backward-compatible popup and board hooks on trainer/shared. The content worktree has an ignored Lichess sample and an ongoing depth-20 engine run for 79 Alapin cards. Next, finish T1 validator, independent chess review and T1 integration verification. The sample can be recreated with node scripts/trainer/sample.mjs through the lock.
