@@ -17,21 +17,30 @@ export const LEVELS = [
 export const GRADE_DEPTH = 14
 export const CHECK_DEPTH = 16
 
-function guard<T>(engine: Engine, signal: AbortSignal, run: () => Promise<T>): Promise<T> {
+/** Runs `run` with a fresh engine that is disposed on abort and when done. Always returns a
+ *  promise (never throws synchronously), creates no engine if `signal` is already aborted,
+ *  and rejects with `signal.reason` after an abort. */
+async function guard<T>(signal: AbortSignal, make: () => Engine, run: (engine: Engine) => Promise<T>): Promise<T> {
   signal.throwIfAborted()
+  const engine = make()
   const stop = () => engine.dispose()
   signal.addEventListener('abort', stop, { once: true })
-  return run().finally(() => {
+  try {
+    return await run(engine)
+  } catch (err) {
+    signal.throwIfAborted()
+    throw err
+  } finally {
     signal.removeEventListener('abort', stop)
     engine.dispose()
-  })
+  }
 }
 
 /** The engine's reply at a limited strength (levels 0, 1, 2), as UCI. */
 export function playReply(fen: string, level: number, signal: AbortSignal): Promise<string> {
-  const setting = LEVELS[Math.max(0, Math.min(LEVELS.length - 1, Math.round(level)))]!
-  const engine = new Engine(1, false, 16, { elo: setting.elo })
-  return guard(engine, signal, async () => {
+  const index = Number.isFinite(level) ? Math.max(0, Math.min(LEVELS.length - 1, Math.round(level))) : 0
+  const setting = LEVELS[index]!
+  return guard(signal, () => new Engine(1, false, 16, { elo: setting.elo }), async (engine) => {
     const result = await engine.analyze(fen, setting.depth)
     signal.throwIfAborted()
     return result.bestMoveUci
@@ -40,8 +49,7 @@ export function playReply(fen: string, level: number, signal: AbortSignal): Prom
 
 /** How much worse a move is than the engine's best, in pawns for the mover, and the best move in SAN. */
 export function checkMove(fen: string, uci: string, signal: AbortSignal): Promise<{ loss: number; best: string }> {
-  const engine = new Engine(1)
-  return guard(engine, signal, async () => {
+  return guard(signal, () => new Engine(1), async (engine) => {
     const board = new Chess(fen)
     const top = await engine.analyze(fen, CHECK_DEPTH)
     signal.throwIfAborted()
