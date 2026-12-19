@@ -222,3 +222,23 @@ test('Add a line stores an uncovered first reply and a checked answer', async ({
   await expect(page.locator(`#choices li[data-uci="${answer![0]}"]`)).toHaveAttribute('data-state', 'active')
   expect(page.url()).toMatch(new RegExp(`[?&]pack=${id!.slice('trainer.overlay.v1.'.length)}(&|$)`))
 })
+
+test('leaving Home while Add a line is checking stops it: no edit, no jump to the editor', async ({ context, page, root }) => {
+  await archives(context)
+  const report = await checkGames(page, root)
+  await expect(report.locator('li[data-kind="gap"]').getByRole('button', { name: 'Add a line' }).first()).toBeEnabled()
+  // Both clicks in one task, so Drill always wins the race against the engine check.
+  await page.evaluate((id) => {
+    document.querySelector<HTMLButtonElement>('.games-report li[data-kind="gap"] button')!.click()
+    document.querySelector<HTMLButtonElement>(`.pack[data-pack="${id}"] button[data-mode="drill"]`)!.click()
+  }, pack!.id)
+  await expect(page.locator('.session')).toHaveAttribute('data-mode', 'drill')
+  const drill = page.url()
+  expect(drill).toMatch(/[?&]mode=drill(&|$)/)
+  // Well past the time the engine check takes on this page (about a second).
+  await page.waitForTimeout(5000)
+  expect(page.url()).toBe(drill)
+  await expect(page.locator('.session')).toHaveAttribute('data-mode', 'drill')
+  const all = await overlays(page)
+  expect(Object.values(all).some((o) => o.added?.[key(fenOf(['e2e4']))]?.includes(gap))).toBe(false)
+})

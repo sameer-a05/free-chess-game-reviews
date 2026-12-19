@@ -30,6 +30,9 @@ export async function suggest(gap: Frequency, check: Check, signal: AbortSignal)
   const ranked = Object.entries(gap.replies)
     .filter(([uci]) => legal.has(uci))
     .sort((a, b) => b[1] - a[1])
+  if (!legal.size) {
+    throw new Error(board.isCheckmate() ? 'This reply is checkmate, so there is no move to add.' : 'There is no legal move after this reply to add.')
+  }
   const candidate = ranked[0]?.[0] ?? [...legal][0]!
   const result = await check(fen, candidate, signal)
   if (ranked.length && result.loss <= MAX_LOSS) {

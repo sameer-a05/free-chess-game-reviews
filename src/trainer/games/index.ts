@@ -79,6 +79,24 @@ export function mountReport(root: HTMLElement, packs: Pack[], open: Open, check:
   if (root.hasAttribute('aria-labelledby')) root.setAttribute('aria-labelledby', 'games-report-title')
   let expanded = false
 
+  // Home has no teardown: the report is gone once the router replaces its card. Stop any
+  // engine check then, and never navigate or write to a report that is no longer shown.
+  // A root mounted outside the document (a test harness) is never treated as gone.
+  const stop = new AbortController()
+  const tracked = root.isConnected
+  const alive = () => !stop.signal.aborted && (!tracked || root.isConnected)
+  if (tracked) {
+    const watcher = new MutationObserver(() => {
+      if (root.isConnected) return
+      watcher.disconnect()
+      stop.abort()
+    })
+    watcher.observe(root.ownerDocument.documentElement, { childList: true, subtree: true })
+  }
+  const go: Open = (pack, path, mode) => {
+    if (alive()) open(pack, path, mode)
+  }
+
   const recompute = () => {
     state.report = reportFor(state.snapshot.games, state.packs)
   }
@@ -125,15 +143,18 @@ export function mountReport(root: HTMLElement, packs: Pack[], open: Open, check:
     button.disabled = true
     note.textContent = 'Checking a move with Stockfish…'
     try {
-      const pick = await suggest(gap, check, new AbortController().signal)
+      const pick = await suggest(gap, check, stop.signal)
+      // Left the page while the engine was thinking: add nothing, go nowhere.
+      if (!alive()) return
       const reply = gap.played.uci
       const result = await extend(gap.pack, gap.path, [reply, pick.uci])
       const index = gap.path.length + 1
       const why = pick.source === 'games' ? 'your usual move here, checked by Stockfish' : 'Stockfish’s choice'
       replacePack(result.pack)
       note.textContent = `Added ${numbered(index, pick.san)} (${why}).`
-      open(result.pack, result.path.slice(0, index), 'edit')
+      go(result.pack, result.path.slice(0, index), 'edit')
     } catch (e) {
+      if (!alive()) return
       note.textContent = e instanceof Error && e.name !== 'AbortError' ? e.message : 'Could not check a move. Please retry.'
       button.disabled = false
     }
@@ -145,8 +166,9 @@ export function mountReport(root: HTMLElement, packs: Pack[], open: Open, check:
       const result = await extend(item.pack, item.path, [item.played.uci])
       replacePack(result.pack)
       note.textContent = 'Added. Choose your answer in the editor.'
-      open(result.pack, result.path, 'edit')
+      go(result.pack, result.path, 'edit')
     } catch (e) {
+      if (!alive()) return
       note.textContent = e instanceof Error ? e.message : 'Could not add this reply. Please retry.'
       button.disabled = false
     }
@@ -198,7 +220,7 @@ export function mountReport(root: HTMLElement, packs: Pack[], open: Open, check:
 
   function ownerRow(item: Frequency) {
     const button = el('button', { type: 'button', text: 'Drill' })
-    button.addEventListener('click', () => open(item.pack, item.path, 'drill'))
+    button.addEventListener('click', () => go(item.pack, item.path, 'drill'))
     const index = item.path.length
     return el('li', { 'data-kind': 'owner' },
       el('span', { class: 'gr-line' }, `${item.pack.name}: after ${line(item.path)}, you played ${numbered(index, item.played.san)}; your line is `,
@@ -220,6 +242,7 @@ export function mountReport(root: HTMLElement, packs: Pack[], open: Open, check:
   }
 
   function render() {
+    if (!alive()) return
     const { report, snapshot, account } = state
     const configured = !!(account.chesscom || account.lichess)
     const refreshButton = el('button', {
