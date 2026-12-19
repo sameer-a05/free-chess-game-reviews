@@ -8,7 +8,7 @@ Read [the plan](OPENING_TRAINER.md) and [contracts](TRAINER_CONTRACTS.md). Base 
 | trainer/content | T0 base | Ready | Alapin PGN, compiler and validator, then other packs |
 | trainer/logic | T0 base | Ready | Graph, scheduling, persistence, editing, PGN tests |
 | trainer/ui | T0 base | Ready | Home and Drill, then Learn, play and editor |
-| trainer/games | T0 base | Ready | Deviation detection, reports and archive tests |
+| trainer/games | 9f286c0 | T6 pure matching, coverage, deviation grouping and due lists. 6 tests and TypeScript passed. | Build filtered archive snapshots, suggestion flow and report UI |
 | trainer/review | T0 base | Read-only | Independently reproduce each milestone and recheck fixes |
 | trainer/chess | T0 base | Read-only | Review every main line and trap plus a sideline sample |
 
