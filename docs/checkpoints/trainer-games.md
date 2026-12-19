@@ -1,0 +1,21 @@
+# Checkpoint: trainer/games (games integration agent)
+
+Last code commit: 906bb4b (Games: use the overlay editor for Add a line and Add this reply, e2e on the trainer page). Before it: 7a0910f (report, snapshot, auto-due cards, matchGame). The branch has merged origin/trainer/main, trainer/shared, origin/trainer/logic (f5d2dbe, full API incl. dueToday/edit/updatePack) and origin/trainer/ui (974d29b, T2 trainer page).
+
+## Done
+- `src/trainer/games/index.ts`: `mountReport(root, packs, open, check?)` and re-export of `matchGame` (contract signatures; `check` defaults to `checkMove`, exists for tests). Renders into the home page's `#report` card (UI's `home.ts` already lazy-loads it) and repoints the card's `aria-labelledby` to its own heading.
+- `src/trainer/games/report.ts` (pure): `gameFor`, `matchGame`, `reportFor`, `line`, `fenAfter`, `numbered`. Coverage per color = covered (12 plies in book, or the line or game ended in book) + early (someone left before ply 12) + outside (first move or first reply not in any pack of that color). Kinds `opening` (owner's own first move as White off-book: counted outside, not listed, no card), `gap`, `opponent`, `owner`.
+- `matchGame` messages: "You left your repertoire on move 4 (played 4.Bc4, your line is 4.fxe5).", "Your opponent left your repertoire on move 5 (played 5...Bg4).", "The game stayed in your repertoire until it ended on move N.", "You followed your repertoire to the end of the line on move N." Path = route up to the first deviation; with no deviation, the last owner decision.
+- `src/trainer/games/archives.ts`: Chess.com through the existing `recentGames` (current and previous month, max 100); Lichess through `https://lichess.org/api/games/user/<name>` NDJSON (max 100, standard, finished, no set-ups), covered by the existing `https://lichess.org/*` host permission.
+- `src/trainer/games/store.ts`: snapshot `trainer.games.v1` = `{ lichess?, accounts?, updated?, games: {id, color, moves (<= 40 UCI plies), end?}[] }`, max 200 games, no player names. `refresh(packs)` runs only from the button, throws `NoAccountError` with no request when no account; one failing site becomes a warning; a changed account drops its old games; calls `dueToday(report.due)` (idempotent by game id).
+- `src/trainer/games/suggest.ts`: `suggest(gap, check, signal)` keeps the owner's most played move after an uncovered reply if `checkMove` loss <= 0.5, else Stockfish's best. `extend(pack, path, moves)` writes the moves in one `updatePack` call using `editPack`.
+- UI: compact summary per color, last checked, Check recent games button, `<details>` Detailed report (coverage table, uncovered replies with Add a line, opponent departures with Add this reply, owner departures with Drill, optional Lichess username). textContent only; styles in `report.css` scoped to `.games-report`.
+- Tests: `tests/trainer/games-report.test.ts`, `games-archives.test.ts`, `games-suggest.test.ts` (17 tests; `npx vitest run tests/trainer` 50/50), `tsc --noEmit` clean. `tests/e2e/trainer-games.spec.ts` passes on the built trainer page together with the UI's `trainer.spec.ts` (10/10, via heavy.mjs). It skips when `trainer.html` is not built and uses the UI's fixture flag when no pack is built.
+
+## Half-finished / waiting on others
+- After Add a line / Add this reply the report calls `open(effectivePack, path, 'edit')`. The UI's `open()` validates the link against the packs it loaded at start, so the newly added edge is unknown to it until the page reloads its packs, and `mode=edit` needs the T5 editor. Request to UI: in `open`, replace the pack in `packs` with the passed one (or call `loadPacks()` again) before routing.
+- Not covered by e2e yet: Add a line / Add this reply clicks (need the editor screen).
+
+## Next step
+1. When the UI's editor (T5) lands: `git merge origin/trainer/ui`, add an e2e step that clicks Add this reply on `2...a5` and checks the editor opens at `path=e2e4.c7c5.c2c3.a7a5` with the reply in `trainer.overlay.v1.<pack>`.
+2. When the first real pack lands (`src/trainer/repertoires/alapin.json` from trainer/content), rerun `node scripts/heavy.mjs "games: e2e" -- npx playwright test tests/e2e/trainer-games.spec.ts` after a build; the spec assumes only 1.e4 c5 2.c3 and that 1...e6 and 2...a5 are not covered.
