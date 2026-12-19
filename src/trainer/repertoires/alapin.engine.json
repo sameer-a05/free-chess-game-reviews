@@ -1154,12 +1154,12 @@
   "bestCp": 107,
   "moveCp": 107
  },
- "rnb1k1nr/pp2ppbp/6p1/2pq4/3P4/2P2N2/PP3PPP/RNBQKB1R w KQkq -|d4c5": {
+ "rnb1k1nr/pp2ppbp/6p1/2pq4/3P4/2P2N2/PP3PPP/RNBQKB1R w KQkq -|f1e2": {
   "engine": "Stockfish 19 WASM (single, NNUE)",
   "depth": 20,
   "best": "b1a3",
   "bestCp": 36,
-  "moveCp": 4
+  "moveCp": 21
  },
  "rnb1kb1r/pp2pp1p/5np1/2pq4/3P4/2P2N2/PP3PPP/RNBQKB1R w KQkq -|f1e2": {
   "engine": "Stockfish 19 WASM (single, NNUE)",
