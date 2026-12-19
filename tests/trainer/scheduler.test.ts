@@ -1,7 +1,15 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import {
+  RETRY,
   ROOT,
+  candidates,
+  cards,
   dueToday,
+  ease,
+  isNew,
+  lines,
+  nodeAt,
+  replyWeight,
   emptyHistory,
   isDue,
   loadHistory,
@@ -97,4 +105,85 @@ it('marks real-game departures due once without counting them as failed answers'
   await dueToday([{ ...item, id: 'game-2' }])
   expect(isDue(await loadHistory(), ROOT, move)).toBe(true)
   expect(request).toHaveBeenCalledTimes(4)
+})
+
+it('grows intervals more slowly for cards that have lapsed, down to the SM-2 floor', () => {
+  expect([0, 1, 2, 6, 20].map(ease)).toEqual([2.5, 2.3, 2.1, 1.3, 1.3])
+  let card = schedule(undefined, move, false, 0)
+  card = schedule(card, move, false, card.due)
+  const gaps: number[] = []
+  for (let i = 0; i < 4; i++) {
+    const before = card.due
+    card = schedule(card, move, true, before)
+    gaps.push((card.due - before) / day)
+  }
+  // Two lapses: ease 2.1, so 1, 6, 13, 27 days.
+  expect(gaps).toEqual([1, 6, 13, 27])
+  expect(card).toMatchObject({ streak: 4, lapses: 2 })
+  // A lapse always comes back within the same session.
+  expect(schedule(card, move, false, 5).due).toBe(5 + RETRY)
+})
+
+it('after due cards, prefers lines that still teach a new card, then falls back to all lines', () => {
+  const pack = fixture()
+  add(pack, 'e4 e5 Nf3', 'main', 90)
+  add(pack, 'e4 c5 c3', 'sideline', 10)
+  const h = emptyHistory()
+  const opts = { dueFirst: true, mainOnly: false, includeRare: true }
+  const e5 = add(pack, 'e4 e5').last
+  const c5 = add(pack, 'e4 c5').last
+  h.cards[ROOT] = schedule(undefined, move, true, 0)
+  h.cards[e5] = schedule(undefined, 'g1f3', true, 0)
+  // Nothing is due at noon; only the 2...c5 line still has a new card.
+  expect(isNew(h, c5, 'c2c3')).toBe(true)
+  expect(pickLine([pack], h, opts, day / 2, () => 0)?.path[1]).toBe('c7c5')
+  h.cards[c5] = schedule(undefined, 'c2c3', true, 0)
+  expect(pickLine([pack], h, opts, day / 2, () => 0)?.path[1]).toBe('e7e5')
+  expect(pickLine([pack], h, opts, day / 2, () => 0.95)?.path[1]).toBe('c7c5')
+  // A card learned for another move counts as new again after an edit.
+  h.cards[c5]!.uci = 'g1f3'
+  expect(pickLine([pack], h, opts, day / 2, () => 0)?.path[1]).toBe('c7c5')
+})
+
+it('gives a rare trap a real share when rare lines are included', () => {
+  const pack = fixture()
+  add(pack, 'e4 e5 Nf3', 'main', 9900)
+  add(pack, 'e4 b5 Bxb5', 'trap', 0)
+  add(pack, 'e4 a6 d4', 'sideline', 0)
+  const trap = nodeAt(pack, ['e2e4'])!.moves.find((e) => e.uci === 'b7b5')!
+  expect(replyWeight(trap, 9900)).toBe(495)
+  const share = candidates(pack).find((c) => c.path[1] === 'b7b5')!.weight
+  expect(share).toBeCloseTo(495 / (9900 + 495 + 1), 6)
+  expect(candidates(pack, { dueFirst: false, mainOnly: false, includeRare: false }).map((c) => c.path[1])).toEqual([
+    'e7e5',
+  ])
+})
+
+it('handles several departures from one game in a single call, then ignores that game', async () => {
+  memoryStorage()
+  vi.stubGlobal('navigator', {})
+  vi.useFakeTimers().setSystemTime(1000)
+  const pack = fixture()
+  const a = add(pack, 'e4 e5 Nf3').last
+  await dueToday([
+    { key: ROOT, uci: move, id: 'g' },
+    { key: a, uci: 'g1f3', id: 'g' },
+  ])
+  const h = await loadHistory()
+  expect(isDue(h, ROOT, move)).toBe(true)
+  expect(isDue(h, a, 'g1f3')).toBe(true)
+  expect(h.seen).toEqual(['g'])
+  await dueToday([{ key: a, uci: 'd2d4', id: 'g' }])
+  expect((await loadHistory()).cards[a]!.uci).toBe('g1f3')
+  await dueToday([])
+})
+
+it('treats a move into a position with no stored node as the end of a line, and tolerates junk history', async () => {
+  const pack = fixture()
+  pack.nodes[ROOT] = { moves: [{ uci: move, san: 'e4', next: 'missing', tag: 'main', weight: 1 }] }
+  expect(lines(pack)).toEqual([{ pack, path: [move] }])
+  expect(cards(pack)).toEqual([ROOT])
+  const { data } = memoryStorage()
+  data['trainer.history.v1'] = { cards: 3, attempts: 'x' }
+  expect(await loadHistory()).toEqual(emptyHistory())
 })
