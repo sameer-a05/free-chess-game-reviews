@@ -1,3 +1,5 @@
+> **Opening Trainer in development on trainer/main.** Five planned repertoires include a beginner Caro-Kann for Black against 1.e4. The [trainer checkpoint](docs/CHECKPOINT-TRAINER.md) tracks development. The downloadable 1.3.0 build below predates the trainer.
+
 > **1.4 in progress, paused.** Sound is merged into `main`; the other work in progress is on three branches and isn't merged yet. See [the checkpoint](docs/CHECKPOINT-1.4.md). The release below is still the current one.
 
 # Free Chess Review 1.3.0

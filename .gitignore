@@ -8,3 +8,6 @@ test-results/
 public/stockfish/
 public/LICENSE
 public/THIRD_PARTY.md
+.trainer-data/
+scripts/trainer/sample.json
+scripts/trainer/*.zst

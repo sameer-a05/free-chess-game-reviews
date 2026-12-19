@@ -94,3 +94,9 @@
 - Web Audio: every sound is decoded once per tab with an offline context, and the playback context is created inside the first user gesture, so Chrome never blocks or warns about autoplay. Gain equals the volume setting.
 - Settings `soundMuted` (default false) and `soundVolume` (default 0.6) in `chrome.storage.local`. The review header and the popup each have a one-click mute button (`aria-pressed`) and a 5 % step slider. Moving the slider while muted unmutes. The slider saves on commit, so a storage echo never pulls the thumb back mid-drag. On narrow screens the controls share the second header row with Practice. Reduced motion does not affect sound.
 - `globalThis.__fcrSounds` keeps the last 200 requests as `{ event, at, status }`, where status is `played`, `muted` or `dropped` (replaced by a newer sound within the gap). Tests assert on it, never on audio output.
+
+## Opening Trainer
+
+- T0 starts from 2df98ad with the merged move sounds. All paused work stays separate. The owner delegated the choice of a fifth pack. Add Black Caro-Kann after the core four to cover 1.e4 and teach the same center from both sides.
+- Schedule by the first four position fields. Use a simple SM-2 style interval increase with a short retry on a lapse. It works offline and the next due time can be explained directly from each answer. Replacing the target move invalidates its old schedule.
+- Count six full moves for report coverage. The study page accepts only legal paths in a local repertoire and never accepts a live board or an arbitrary position in a URL.
