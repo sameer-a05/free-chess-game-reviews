@@ -17,7 +17,7 @@ const figurines: Record<string, string> = {
   K: 'M12 2v6M9 4h6M6 18C-1 10 5 5 12 10c7-5 13 0 6 8ZM4 21h16',
 }
 
-function notation(button: HTMLButtonElement, move: Ply) {
+export function notation(button: HTMLButtonElement, move: Ply) {
   const code = move.san[0]!
   const path = figurines[code]
   const san = document.createElement('span')
