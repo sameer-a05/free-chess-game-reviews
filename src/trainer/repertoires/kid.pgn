@@ -1,0 +1,27 @@
+[Event "Opening Trainer: King's Indian Defense"]
+[PackId "kid"]
+[PackName "King's Indian Defense"]
+[PackColor "b"]
+
+; Black repertoire with the King's Indian setup against everything except 1.e4:
+; ...Nf6, ...g6, ...Bg7, ...d6 and ...O-O, then a central break with ...e5 or ...c5.
+; Comments after Black moves are the idea of the move; {Plan: ...} comments describe the
+; position at the end of a line. Lines that reach a position covered elsewhere stop there.
+; ...d6 always comes before any ...d5 idea, so the pack never drifts into a Grunfeld.
+
+1. d4 Nf6 {Develop the knight toward the center and keep e4 under control before choosing a pawn setup.}
+2. c4 g6 {Prepare ...Bg7, the King's Indian bishop that will aim along the long diagonal at White's center.}
+3. Nc3 Bg7 {Put the bishop on the long diagonal; it supports a later ...e5 or ...c5 break against d4.}
+4. e4 d6 {Cover e5 so White cannot push e5 to chase the knight; keeping the pawn on d6 is what makes this a King's Indian rather than a Grunfeld.}
+5. Nf3 {[%tag main]} O-O {Tuck the king away before opening the center.}
+6. Be2 e5 {The classic King's Indian break: hit d4 with a pawn and fight for the dark squares in the center.}
+7. O-O Nc6 {Add a second attacker to d4, so White must decide what to do with the center.}
+8. d5 Ne7 {The knight steps aside and heads for the kingside, where Black's attack will come.}
+9. Ne1 Nd7 {Clear the way for the f-pawn: ...f5 is Black's main plan once the center is closed.}
+10. Nd3 f5 {Strike at e4 from the side; with the center locked, the kingside pawns are Black's attackers.}
+11. Bd2 Nf6 {Bring the knight back to attack e4 and to support the coming ...f4 and ...g5.}
+12. f3 f4 {Close the kingside and gain space; the pawns on f4 and e5 now point at White's king.}
+13. c5 g5 {Keep the attack going: ...g4 will hit f3 and pry open lines toward g2 and h2.}
+14. cxd6 cxd6 {Recapture with the c-pawn so the e5 pawn stays protected and the center stays closed.}
+{Plan: Play ...Ng6, ...Rf7, ...h5 and ...g4 to break open the kingside; the bishop on g7 can come to f8 to guard d6. White plays on the c-file with Nb5 and Rc1, so race: every tempo on the kingside counts.}
+*
