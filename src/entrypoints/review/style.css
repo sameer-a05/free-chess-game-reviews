@@ -1237,3 +1237,16 @@ dialog .inline {
   text-shadow: none;
   cursor: progress;
 }
+
+/* Opening Trainer link in the summary footer (plan 6.2) */
+.trainer-link {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #c9c6bf;
+}
+.trainer-link a {
+  color: #9fd16a;
+  font-weight: 700;
+  white-space: nowrap;
+}
