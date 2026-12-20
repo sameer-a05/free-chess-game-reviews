@@ -1,0 +1,16 @@
+[Event "Opening Trainer: Fantasy"]
+[PackId "fantasy"]
+[PackName "vs Caro-Kann: Fantasy"]
+[PackColor "w"]
+[Scope "e2e4 c7c6"]
+
+; White repertoire against the Caro-Kann with 3.f3 (Fantasy Variation). WIP skeleton.
+
+1. e4 {Claim the center at once and open lines for the queen and the light-squared bishop.}
+1... c6
+2. d4 {Take the full center; Black's ...c6 prepares ...d5 to challenge e4.}
+2... d5
+3. f3 {The Fantasy: protect e4 with a pawn, so that ...dxe4 fxe4 leaves White two central pawns and a half-open f-file.}
+3... dxe4
+4. fxe4 {Recapture toward the center: pawns on d4 and e4, and the f-file is half-open for a rook.}
+{Plan: Develop with Nf3, Bc4 or Bd3 and castle short, then use the f-file. Black will try to hit the center with ...e5 or ...c5.}
