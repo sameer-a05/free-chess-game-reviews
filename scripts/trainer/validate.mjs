@@ -23,7 +23,10 @@
 //     [Scope] path choose the opening and are exempt, but only there: every Scope move must be in
 //     the pack (the active move at owner positions, the only reply at opponent positions). The
 //     <id>.popularity.json file must exist, and the first opponent position after the Scope must
-//     have sample data (otherwise the coverage check would be vacuous). An opponent position with no included reply
+//     have sample data (otherwise the coverage check would be vacuous). [Exclude "<uci> ..."]
+//     removes the listed replies from the coverage denominator at that first opponent position
+//     only (e.g. 1.e4 for a Black pack against the queen's pawn openings); an excluded reply that
+//     is in the pack there is an error, and Exclude has no effect anywhere else. An opponent position with no included reply
 //     is a leaf: the line deliberately ends there, which is allowed because every leaf must carry a
 //     plan (check 5). Leaves with >= 200 games are listed so a reviewer can judge the depth.
 //  4. One active owner move at every owner-to-move position that has moves, none at leaves, no
@@ -255,12 +258,36 @@ export function validatePack({ id, pgn, json, popularity, engine = {}, exception
       scopeEnd = fenKey(chess.fen())
     }
   }
-  // The first opponent position after the Scope must have sample data.
-  {
-    let key = scopeEnd
-    if (pack.nodes[key] && owner(key)) key = pack.nodes[key].moves.find((e) => !e.inactive && !e.disabled)?.next
-    if (key && pack.nodes[key] && !sum(popularity[key])) errors.push(`${at(key)}: the first opponent position after the Scope has no sample data in ${pack.id}.popularity.json; run --refresh`)
+  // The first opponent position after the Scope: [Exclude] applies there only, and it must have
+  // sample data (after the exclusions).
+  let firstOpp = scopeEnd
+  if (pack.nodes[firstOpp] && owner(firstOpp)) firstOpp = pack.nodes[firstOpp].moves.find((e) => !e.inactive && !e.disabled)?.next
+  const excluded = new Set(built.exclude)
+  const excludeSans = []
+  if (excluded.size) {
+    for (const uci of excluded) {
+      let san
+      try {
+        san = firstOpp && new Chess(`${firstOpp} 0 1`).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san
+      } catch {
+        san = undefined
+      }
+      if (!san) {
+        errors.push(`[Exclude] move ${uci} is not legal at the first opponent position after the Scope (${firstOpp ? at(firstOpp) : 'none'})`)
+        continue
+      }
+      excludeSans.push(san)
+      if ((pack.nodes[firstOpp]?.moves ?? []).some((e) => e.uci === uci && !e.disabled)) {
+        errors.push(`[Exclude] move ${san} is excluded at ${at(firstOpp)} but the pack plays it there; remove it from the PGN or from [Exclude]`)
+      }
+    }
   }
+  const popAt = (key) => {
+    const pop = popularity[key]
+    if (!pop || key !== firstOpp || !excluded.size) return pop
+    return Object.fromEntries(Object.entries(pop).filter(([uci]) => !excluded.has(uci)))
+  }
+  if (firstOpp && pack.nodes[firstOpp] && !sum(popAt(firstOpp))) errors.push(`${at(firstOpp)}: the first opponent position after the Scope has no sample data in ${pack.id}.popularity.json; run --refresh`)
   const reach = new Set()
   const stack = pack.nodes[START] ? [START] : []
   while (stack.length) {
@@ -273,7 +300,7 @@ export function validatePack({ id, pgn, json, popularity, engine = {}, exception
   for (const key of [...reach].sort()) {
     if (owner(key)) continue
     const node = pack.nodes[key]
-    const pop = popularity[key]
+    const pop = popAt(key)
     const total = sum(pop)
     const included = node.moves.filter((e) => !e.disabled)
     const covered = included.reduce((a, e) => a + (pop?.[e.uci] ?? 0), 0)
@@ -306,6 +333,7 @@ export function validatePack({ id, pgn, json, popularity, engine = {}, exception
   const report = {
     id: pack.id,
     scope: scopeSans.join(' '),
+    exclude: excludeSans.join(' '),
     positions: keys.length,
     cards,
     ownerMoves,
@@ -330,7 +358,7 @@ export function validatePack({ id, pgn, json, popularity, engine = {}, exception
 export function formatReport({ report, errors, warnings }, { verbose = false } = {}) {
   const out = []
   const r = report
-  out.push(`== ${r.id} (scope: ${r.scope || 'none'}): ${r.positions} positions, ${r.cards} cards, ${r.ownerMoves} owner moves, max depth ${r.maxDepth} plies, ${r.exceptions} engine exceptions`)
+  out.push(`== ${r.id} (scope: ${r.scope || 'none'}${r.exclude ? `; exclude: ${r.exclude}` : ''}): ${r.positions} positions, ${r.cards} cards, ${r.ownerMoves} owner moves, max depth ${r.maxDepth} plies, ${r.exceptions} engine exceptions`)
   const c = r.coverage
   out.push(`   coverage: ${c.checked} expanded opponent positions; ${c.atLeast200} with >= ${MIN_GAMES} games (${c.ok} ok, ${r.rows.filter((x) => x.status === 'FAIL' && x.games >= MIN_GAMES).length} failing); ${c.lowData} low data; ${c.noData} no data; ${c.leaves} leaves (${c.leavesWithData} with >= ${MIN_GAMES} games)`)
   const shown = r.rows
