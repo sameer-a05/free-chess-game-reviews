@@ -1,0 +1,38 @@
+[Event "Opening Trainer: Caro-Kann"]
+[PackId "caro"]
+[PackName "Caro-Kann Defense"]
+[PackColor "b"]
+[Scope "e2e4"]
+
+; Black repertoire against 1.e4 with 1...c6 and 2...d5. Comments after Black moves are the
+; idea of the move; {Plan: ...} comments describe the position at the end of a line.
+; Systems: Advance 3...Bf5 with ...e6 and ...c5; Exchange 3...cxd5 with ...Nc6, ...Nf6 and
+; ...Bg4; Panov 4...Nf6 with ...e6; Classical 3.Nc3/3.Nd2 dxe4 4.Nxe4 Bf5; Fantasy 3.f3 e6;
+; Two Knights 2.Nc3 d5 3.Nf3 Bg4. Lines that reach a position covered elsewhere stop there.
+
+1. e4
+1... c6 {Prepare ...d5 so that Black can challenge e4 with a pawn that is protected.}
+2. d4
+2... d5 {Hit e4 at once; the c6 pawn backs up d5 if White takes.}
+;==================== 3.e5 Advance ====================
+3. e5 {[%tag main]}
+3... Bf5 {Bring the light-squared bishop out before ...e6 locks it inside the pawn chain.}
+4. Nf3
+4... e6 {Open the diagonal for the dark-squared bishop and get ready for ...c5.}
+5. Be2
+5... c5 {Strike at the base of White's chain: d4 is the pawn that holds e5 up.}
+6. O-O
+6... Nc6 {Add pressure on d4 and develop toward the center.}
+7. c3
+7... cxd4 {Open the c-file before White can support d4 with more pieces.}
+8. cxd4
+8... Nge7 {Head for c8 and b6 or for f5, where the knight hits d4.}
+9. Nc3
+9... Nc8 {Reroute the knight to b6, where it watches c4 and d5 and frees e7 for the bishop.}
+10. Be3
+10... Nb6 {Control c4 and keep an eye on the d5 square.}
+11. Rc1
+11... Be7 {Develop the last minor piece so Black can castle.}
+12. a3
+12... O-O {Bring the king to safety; Black is ready for ...Rc8 and play on the c-file.}
+{Plan: Put a rook on c8 and press on the half-open c-file and the d4 pawn with ...Nc6, ...Nb6 and ...Qd7. If White plays f4-f5 or Nh4, answer by trading the bishop on f5 or playing ...Bg6. The knight on b6 keeps White out of c5 and d5.}
