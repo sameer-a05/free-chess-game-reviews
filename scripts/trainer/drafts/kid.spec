@@ -67,7 +67,7 @@ line: d4 Nf6 c4 g6 Nc3 Bg7 Nf3 O-O e3 d6
 line: d4 Nf6 c4 g6 Nc3 Bg7 Nf3 O-O g3 d6 Bg2 Nbd7 O-O e5
 line: d4 Nf6 c4 g6 Nc3 Bg7 Bg5 d6
 line: d4 Nf6 c4 g6 Nc3 Bg7 Bf4 d6
-line: d4 Nf6 c4 g6 Nf3 Bg7 Bg5 O-O
+line: d4 Nf6 c4 g6 Nf3 Bg7 Bg5 Ne4
 line: d4 Nf6 c4 g6 e3 Bg7
 main: d4 Nf6 c4 g6 Nf3 Bg7 g3 O-O Bg2 d6 O-O Nbd7 Nc3 e5 e4 c6 h3 exd4 Nxd4 Re8 Re1 Nc5 Qc2 a5
 line: d4 Nf6 c4 g6 Nf3 Bg7 g3 O-O Bg2 d6 O-O Nbd7 Qc2 e5
@@ -160,3 +160,4 @@ line: c4 Nf6 Nc3 g6 Nf3 Bg7
 line: d4 Nf6 Bf4 g6 e3 Bg7 Nc3 d5
 line: d4 Nf6 e3 g6 Nc3 d5
 line: d4 Nf6 c4 g6 e3 Bg7 Nc3 O-O
+line: d4 Nf6 Nf3 g6 e3 Bg7 Bd3 O-O O-O d6 b3 Nc6
