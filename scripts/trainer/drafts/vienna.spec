@@ -108,9 +108,9 @@ line: e4 e5 Nc3 Nc6 Bc4 d6 d3 Be7 f4 Nf6 Nf3
 line: e4 e5 Nc3 Nc6 Bc4 d6 d3 h6 f4 Nf6 Nf3
 line: e4 e5 Nc3 Nc6 Bc4 d6 d3 Na5 f4 +2
 line: e4 e5 Nc3 Nc6 Bc4 Bb4 Qh5 g6 Qf3 Nf6 +2
-line: e4 e5 Nc3 Nc6 Bc4 Bb4 Qh5 Qe7 Nd5 +1
+line: e4 e5 Nc3 Nc6 Bc4 Bb4 Qh5 Qe7 Nd5
 line: e4 e5 Nc3 Nc6 Bc4 Bb4 Qh5 Qf6 Nd5 +1
-line: e4 e5 Nc3 Nc6 Bc4 Bb4 Qh5 Nh6 d3
+line: e4 e5 Nc3 Nc6 Bc4 Bb4 Qh5 Nh6 Nd5
 line: e4 e5 Nc3 Nc6 Bc4 h6 d3 Bc5 f4
 line: e4 e5 Nc3 Nc6 Bc4 h6 d3 a6 f4
 line: e4 e5 Nc3 Nc6 Bc4 h6 d3 d6
