@@ -20,6 +20,8 @@ export interface Report {
   id: string
   /** The [Scope] moves in SAN, e.g. "1.e4 c5"; empty when the pack has none. */
   scope: string
+  /** The [Exclude] replies in SAN at the first opponent position after the Scope; empty when none. */
+  exclude: string
   positions: number
   cards: number
   ownerMoves: number

@@ -42,7 +42,7 @@ export function writeCache(cache, file = CACHE) {
   renameSync(file + '.tmp', file)
 }
 
-class Uci {
+export class Uci {
   constructor() {
     this.proc = spawn(process.execPath, [ENGINE], { stdio: ['pipe', 'pipe', 'inherit'] })
     this.buf = ''
