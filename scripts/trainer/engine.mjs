@@ -16,10 +16,10 @@
 // with ucinewgame on one thread and a fixed hash, so results do not depend on order.
 // The cache is written every few results, so an interrupted run resumes where it stopped.
 import { spawn } from 'node:child_process'
-import { existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, renameSync, realpathSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { Chess } from 'chess.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -42,7 +42,7 @@ export function writeCache(cache, file = CACHE) {
   renameSync(file + '.tmp', file)
 }
 
-class Uci {
+export class Uci {
   constructor() {
     this.proc = spawn(process.execPath, [ENGINE], { stdio: ['pipe', 'pipe', 'inherit'] })
     this.buf = ''
@@ -183,7 +183,15 @@ export async function check(items, { depth = 20, workers, file = CACHE, log = co
   return cache
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+const isMain = () => {
+  try {
+    return !!process.argv[1] && realpathSync.native(process.argv[1]) === realpathSync.native(fileURLToPath(import.meta.url))
+  } catch {
+    return false
+  }
+}
+
+if (isMain()) {
   const args = process.argv.slice(2)
   const opt = (name, d) => {
     const i = args.indexOf(name)
