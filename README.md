@@ -42,7 +42,7 @@ The public archive can lag behind game completion. Use **Retry**, enter the othe
 Choose **Opening Trainer** in the popup. It is a study page of its own and never touches a game site.
 
 - **Five repertoires** — As White: the Vienna Game, the Fantasy Variation against the Caro-Kann, and the Alapin against the Sicilian. As Black: the King’s Indian against everything except 1.e4, and the Caro-Kann against 1.e4.
-- **Learn** shows a line one move at a time with the idea of each move, then asks you to play it back.
+- **Learn** shows a line one move at a time with the idea behind each of your moves, then asks you to play it back.
 - **Drill** plays the opponent’s replies, weighted by how often club players choose them, and asks for your move. A miss or a hint brings that position back soon. A correct answer pushes it further out.
 - **Play it out** continues from the end of a line against Stockfish at a limited strength, then grades your moves.
 - **Repertoire report** reads your recent finished games when you ask and shows where you or your opponents left the lines. After a review of such a game, **Practice this line** opens the drill at that position.

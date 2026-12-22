@@ -57,7 +57,7 @@ Study your own chess for free. See where a finished game turned, then practice t
 
 **Practice your openings.** The Opening Trainer is a separate study page, opened from the popup.
 
-- Five repertoires for club players: the Vienna Game, the Fantasy Variation against the Caro-Kann and the Alapin against the Sicilian as White, and the King's Indian and the Caro-Kann as Black. Each move has a short explanation and each line ends with a plan.
+- Five repertoires for club players: the Vienna Game, the Fantasy Variation against the Caro-Kann and the Alapin against the Sicilian as White, and the King's Indian and the Caro-Kann as Black. Each of your moves has a short explanation and each line ends with a plan.
 - Learn a line move by move, then drill it from memory. Moves you miss come back sooner.
 - Your opponent plays the replies club players choose most often, taken from the open Lichess game database.
 - Play on from the end of a line against Stockfish at a limited strength.
@@ -88,7 +88,7 @@ Use the [128 × 128 icon](../public/icons/128.png) and one to five [screenshots]
 
 | Access | Why the extension needs it |
 | --- | --- |
-| `storage` | Save the username, settings, optional key, completed reviews, opening practice history and repertoire edits locally. Use session storage to pass PGNs and remember pending and handled game IDs. |
+| `storage` | Save the username, settings, optional key, completed reviews, opening practice history, repertoire edits and the recent games in the repertoire report locally. Use session storage to pass PGNs and remember pending and handled game IDs. |
 | `alarms` | Check for newly archived games while playing on Chess.com and for up to ten minutes after the last page signal. The user can turn off these checks. |
 | `https://api.chess.com/*` | Validate a username and read public monthly archives to locate finished games, including the recent games in the repertoire report. |
 | `https://www.chess.com/*` content script | Detect the Play Online route, follow single-page navigation and display a floating button on supported game URLs. It checks only the URL and leaves the board alone. |
@@ -98,7 +98,7 @@ Use the [128 × 128 icon](../public/icons/128.png) and one to five [screenshots]
 **Privacy** — [Use this public policy URL](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/PRIVACY.md). The developer operates no server or telemetry. Review all data categories in the current dashboard, including identifiers, authentication information and user content. Account for outgoing requests even when they go directly to another service.
 
 - The Chess.com public API receives a username for manual and automatic lookups. Lichess receives a public game ID for export, or the Lichess username entered in the repertoire report when the user selects **Check recent games**.
-- Chrome stores the usernames, preferences, review history and opening practice history locally. An optional personal OpenAI API key is stored locally without encryption.
+- Chrome stores the usernames, preferences, review history, opening practice history and the moves of recent finished games for the repertoire report locally. An optional personal OpenAI API key is stored locally without encryption.
 - With permission, an on-demand AI explanation sends that key for authentication and the selected position, move and engine line to OpenAI. The feature is optional. Never include a real key in the listing, screenshots or reviewer instructions.
 
 **Remote code** — None. JavaScript, WebAssembly, styles and images are bundled. The extension allows local WebAssembly compilation for Stockfish.
