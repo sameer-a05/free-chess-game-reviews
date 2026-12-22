@@ -31,15 +31,19 @@ Open the extension popup. Under **Paste PGN**, paste this completed game and cho
 
 Wait for the summary, choose **Start Review**, select **5.Nxf7** and click **Best**. The board should show **Bxf7+**. Choose **Try it**, then **Resume** to return to the game.
 
+For the second feature, open the popup and choose **Opening Trainer**. On any repertoire card choose **Learn** to be shown a line, or **Drill** to play it from memory. **Hint** marks the piece to move, and a second press shows the move. No account or network access is needed.
+
 ## Listing
 
 **Free Chess Review**
 
-Review finished chess games with Stockfish running locally in your browser.
+Free chess study: review your finished games and practice your openings, with Stockfish running locally in your browser.
 
 ### Description
 
-See where a finished chess game turned. Open Free Review from a Chess.com or Lichess game page, find your latest game from the toolbar or paste a completed PGN. No account or subscription is required.
+Study your own chess for free. See where a finished game turned, then practice the openings you play.
+
+**Review a game.** Open Free Review from a Chess.com or Lichess game page, find your latest game from the toolbar or paste a completed PGN. No account or subscription is required.
 
 - Save a Chess.com username once to review new games automatically in a background tab. This option is on by default. You can turn it off in the popup. Results depend on publication in the public archive.
 - Step through the game on an interactive board and compare your moves with Stockfish’s recommendations.
@@ -51,7 +55,16 @@ See where a finished chess game turned. Open Free Review from a Chess.com or Lic
 - See accuracy by time class and find common blunder patterns across locally cached games.
 - Choose Quick, Standard or Deep analysis and reopen past reviews from the local cache.
 
-Built-in move explanations work locally. Optional AI explanations require your own OpenAI API key and may incur charges. Stockfish runs on your device. The extension supports finished standard chess games only. It never reads a live board or adds evaluation arrows to a game site.
+**Practice your openings.** The Opening Trainer is a separate study page, opened from the popup.
+
+- Five repertoires for club players: the Vienna Game, the Fantasy Variation against the Caro-Kann and the Alapin against the Sicilian as White, and the King's Indian and the Caro-Kann as Black. Each move has a short explanation and each line ends with a plan.
+- Learn a line move by move, then drill it from memory. Moves you miss come back sooner.
+- Your opponent plays the replies club players choose most often, taken from the open Lichess game database.
+- Play on from the end of a line against Stockfish at a limited strength.
+- Check your recent finished games to see where you or your opponent left your repertoire.
+- Change moves, add replies, and import or export PGN.
+
+Built-in move explanations work locally. Optional AI explanations require your own OpenAI API key and may incur charges. Stockfish runs on your device. The extension supports finished standard chess games only. It never reads a live board or adds evaluation arrows to a game site, and the Opening Trainer cannot be used on a game page.
 
 Free software under GNU GPL version 3. Powered by Stockfish and chessground.
 
@@ -71,21 +84,21 @@ Use the [128 × 128 icon](../public/icons/128.png) and one to five [screenshots]
 
 ## Dashboard disclosures
 
-**Single purpose** — Review finished chess games with Stockfish running locally in your browser.
+**Single purpose** — Free chess study: review your finished games and practice your openings, all in your browser.
 
 | Access | Why the extension needs it |
 | --- | --- |
-| `storage` | Save the username, settings, optional key and completed reviews locally. Use session storage to pass PGNs and remember pending and handled game IDs. |
+| `storage` | Save the username, settings, optional key, completed reviews, opening practice history and repertoire edits locally. Use session storage to pass PGNs and remember pending and handled game IDs. |
 | `alarms` | Check for newly archived games while playing on Chess.com and for up to ten minutes after the last page signal. The user can turn off these checks. |
-| `https://api.chess.com/*` | Validate a username and read public monthly archives to locate finished games. |
+| `https://api.chess.com/*` | Validate a username and read public monthly archives to locate finished games, including the recent games in the repertoire report. |
 | `https://www.chess.com/*` content script | Detect the Play Online route, follow single-page navigation and display a floating button on supported game URLs. It checks only the URL and leaves the board alone. |
-| `https://lichess.org/*` | Show the floating button on game links and use the public game export API to check completion and fetch finished games. |
+| `https://lichess.org/*` | Show the floating button on game links and use the public game export API to check completion and fetch finished games. The repertoire report can read the recent finished games of a Lichess username the user enters. |
 | Optional `https://api.openai.com/*` | Only when the user saves a personal key, for on-demand explanations of individual moves. |
 
 **Privacy** — [Use this public policy URL](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/PRIVACY.md). The developer operates no server or telemetry. Review all data categories in the current dashboard, including identifiers, authentication information and user content. Account for outgoing requests even when they go directly to another service.
 
-- The Chess.com public API receives a username for manual and automatic lookups. Lichess receives a public game ID for export.
-- Chrome stores the username, preferences and review history locally. An optional personal OpenAI API key is stored locally without encryption.
+- The Chess.com public API receives a username for manual and automatic lookups. Lichess receives a public game ID for export, or the Lichess username entered in the repertoire report when the user selects **Check recent games**.
+- Chrome stores the usernames, preferences, review history and opening practice history locally. An optional personal OpenAI API key is stored locally without encryption.
 - With permission, an on-demand AI explanation sends that key for authentication and the selected position, move and engine line to OpenAI. The feature is optional. Never include a real key in the listing, screenshots or reviewer instructions.
 
 **Remote code** — None. JavaScript, WebAssembly, styles and images are bundled. The extension allows local WebAssembly compilation for Stockfish.

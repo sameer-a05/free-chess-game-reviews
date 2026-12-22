@@ -14,7 +14,7 @@ export default defineConfig({
     name: NAME,
     icons: { 16: 'icons/16.png', 32: 'icons/32.png', 48: 'icons/48.png', 128: 'icons/128.png' },
     action: { default_title: NAME },
-    description: 'Review finished chess games with Stockfish running locally in your browser.',
+    description: 'Free chess study: review your finished games and practice your openings, with Stockfish running locally in your browser.',
     permissions: ['storage', 'alarms'],
     host_permissions: ['https://api.chess.com/*', 'https://lichess.org/*'],
     optional_host_permissions: [AI_ORIGIN],

@@ -38,6 +38,18 @@ test('a game that left the Alapin shows one summary line that opens the drill th
   // The summary still fits the 1280 x 800 window.
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(800)
 
+  // All ten grade rows stay in view next to the link, down to Blunder.
+  for (const [width, height] of [[1280, 720], [1366, 768], [390, 844], [844, 390]] as const) {
+    await page.setViewportSize({ width, height })
+    const hidden = await page.locator('.grade-rows').evaluate((rows) => {
+      let box: HTMLElement | null = rows as HTMLElement
+      while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement
+      return box && box !== document.body && box !== document.documentElement ? box.scrollHeight - box.clientHeight : 0
+    })
+    expect(hidden, `${width}x${height}`).toBeLessThanOrEqual(0)
+  }
+  await page.setViewportSize({ width: 1280, height: 800 })
+
   const [trainer] = await Promise.all([context.waitForEvent('page'), link.click()])
   await trainer.waitForLoadState()
   const session = trainer.locator('.session')
@@ -50,9 +62,14 @@ test('no line when the game used no repertoire or the player is not in it', asyn
   test.skip(!alapin, 'needs the bundled Alapin pack')
   await page.goto(root + '/review.html')
   await page.evaluate(() => (globalThis as any).chrome.storage.local.set({ username: 'Someone else' }))
+  const scripts: string[] = []
+  page.on('request', (r) => scripts.push(r.url()))
   await page.locator('#pgn').fill(pgn('Tester'))
   await page.locator('#paste button').click()
   await expect(page.locator('#start-review')).toBeVisible()
   await page.waitForTimeout(1500)
   await expect(page.locator('.trainer-link')).toHaveCount(0)
+  // The packs are not loaded for a game that cannot match.
+  expect(scripts.some((url) => /review-link-/.test(url))).toBe(true)
+  expect(scripts.filter((url) => /\/(packs|lib)-[^/]*\.js/.test(url))).toEqual([])
 })

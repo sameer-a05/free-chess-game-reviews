@@ -1238,7 +1238,12 @@ dialog .inline {
   cursor: progress;
 }
 
-/* Opening Trainer link in the summary footer (plan 6.2) */
+/* Opening Trainer link in the summary footer (plan 6.2). The grade rows give up the height the
+   link needs, so all ten stay in view. */
+.insights:has(.trainer-link) .grade-rows {
+  grid-template-rows: repeat(10, minmax(25px, 1fr));
+  padding: 6px 0;
+}
 .trainer-link {
   margin: 0 0 8px;
   font-size: 12.5px;

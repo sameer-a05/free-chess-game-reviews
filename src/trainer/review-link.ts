@@ -3,12 +3,11 @@
 // repertoires, one line goes into the summary footer, for example
 //   "Vienna Game. You left your repertoire on move 4 (played 4.Bc4, your line is 4.fxe5)."
 // with a "Practice this line" link that opens the trainer's drill at that position.
-// It only reads the finished game already on the page and local storage; no network.
+// It only reads the finished game already on the page and local storage; no network. The packs
+// are large, so they load only once the game is known to be a standard game of the owner.
 import type { ParsedGame } from '../lib/pgn'
-import { matchGame } from './games/report'
-import { accounts } from './games/store'
-import { loadPacks } from './lib'
-import { packs } from './packs'
+import { getUsername } from '../lib/storage'
+import { gameFor, matchGame } from './games/report'
 import type { Pack } from './types'
 
 /** The trainer deep link for a match: drill mode, every segment a validated pack edge. */
@@ -17,12 +16,19 @@ export function practiceUrl(pack: Pack, path: string[]): string {
   return browser.runtime.getURL('/trainer.html') + '?' + query.toString()
 }
 
+/** The reviewed player, the saved Chess.com name and the Lichess name added in the report. */
+async function owners(username: string): Promise<string[]> {
+  // The report's snapshot (STORAGE in games/store.ts, whose module would load the packs too).
+  const stored = (await browser.storage.local.get('trainer.games.v1'))['trainer.games.v1'] as { lichess?: string } | undefined
+  return [...new Set([username, await getUsername(), stored?.lichess ?? ''].map((n) => n.trim()).filter(Boolean))]
+}
+
 /** Adds the repertoire line to `host` (the summary footer) when the game matches a pack. */
 export async function mountPracticeLink(host: HTMLElement, game: ParsedGame, username: string): Promise<void> {
-  if (!packs.length || !game.plies.length) return
+  const names = (await owners(username)).filter((name) => gameFor(game, name, ''))
+  if (!names.length) return
+  const [{ packs }, { loadPacks }] = await Promise.all([import('./packs'), import('./lib')])
   const effective = await loadPacks(packs)
-  const { chesscom, lichess } = await accounts()
-  const names = [...new Set([username, chesscom, lichess].map((n) => n.trim()).filter(Boolean))]
   let match
   for (const name of names) if ((match = matchGame(game, name, effective))) break
   if (!match || !host.isConnected) return
