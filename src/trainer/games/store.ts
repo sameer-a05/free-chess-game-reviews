@@ -104,15 +104,15 @@ export async function refresh(packs: Pack[], now = Date.now()): Promise<Refreshe
     const kept = latest.games.filter((g) =>
       g.id.startsWith('chesscom:') ? same('chesscom', chesscom) : same('lichess', lichess),
     )
-    // Cleared in another tab while this check ran: its games are not stored again.
-    const cleared = !!lichess && !latest.lichess
+    // Cleared or changed while this check ran: the old account's games are not stored again.
+    const outdated = !!lichess && latest.lichess?.toLowerCase() !== lichess.toLowerCase()
     const byId = new Map<string, Game>()
-    for (const game of [...fetched, ...kept].filter((g) => !cleared || !g.id.startsWith('lichess:'))) if (!byId.has(game.id)) byId.set(game.id, game)
+    for (const game of [...fetched, ...kept].filter((g) => !outdated || !g.id.startsWith('lichess:'))) if (!byId.has(game.id)) byId.set(game.id, game)
     const games = [...byId.values()].sort((a, b) => (b.end ?? 0) - (a.end ?? 0)).slice(0, MAX_GAMES)
     const next: Snapshot = {
       // The Lichess setting as saved now (setLichess may have run in another tab).
       ...(latest.lichess && { lichess: latest.lichess }),
-      accounts: { ...(chesscom && { chesscom }), ...(lichess && !cleared && { lichess }) },
+      accounts: { ...(chesscom && { chesscom }), ...(lichess && !outdated && { lichess }) },
       updated: now,
       games,
     }

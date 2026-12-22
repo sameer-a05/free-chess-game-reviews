@@ -197,9 +197,10 @@ describe('refresh', () => {
     const pending = refresh(packs)
     await vi.waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(2))
     await setLichess('')
+    await setLichess('another_name')
     release()
     const after = (await pending).snapshot
-    expect(after.lichess).toBeUndefined()
+    expect(after.lichess).toBe('another_name')
     expect(after.accounts).toEqual({ chesscom: OWNER })
     expect(after.games.every((g) => g.id.startsWith('chesscom:'))).toBe(true)
   })

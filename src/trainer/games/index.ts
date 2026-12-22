@@ -131,6 +131,7 @@ export function mountReport(root: HTMLElement, packs: Pack[], open: Open, check:
     const input = form.querySelector('input')!
     try {
       state.snapshot = await setLichess(input.value)
+      recompute()
       state.account = await accounts(state.snapshot)
       state.status = state.account.lichess ? 'Lichess username saved.' : 'Lichess username removed.'
     } catch (e) {

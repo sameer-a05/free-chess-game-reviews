@@ -167,6 +167,14 @@ test('reads archives only on request, adds up and makes departures due once', as
   expect(requests.some((url) => url.startsWith(`https://lichess.org/api/games/user/${name}?`))).toBe(true)
   const second = await history()
   expect(second.seen).toEqual(['chesscom:301', 'lichess:abcdefgh'])
+
+  // Clearing the name removes its games from storage and from the open report.
+  const total = report.locator('.gr-coverage tr[data-color="w"] td').first()
+  await expect(total).toHaveText('4')
+  await report.getByLabel('Lichess username (optional)').fill('')
+  await report.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(report.getByRole('status').first()).toContainText('Lichess username removed')
+  await expect(total).toHaveText('3')
   expect(Object.keys(second.cards)).toEqual(Object.keys(first.cards))
 
   // The detailed report stays open across the refresh.
