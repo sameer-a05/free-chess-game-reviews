@@ -52,6 +52,8 @@ Owner: Trainer UI agent. Files: `src/entrypoints/trainer/`, `src/trainer/ui/`, `
 
 - Review nits (ui+games review): Learn `nextLine()` returns if the view was torn down while saving; Drill Space acts only at a line end (or the empty/caught-up states), the Next line button title says it leaves a line without scoring the rest. e2e in trainer-a11y.spec.ts. Trainer e2e 31 passed, vitest 285.
 
+- Report polish (lead request, after the Alapin preview): disabled primary buttons (Drill everything due, Check recent games) are neutral and outlined instead of muted green (style.css); games files changed in a separate commit for the games owner's review (section spacing, coverage table, aria-disabled + hint). e2e in trainer.spec.ts; screenshots retaken: trainer-home-{1280,1920,390,768}, trainer-report-1280. Trainer e2e 35 passed, vitest 314.
+
 ## Half-finished / waiting on others
 
 - Screenshots in docs/screenshots still show the test fixture; retake with TRAINER_SCREENSHOTS=1 once alapin.json is in the build.
