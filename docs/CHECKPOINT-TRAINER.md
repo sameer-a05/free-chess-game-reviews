@@ -2,6 +2,24 @@
 
 Read [the plan](OPENING_TRAINER.md) and [contracts](TRAINER_CONTRACTS.md). Base main is 2df98ad. The owner chose to include the Black Caro-Kann pack at T3b. Do not touch v14 branches or publish to the store. Each row names the branch's last code commit at this push; run `git log -1 origin/<branch>` for the exact tip.
 
+## Session 4 (2026-12-22, the same Mac)
+
+Session 3 ended at a usage limit with everything pushed except one Caro file, now saved as a3c8587. Nothing was lost.
+
+**How packs are drafted now.** `scripts/trainer/draft.mjs` (on trainer/content) turns a short spec, `scripts/trainer/drafts/<id>.spec`, into the full move tree with engine-sound choices, prints fact sheets, and merges the written texts. The author brief is `docs/checkpoints/pack-brief.md` on every content branch. Evaluations are cached in the clone's git directory (`fcr-trainer-draft-<id>.json`) and shared by all worktrees.
+
+| Branch | State | Exact next step |
+|---|---|---|
+| trainer/stage-s4 (2279b90) | trainer/main + trainer/review-link (T6.2) + trainer/ui (report polish). Full verify passed | Independent review running; fix findings, merge into trainer/main |
+| trainer/content | **Vienna**: tree done (392 positions, 196 cards), author judging moves, then depth-20 check and texts | Follow the brief from step 1; progress in `docs/checkpoints/trainer-content-vienna.md` |
+| trainer/content-kid | **King's Indian**: tree done (580 positions, 290 cards), same stage | As above, `trainer-content-kid.md` |
+| trainer/content-caro | **Caro-Kann**: tree done (470 positions, 235 cards), same stage | As above, `trainer-content-caro.md` |
+| trainer/content-fantasy | **Fantasy**: spec tuned, tree being evaluated | As above, `trainer-content-fantasy.md` |
+
+After each pack: separate read-only chess review (every main line and trap, at least 20% of sidelines), fixes, merge into trainer/content, staged verify, merge into trainer/main. Then the T7 release: version 1.4.0, `npm run zip`, one full drill on the extracted build, test-builds, TESTING, DOTS, STORE, STATUS, and trainer/main into main.
+
+Keep the Mac awake during long runs (`caffeinate -ims`): the last session's verify "failed" only because the laptop slept in the middle of three browser tests.
+
 ## Session 3 (2026-12-19, a Mac)
 
 - **Machine.** This session runs on a Mac (Apple M3, 8 cores, 16 GB, about 10 GB free disk). The lead clone is `~/Desktop/free chess review` (branch trainer/main). Sibling worktrees are in `~/Desktop/free-chess-review-worktrees/trainer-<role>` (stage, shared, content, content-kid, content-caro, logic, ui, games, plus read-only review and chess). The Lichess sample download is shared at `~/Desktop/free-chess-review-worktrees/.trainer-data` and symlinked into worktrees (`.trainer-data` is in the repo's `info/exclude`).
