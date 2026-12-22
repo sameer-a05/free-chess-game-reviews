@@ -1,4 +1,4 @@
-# Try Free Chess Review 1.3.0
+# Try Free Chess Review 1.4.0
 
 Use desktop Chrome. You can try a complete review without a Chess.com account, a subscription or an API key.
 
@@ -6,7 +6,7 @@ Use desktop Chrome. You can try a complete review without a Chess.com account, a
 
 To let Dots handle installation, [copy this prompt into Dots](DOTS.md). To install manually, follow these steps.
 
-1. Download [**free-chess-review-1.3.0-chrome.zip**](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.3.0-chrome.zip) from the [test builds branch](https://github.com/sameer-a05/free-chess-game-reviews/tree/test-builds).
+1. Download [**free-chess-review-1.4.0-chrome.zip**](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.4.0-chrome.zip) from the [test builds branch](https://github.com/sameer-a05/free-chess-game-reviews/tree/test-builds).
 2. Extract the ZIP to a folder you can keep. Open that folder and look for `manifest.json` next to `popup.html`.
 3. Enter `chrome://extensions` in Chrome’s address bar. Turn on **Developer mode**, click **Load unpacked**, and select the folder containing `manifest.json`.
 4. Open Chrome’s extensions menu and pin **Free Chess Review**. Wait until any game in progress has ended before refreshing Chess.com tabs.
@@ -34,6 +34,25 @@ The game summary appears right away and fills in while Stockfish works. When **S
 Click the portrait beside the move explanation. Choose **Mira**, **Jonah**, **Lin** or **Theo**. The portrait changes across open reviews and stays selected the next time you use this Chrome profile. The position and Stockfish recommendations stay the same.
 
 ![Four coach portraits in the picker](screenshots/coaches.png)
+
+## Try the Opening Trainer
+
+Select the extension icon and choose **Opening Trainer**. It works offline and needs no account. Five repertoires are ready:
+
+| You play | Repertoire |
+| --- | --- |
+| White, against 1...e5 | Vienna Game |
+| White, against the Caro-Kann | Fantasy Variation (3.f3) |
+| White, against the Sicilian | Alapin (2.c3) |
+| Black, against everything except 1.e4 | King’s Indian |
+| Black, against 1.e4 | Caro-Kann |
+
+1. On a repertoire card choose **Learn**. The trainer shows a line move by move with the reason for each move, then asks you to play it back.
+2. Choose **Drill** to play a line from memory. **Hint** marks the piece to move, and a second press shows the move. Lines you miss come back sooner.
+3. When a line ends, choose **Play it out** to continue against Stockfish at a limited strength.
+4. After you review one of your own games that follows a repertoire, **Practice this line** on the review page opens the trainer at that point.
+
+![Opening Trainer home](screenshots/trainer-home-1280.png)
 
 ## Try your own games without copying moves
 
