@@ -63,7 +63,7 @@
          6... e6 {Protect d5, which both the queen and the knight attack.}
          7. d4 {[%tag main]}
          7... Nc6 {Attack d4, which no white piece protects at the moment.})
-      4... Bd7 {Block the check and offer a trade of bishops.} {Plan: If Bxd7+, recapture with the queen, so that d5 stays protected. Then play ...Nc6, ...Nf6 and ...e6 and castle. If Nxd5, ...Bxb5 wins a bishop.})
+      4... Bd7 {Block the check and offer a trade of bishops.} {Plan: If Bxd7+, recapture with the queen, so that d5 stays protected. Then play ...Nc6, ...Nf6, ...e6 and ...Be7 before castling. If Nxd5, ...Bxb5 wins a bishop.})
      (3. d4
       3... dxe4 {[%tag main] Take on e4, so that White's knight has to recapture and can be attacked.}
       4. Nxe4
@@ -78,7 +78,7 @@
         (5. f3
          5... e6 {Develop calmly; the pawn on f3 takes the best square from White's knight.} {Plan: Play ...Nd7 and ...Ngf6 to challenge the knight on e4, and ...c5 against d4. White's king is less safe without a pawn on f2.})
         (5. Ng5
-         5... e6 {Open the dark-squared bishop; the queen now also attacks the knight on g5.} {Plan: The knight on g5 has to move again, so Black gains time. Play ...Nf6, ...Nd7 and ...Be7, castle, and break with ...c5. If Bd3, trade bishops.})
+         5... e6 {Open the dark-squared bishop; the queen now also attacks the knight on g5.} {Plan: The knight on g5 has to move again, so Black gains time. Play ...Nf6, ...Nbd7 and ...Be7, castle, and break with ...c5. If Bd3, trade bishops.})
         (5. Bd3
          5... Qxd4 {Take the pawn: the bishop on d3 has cut the queen off from d4.} {Plan: Bring the queen back when it is attacked; d8 is a safe square. Then play ...Nd7, ...Ngf6 and ...e6. Black has an extra pawn, White a lead in development, so finish your development quickly.})
       5... Bg6 {Keep the bishop on its active diagonal toward c2.}
@@ -92,7 +92,7 @@
       6... h6 {Make room on h7 before White traps the bishop with h5.}
       7. Nf3
         (7. h5
-         7... Bh7 {The bishop has its retreat ready and stays on the same diagonal.} {Plan: Play ...Nd7, ...e6 and ...Ngf6, and trade bishops if White plays Bd3. Then castle and break with ...c5. The knight on f6 will also hit h5.})
+         7... Bh7 {The bishop has its retreat ready and stays on the same diagonal.} {Plan: Play ...Nd7, ...e6 and ...Ngf6, and trade bishops if White plays Bd3. Develop the other bishop to e7, castle and break with ...c5. The knight on f6 will also hit h5.})
       7... Nd7 {Develop and cover e5, so that Ne5 can be met by a trade.}
       8. h5
         (8. Bd3
@@ -182,7 +182,7 @@
               (6. h3 {[%tag trap]}
                6... Bxf3 {Take the knight that alone protected d4. White forgot that the queen is cut off from that pawn by the bishop on d3.}
                7. Qxf3
-               7... Nxd4 {Win the pawn and hit the queen on f3.} {Plan: Black is a clean pawn up. If the knight is attacked, return to c6, then develop with ...e6 and ...Nf6 and castle. White has the bishop pair, so do not hurry to open more lines.})
+               7... Nxd4 {Win the pawn and hit the queen on f3.} {Plan: Black is a clean pawn up. If the knight is attacked, return to c6. Develop with ...e6, ...Nf6 and ...Be7 before castling. White has the bishop pair, so do not hurry to open more lines.})
             6... e6 {Open the dark-squared bishop and protect d5; the idea of ...Bxf3 followed by ...Nxd4 stays.} {Plan: Play ...Bd6 and ...Nge7, then castle. If White does not support d4, ...Bxf3 followed by ...Nxd4 wins that pawn.})
            (5. c4
             5... Nf6 {Protect d5 a second time; the position now resembles the Panov lines.} {Plan: Play ...e6 and ...Be7, then castle, as in the Panov main line. If cxd5, recapture with the knight and block the isolated pawn on d4.})
@@ -232,7 +232,7 @@
         (7. c4
          7... cxd4 {Remove the d4 pawn, the support of e5, before the center opens further.} {Plan: After Nxd4, develop with ...Bc5 and ...Nc6, then play ...Nge7 and castle. The pawn on e5 has lost its support from d4 and can become weak.})
         (7. O-O
-         7... cxd4 {White castled before supporting d4 with c3, so take: only a piece can recapture.} {Plan: After Nxd4, play ...Nc6 to challenge the knight, then ...Nge7 and castle. The c-file is half-open for a rook, and the e5 pawn has lost its support from d4.})
+         7... cxd4 {White castled before supporting d4 with c3, so take: only a piece can recapture.} {Plan: After Nxd4, play ...Nc6 to challenge the knight, then develop the bishop from f8 before ...Nge7 and castling. The c-file is half-open for a rook, and the e5 pawn has lost its support from d4.})
         (7. Be3
          7... cxd4 {Take with a threat to the bishop on e3, and remove the pawn that supports e5.} {Plan: After a recapture on d4, play ...Nc6 and ...Nge7 to challenge that piece. The c-file is half-open for a rook, and e5 is a long-term target.})
       7... cxd4 {Open the c-file and turn d4 into a lasting target.}
@@ -247,11 +247,11 @@
       12. b4
       12... O-O {Castle, so that the rooks can join the play on the c-file.} {Plan: Play ...Rc8 and ...Qd7 and use the open c-file. The pawn on d4 needs steady protection, and b4 has left the c4 square weak. If g4 chases the knight, ...Nh4 is a good reply.})
      (5. Nc3
-      5... c5 {Hit d4 at once: the knight on c3 stands in the way of the c-pawn that would normally support it.} {Plan: Play ...Nc6 and ...cxd4, then ...Nge7 and castle. If White takes on c5, recapture with the bishop and aim at e5. If Bb5+, block with ...Nc6.})
+      5... c5 {Hit d4 at once: the knight on c3 stands in the way of the c-pawn that would normally support it.} {Plan: Play ...Nc6 and ...cxd4, then develop the bishop from f8 before ...Nge7 and castling. If White takes on c5, recapture with the bishop and aim at e5. If Bb5+, block with ...Nc6.})
      (5. c3
       5... c5 {Attack the chain at d4. White has supported it with c3, so ...cxd4 will later open the c-file.} {Plan: Develop with ...Nc6, ...Qb6 and ...Nge7, and trade on d4 to open the c-file. If Bd3, trade bishops; if Bb5+, block with ...Nc6.})
      (5. c4
-      5... Bb4+ {Develop with check. With the pawn on c4, White cannot answer with c3.} {Plan: If a3 hits the bishop, take on c3 or d2. Otherwise play ...Ne7 and castle, then choose between ...dxc4 and ...c5.})
+      5... Bb4+ {Develop with check. With the pawn on c4, White cannot answer with c3.} {Plan: If White blocks with a piece on c3 or d2, you can trade it if a3 chases the bishop later. Otherwise play ...Ne7 and castle, then choose between ...dxc4 and ...c5.})
      (5. h3
       5... c5 {White has spent a move on h3, so strike at d4 now. If g4 comes, the bishop drops back to g6.} {Plan: Develop with ...Nc6, ...Qb6 and ...Nge7 to keep d4 under pressure. If White takes on c5, recapture with the bishop and aim at e5.})
      (5. Bg5
@@ -265,7 +265,7 @@
      (6. c3
       6... Nc6 {Develop and put a second attacker on d4.} {Plan: After O-O, trade on d4 and play ...Nge7, then move the bishop to g4 so that the knight can use f5. The c-file opens for a rook on c8.})
      (6. c4
-      6... dxc4 {Take now, so that the bishop on e2 has to move a second time to recapture.} {Plan: Continue with ...Nc6 and ...cxd4. Do not cling to the pawn on c4: finish development with ...Ne7, castle and use d5 as a square for your pieces.})
+      6... dxc4 {Take now, so that the bishop on e2 has to move a second time to recapture.} {Plan: Continue with ...Nc6 and ...cxd4. Do not cling to the pawn on c4. Bring the bishop out from f8 before ...Nge7, castle and use d5 for your pieces.})
    6... Nc6 {Add pressure on d4 and develop toward the center.}
    7. c3
    7... cxd4 {Open the c-file before White can support d4 with more pieces.}
@@ -332,7 +332,7 @@
         (5. Nf3
          5... c5 {Hit d4: the f-pawn's advance added nothing to its protection.} {Plan: After c3, play ...Nc6 and ...Qb6, and bring the king's knight to h6. If Be3, ...Qb6 attacks b2 at once; if Bd3, trade bishops; if Bb5+, block with ...Nc6.})
         (5. c3
-         5... c5 {Hit d4 right away, before White has developed a single piece.} {Plan: Play ...Nc6 and ...Qb6 against d4, then ...Nh6, from where the knight can reach g4. The move ...h5 is useful to stop White's g4.})
+         5... c5 {Hit d4 right away, before White has developed a single piece.} {Plan: Play ...Nc6 and ...Qb6 against d4, then ...Nh6, from where the knight can reach g4. If you want to stop g4 with ...h5, push the pawn before bringing the knight to h6.})
         (5. g4 {[%tag trap]}
          5... Qh4+ {With the f- and g-pawns gone from their squares, nothing can block this check. Both king moves lose material by force.}
          6. Kd2
@@ -382,7 +382,7 @@
          5... Nxd5 {Recapture with the knight, which blocks White's isolated pawn on d4.} {Plan: Play ...e6, ...Be7 and ...Nc6, then castle. Keep a piece on d5 in front of the isolated pawn, and trade minor pieces when you can.})
         (5. Qa4+
          5... Nbd7 {Block with the knight and keep the other one aimed at d5.} {Plan: The knight on d7 is pinned, so first play ...g6 and ...Bg7 and castle. Then ...Nb6 hits both the queen and the pawn on d5, which Black will win back.})
-      5... Nxd5 {Win the pawn back with a knight in the center.} {Plan: White's d-pawn is on d2 or d4 without neighbors, so it is a target. Play ...Nc6, ...e6 and ...Be7, castle, and keep a piece on d5.})
+      5... Nxd5 {Win the pawn back with a knight in the center.} {Plan: White's isolated pawn on d2 will be a target if it advances to d4. Play ...Nc6, ...e6 and ...Be7, castle, and keep a piece on d5.})
    3... cxd5 {Recapture with the c-pawn and keep the pressure on c4.}
    4. cxd5
      (4. d4
@@ -460,13 +460,13 @@
      (4. c3
       4... Nc6 {Develop and take control of e5.} {Plan: Play ...Nf6 and bring the bishop to g4 or f5 before ...e6. The move ...e5 is possible when White does not stop it with d4. Then ...Bd6 and castle.})
      (4. g3
-      4... Nc6 {Develop and take control of d4 and e5.} {Plan: White's bishop will go to g2 and look at d5, so protect that pawn with ...Nf6 and ...e6. Bring the other bishop to f5 first, then castle.})
+      4... Nc6 {Develop and take control of d4 and e5.} {Plan: White's bishop is heading for g2 to attack d5. Protect d5 with ...Nf6, bring the bishop out to f5 before ...e6, then play ...Be7 and castle.})
      (4. Qf3
       4... Nc6 {Develop; the queen protects d5, and ...Nd4 will hit the queen on f3 and the pawn on c2.} {Plan: The threat is ...Nd4. If the queen goes back, White has lost time: take the center with ...e5 and develop with ...Nf6 and ...Bd6.})
      (4. Be3
       4... Nc6 {Develop and take control of d4 and e5.} {Plan: If White ignores it, ...d4 gains space and hits the bishop on e3. Otherwise play ...Nf6, bring the bishop to f5 and follow with ...e6 and ...Bd6.})
      (4. f4
-      4... Nc6 {Develop and take control of d4 and e5.} {Plan: Bring the bishop to g4 or f5, then play ...e6 and ...Nf6 and castle. The pawn on f4 leaves e3 and e4 weak, and ...d4 can later secure the square e3.})
+      4... Nc6 {Develop and take control of d4 and e5.} {Plan: Bring the bishop to g4 or f5, then play ...e6, ...Nf6 and ...Be7 before castling. The pawn on f4 leaves e3 and e4 weak, and ...d4 can later secure the square e3.})
    4... Nc6 {Develop and take control of d4 and e5.} {Plan: Play ...Bg4 or ...Nf6 next, then ...e6 and ...Bd6 and castle. If d4, the game follows the Exchange Variation, and White has lost a move with the d-pawn.})
 2... d5 {Hit e4 at once; if White takes on d5, the c6 pawn recaptures and Black keeps a pawn in the center.}
 3. e5
@@ -490,7 +490,7 @@
       7. dxe5
       7... Nxe5 {Recapture and hit the bishop on d3.} {Plan: Black has an isolated pawn on d5 and free piece play in return. Develop with ...Bd6, castle and use the open e-file with ...Re8. Trade on d3 when it suits you.})
      (6. Ne2
-      6... e5 {No white piece covers e5, so break at once; after dxe5 Nxe5 the knight also hits d3.} {Plan: After dxe5 Nxe5 Black has an isolated pawn on d5 and easy development: ...Bd6, castle and ...Re8. If White leaves the center alone, ...e4 gains space and hits the bishop on d3.})
+      6... e5 {Only the pawn on d4 attacks e5. After dxe5, ...Nxe5 also hits the bishop on d3.} {Plan: After dxe5 Nxe5 Black has an isolated pawn on d5 and easy development: ...Bd6, castle and ...Re8. If White leaves the center alone, ...e4 gains space and hits the bishop on d3.})
      (6. Nf3
       6... Bg4 {Pin the knight and get the bishop out before playing ...e6.} {Plan: Play ...e6 and ...Bd6, then castle. If h3, ...Bh5 keeps the pin. On the queenside, ...Rb8 and ...b5-b4 put pressure on c3.})
    6... Bg4 {Hit the queen and take the active diagonal before ...e6 closes it.}
@@ -594,7 +594,7 @@
      (7. Nf3
       7... c5 {Hit d4, the base of White's pawn chain.}
       8. dxc5
-      8... Bxc5 {Recapture with a developing move; the bishop now eyes f2.} {Plan: Play ...Nc6 and ...Nge7, then castle; ...Nf5 is possible too. White no longer has a pawn on d4 to support e5, so that pawn becomes a target. If c4, a check on b4 develops with tempo.})
+      8... Bxc5 {Recapture with a developing move; the bishop now eyes f2.} {Plan: Play ...Nc6 and ...Nge7, then castle; ...Nf5 is possible too. White no longer has a pawn on d4 to support e5, so that pawn becomes a target. After c4, ...Bb4+ makes White deal with a check.})
      (7. f4
       7... Nh6 {Head for f5, where the knight will be safe: the pawn on h5 covers g4.} {Plan: Bring the knight to f5, where it hits d4 and h4 and eyes e3. Follow with ...c5, or ...Qa5+ with ...Qa6 to offer a queen trade. White's light squares are weak without the traded bishop.})
      (7. Nc3
@@ -656,7 +656,7 @@
      (5. Nd2
       5... c5 {The knight on d2 blocks the queen's protection of d4, so hit that pawn now.} {Plan: Play ...Nc6 and ...Qb6, then ...cxd4 and ...Nge7. If Bb5+, block with a knight. White's knight on d2 is passive and will need another move.})
      (5. Bf4
-      5... c5 {Strike at d4: the bishop on f4 no longer protects b2 and does not help in the center.} {Plan: Play ...Nc6 and ...Qb6, which attacks b2 as well as d4. If Bd3, trade bishops, then use the c-file with ...cxd4 and ...Rc8.})
+      5... c5 {Hit d4. The bishop on f4 guards e5 but leaves b2 undefended.} {Plan: Play ...Nc6 and ...Qb6, which attacks b2 as well as d4. If Bd3, trade bishops, then use the c-file with ...cxd4 and ...Rc8.})
      (5. Ne2
       5... c5 {Hit d4 while White's knight blocks the bishop on f1.} {Plan: If Ng3 hits the bishop, retreat to g6. Develop with ...Nc6 and ...Qb6 against d4, and trade on d4 to open the c-file.})
      (5. a3
@@ -667,7 +667,7 @@
    4... e6 {Support d5 and open the dark-squared bishop.}
    5. Nc3
      (5. c5
-      5... b6 {Attack the c5 pawn before White can support it with b4.} {Plan: After cxb6 axb6 the a-file is half-open for Black's rook. If White holds c5 with b4, undermine it with ...a5. Develop with ...Ne7, ...Nd7 and ...Be7.})
+      5... b6 {Attack the c5 pawn before White can support it with b4.} {Plan: After cxb6 axb6 the a-file is half-open for Black's rook. If White holds c5 with b4, undermine it with ...a5. Develop the queenside knight to d7 and the bishop to e7, then bring the other knight to h6.})
      (5. cxd5
       5... cxd5 {Recapture with the c-pawn: d5 stays protected by e6, and the c-file opens for a rook.} {Plan: Play ...Nc6, ...Nge7 and ...Rc8 to use the open c-file. No white pawn can protect d4 anymore. If Bb5+, block with ...Nc6.})
      (5. Nf3)
