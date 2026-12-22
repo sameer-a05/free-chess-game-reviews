@@ -10,7 +10,7 @@ Session 3 ended at a usage limit with everything pushed except one Caro file, no
 
 | Branch | State | Exact next step |
 |---|---|---|
-| trainer/stage-s4 (2279b90) | trainer/main + trainer/review-link (T6.2) + trainer/ui (report polish). Full verify passed | Independent review running; fix findings, merge into trainer/main |
+| trainer/stage-s4 (a8278a6) | **Merged into trainer/main.** T6.2 review-page link, report polish, privacy/store/README texts, `trainer-packs.spec.ts` (one full drill per bundled pack), `EXTENSION_DIR` to run e2e on an extracted ZIP. Approved by the independent reviewer; verify 315 units, 68 e2e | Reuse this worktree (trainer-stage-t1) to stage each finished pack |
 | trainer/content | **Vienna**: tree done (392 positions, 196 cards), author judging moves, then depth-20 check and texts | Follow the brief from step 1; progress in `docs/checkpoints/trainer-content-vienna.md` |
 | trainer/content-kid | **King's Indian**: tree done (580 positions, 290 cards), same stage | As above, `trainer-content-kid.md` |
 | trainer/content-caro | **Caro-Kann**: tree done (470 positions, 235 cards), same stage | As above, `trainer-content-caro.md` |

@@ -128,3 +128,10 @@ A new extension tab can start a request before Playwright attaches the archive f
 - Fantasy gets its own branch (`trainer/content-fantasy`) and worktree, so Vienna and Fantasy are written in parallel without two authors sharing one checkout. Both merge into `trainer/content`, then `trainer/main`.
 - A Black pack declares the first moves it does not cover with `[Exclude "e2e4"]` (King's Indian): at its first opponent position those replies leave the coverage denominator and may not appear in the pack. The Caro-Kann uses `[Scope "e2e4"]` instead.
 - The Alapin preview ZIP keeps version 1.3.0 (Chrome versions are numbers only) and is labelled as a preview on the test-builds branch; the minor version bump comes with the T7 release.
+
+### Session 4 (2026-12-22)
+
+- Packs are drafted from a short spec by `scripts/trainer/draft.mjs`: opponent replies follow the coverage rule and owner moves come from the spec or a depth-16 engine ranking that prefers natural, often played moves within 25 cp. The validator still checks every owner move at depth 20, so the faster ranking never decides whether a move is sound. Drafting one probe at a time behind the shared lock was what used up the last session.
+- The review page checks the player's name and the start position before it loads the repertoires, so a game that cannot match costs nothing.
+- Clearing the Lichess username in the report also deletes that account's stored games.
+- The store listing's single purpose is "Free chess study: review your finished games and practice your openings, all in your browser." The privacy statement lists what the trainer stores and when it contacts Chess.com and Lichess.
