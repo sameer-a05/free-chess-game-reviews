@@ -1,12 +1,21 @@
 # trainer/content-kid checkpoint
 
-Owner: KID pack author. Worktree `~/Desktop/free-chess-review-worktrees/trainer-content-kid`, branch `trainer/content-kid`. Owns only `src/trainer/repertoires/kid.*` and this file.
+Owner: KID pack author. Worktree `~/Desktop/free-chess-review-worktrees/trainer-content-kid`, branch `trainer/content-kid`. Owns only `src/trainer/repertoires/kid.*`, `scripts/trainer/drafts/kid.spec` and this file.
 
 ## State
 
-- **Done**: pack skeleton `kid.pgn` (headers, 1.d4 Classical main line to move 14), popularity refreshed, JSON built.
-- **Half-finished**: everything else (coverage at 1.d4 trunk, other White systems, 1.c4, 1.Nf3, other first moves). No engine records yet.
-- **Waiting on**: `[Exclude "e2e4"]` header support from trainer/content (lead will message); until then the start-position coverage check fails because of 1.e4 only.
-- **Next step**: fill the 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 trunk (f4, f3, Bd3, h3, Be2, Bg5, Be3), then 3.Nf3 / g3 / Bg5 / Bf4 / e3, then anti-KID (London, Trompowsky, Torre/Colle, 2.Nf3), then 1.c4, 1.Nf3, rare first moves.
+- **Tree**: final in `kid.spec`. 674 positions, 340 cards, 181 leaves, 28 plies deep. Coverage passes everywhere; all owner moves within 50 cp at depth 20, no exceptions.
+- **Texts**: all ideas and plans written. The texts for 2.Bg5, 2.Nc3, 2.e3, part of 2.Nf3 and all first moves other than 1.d4 came from two helper writers and were merged here.
+- **Checks**: moves and pieces named in the texts were compared with the board by script; concrete lines in the plans were played out and run through the engine at depth 16, and the failing plans rewritten.
 
-Pipeline: `node scripts/trainer/build.mjs --pack kid`; `node scripts/trainer/validate.mjs --pack kid --refresh`; engine through the lock: `node scripts/heavy.mjs "kid author: engine" -- node scripts/trainer/validate.mjs --pack kid --engine`.
+## Choices a reviewer should know
+
+- ...e5 against the Classical, h3, 5.Bd3 and the Fianchetto; ...c5 against 5.f3, 5.f4, the Averbakh and other early Bg5 lines.
+- With a white pawn on c4 the d-pawn always goes to d6. When White plays Nc3 without c4, Black plays ...d5 (2.Nc3 d5, 2.Bf4 g6 3.Nc3 d5, 2.Nf3 g6 3.Nc3 d5, 2.Bg5 g6 3.Nc3 d5). That is not a Grunfeld, and 2...g6 there lost about 70 cp.
+- London: without h3 ...Nh5 hunts the bishop; with h3 ...Nbd7, ...Qe8 and ...e5. With White's bishop on d3, ...h6 and ...g5 fails to Nxg5 and Qxh5, so those plans avoid ...g5.
+- Colle: ...Nc6 against 6.Nbd2, 6.h3 and 6.b3; ...Nbd7 against 6.c4, because d5 would hit a knight on c6.
+- Five leaves have 200 or more sample games (1.c4 Nf6 2.Nf3 g6; 2.e3 g6 3.Bd3 Bg7; 1.c4 Nf6 2.g3 g6 3.Bg2 Bg7; 1.g3 Nf6 2.Bg2 g6; 1.c4 Nf6 2.Nc3 g6 3.Nf3 Bg7). They stop because Black's next moves are the same setup and the plan names them.
+
+## Next step
+
+Chess review by a separate reviewer, then the lead integrates.
