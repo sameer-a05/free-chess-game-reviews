@@ -266,6 +266,45 @@ describe('validator', () => {
   })
 })
 
+describe('[Exclude]', () => {
+  const withExclude = (ucis: string) => BASE.replace('[Scope "e2e4 c7c5"]', `[Scope "e2e4 c7c5"]\n[Exclude "${ucis}"]`)
+  const AFTER_EXD5 = keyAfter('e4', 'c5', 'c3', 'd5', 'exd5')
+
+  it('removes the excluded replies from the denominator at the first opponent position after the Scope', () => {
+    const popularity = { [AFTER_C3]: { d7d5: 130, g8f6: 60, e7e6: 100 } }
+    expect(check(BASE, { popularity }).errors.join('\n')).toMatch(/cover 65\.5% of 290 games/)
+    const r = check(withExclude('e7e6'), { popularity })
+    expect(r.errors).toEqual([])
+    const row = r.report.rows.find((x) => x.key === AFTER_C3)!
+    expect([row.games, row.covered, row.status]).toEqual([190, 1, 'low data'])
+    expect(r.report.exclude).toBe('e6')
+  })
+
+  it('fails when the pack plays an excluded reply', () => {
+    const r = check(withExclude('g8f6'), { popularity: { [AFTER_C3]: { d7d5: 9 } } })
+    expect(r.errors.join('\n')).toMatch(/\[Exclude\] move Nf6 is excluded at 1\.e4 c5 2\.c3 but the pack plays it there/)
+  })
+
+  it('has no effect at other positions', () => {
+    const popularity: Popularity = { [AFTER_C3]: { d7d5: 9 }, [AFTER_EXD5]: { d8d5: 100, e7e6: 120 } }
+    const r = check(withExclude('e7e6'), { popularity })
+    expect(r.errors.join('\n')).toMatch(/1\.e4 c5 2\.c3 d5 3\.exd5: replies cover 45\.5% of 220 games/)
+  })
+
+  it('lets a Black pack leave out 1.e4 at the start position', () => {
+    const pgn = '[PackId "t"]\n[PackName "Test"]\n[PackColor "b"]\n[Exclude "e2e4"]\n\n1.d4 (1.c4 Nf6 {Develop the knight.} {Plan: q}) Nf6 {Develop.} {Plan: p} *'
+    const r = check(pgn, { popularity: { [START]: { e2e4: 500, d2d4: 400, c2c4: 50 } } })
+    expect(r.errors).toEqual([])
+    const row = r.report.rows.find((x) => x.key === START)!
+    expect([row.games, row.covered, row.status]).toEqual([450, 1, 'ok'])
+    expect(r.report.exclude).toBe('e4')
+    // Without the header the same pack fails coverage at the start.
+    expect(check(pgn.replace('[Exclude "e2e4"]\n', ''), { popularity: { [START]: { e2e4: 500, d2d4: 400, c2c4: 50 } } }).errors.join('\n')).toMatch(/cover 47\.4% of 950 games/)
+    // The data check after the Scope uses the remaining replies.
+    expect(check(pgn, { popularity: { [START]: { e2e4: 500 } } }).errors.join('\n')).toMatch(/first opponent position after the Scope has no sample data/)
+  })
+})
+
 describe('transposition merging', () => {
   // The same moves are reached by 2...e6 3.d4 d5 4.e5 and by 2...d5 3.e5 e6 4.d4 (a sideline).
   const merged = (mainTail: string, sideTail: string) =>

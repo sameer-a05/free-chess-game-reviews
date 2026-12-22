@@ -12,6 +12,11 @@
 //   [Scope "e2e4 c7c5"]             optional, UCI moves from the start that define the opening.
 //                                   Opponent positions on this path choose the opening, so the
 //                                   coverage rule does not apply to them.
+//   [Exclude "e2e4"]                optional, UCI opponent replies that the pack deliberately does
+//                                   not cover, at the FIRST opponent position after the Scope only
+//                                   (e.g. a Black pack against 1.d4/1.c4/1.Nf3 excludes 1.e4 at the
+//                                   start). They are left out of that position's coverage
+//                                   denominator and must not appear in the pack there.
 //
 //   Comments go AFTER the move they describe:
 //   {text}                 after an owner move: the idea of that move (exactly one per owner
@@ -143,7 +148,7 @@ function readComments(comments) {
 
 const sum = (map) => (map ? Object.values(map).reduce((a, b) => a + b, 0) : 0)
 
-/** Compiles PGN text into { pack, scope, problems }. Never throws on content errors:
+/** Compiles PGN text into { pack, scope, exclude, problems }. Never throws on content errors:
  *  problems lists every illegal move, conflicting comment and bad header. */
 export function compile(text, { popularity = {} } = {}) {
   const { headers, line, problems } = parsePgn(text)
@@ -154,6 +159,7 @@ export function compile(text, { popularity = {} } = {}) {
   if (!name) problems.push('missing [PackName] header')
   if (color !== 'w' && color !== 'b') problems.push('[PackColor] must be "w" or "b"')
   const scope = (headers.Scope || '').split(/\s+/).filter(Boolean)
+  const exclude = (headers.Exclude || '').split(/\s+/).filter(Boolean)
   const nodes = new Map() // key -> { moves: Map(uci -> edge), order: number, plan }
   const ideaSeen = new Map()
   const node = (key) => {
@@ -245,7 +251,7 @@ export function compile(text, { popularity = {} } = {}) {
     })
     out[key] = n.plan !== undefined ? { moves, plan: n.plan } : { moves }
   }
-  return { pack: { id: id ?? '', name: name ?? '', color: color ?? 'w', nodes: out }, scope, problems }
+  return { pack: { id: id ?? '', name: name ?? '', color: color ?? 'w', nodes: out }, scope, exclude, problems }
 }
 
 /** Compact, diff-friendly JSON: one node per line. */

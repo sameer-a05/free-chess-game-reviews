@@ -24,6 +24,12 @@ Engine run: `node scripts/heavy.mjs "content: alapin engine" -- node scripts/tra
 - Main lines (tag main), one per Black second move: 2...d5 (14 moves, IQP), 2...Nf6 (13), 2...e6 French Advance (11), 2...d6 (13), 2...Nc6 via 4...d5 exd5 (12), 2...e5 (10), 2...g6 (transposes to the 2...d6 main line).
 - Traps tagged: 2...Nc6 3.d4 cxd4 4.cxd4 g6 5.d5 Ne5 6.f4; the 2...d6 main line 11...Nb4 12.a3; 7...Bxf3 8.Bxf3 Qxd4 9.Bxc6+ (2...d5 / 2...Nc6 IQP lines).
 
+## Task A done: [Exclude] header (commit d94b55c, completes WIP b2a592f)
+
+- `[Exclude "e2e4"]` (space-separated UCI): at the first opponent position after the Scope only, the listed replies leave the coverage denominator and must not be in the pack (error if they are); the report header prints `exclude:` next to the Scope; the after-Scope data check uses the remaining replies. Documented in the build.mjs PGN convention and the validate.mjs header. Tests: 4 new in `tests/trainer/content.test.ts` (31 there; 90 in `tests/trainer`, all pass); tsc clean; Alapin unchanged and passing.
+- KID author: `git merge origin/trainer/content` to get it, then use `[Exclude "e2e4"]` with no Scope (the start position is the first opponent position).
+- Next for this agent: task B, the Vienna pack (`src/trainer/repertoires/vienna.*`, checkpoint `docs/checkpoints/trainer-content-vienna.md`).
+
 ## Near-limit owner moves (40-50 cp behind the engine's best at depth 20)
 
 - 2...d5 3.exd5 Qxd5 4.d4 Nc6 5.Nf3 Bg4 6.Be2 e6 7.O-O: 48 cp (best h3).
