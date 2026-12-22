@@ -53,7 +53,7 @@ line: e4 e5 Nc3 Nf6 f4 exf4 e5 Ng8 Nf3 Bb4 d4 +2
 line: e4 e5 Nc3 Nf6 f4 exf4 e5 Ng8 Nf3 Bc5 d4 +2
 line: e4 e5 Nc3 Nf6 f4 exf4 e5 Ng8 Nf3 Be7 d4 d6 Bxf4
 trap: e4 e5 Nc3 Nf6 f4 exf4 e5 | Qe7 Qe2 Ng8 Nf3 d6 Nd5 Qd8 Nxc7+ Qxc7 exd6+
-trap: e4 e5 Nc3 Nf6 f4 exf4 e5 | Qe7 Qe2 Ng8 Nf3 d6 Nd5 Qd7 Nxc7+
+trap: e4 e5 Nc3 Nf6 f4 exf4 e5 | Qe7 Qe2 Ng8 Nf3 d6 Nd5 Qd7 exd6+ Be7 Nxc7+
 trap: e4 e5 Nc3 Nf6 f4 exf4 e5 | Qe7 Qe2 Ng8 Nf3 Nc6 d4 d5 Nxd5 Qd8 Qe4
 trap: e4 e5 Nc3 Nf6 f4 exf4 e5 | Qe7 Qe2 Ng8 Nf3 Nc6 d4 d6 Nd5
 trap: e4 e5 Nc3 Nf6 f4 exf4 e5 | Qe7 Qe2 Ng8 Nf3 c6 Ne4 +2
