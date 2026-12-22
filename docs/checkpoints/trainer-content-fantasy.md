@@ -1,12 +1,13 @@
 # trainer/content-fantasy checkpoint
 
 Owner: Fantasy pack author. Worktree `~/Desktop/free-chess-review-worktrees/trainer-content-fantasy`, branch `trainer/content-fantasy`.
-Owns only `src/trainer/repertoires/fantasy.*` and this file.
+Owns only `src/trainer/repertoires/fantasy.*`, `scripts/trainer/drafts/fantasy.spec` and this file.
 
 ## State
 
-- Done: skeleton PGN (1.e4 c6 2.d4 d5 3.f3 dxe4 4.fxe4), popularity refreshed from the sample.
-- Sample survey: 1.e4 c6 2.d4 d5 3.f3 = 848 games (dxe4 52%, e6 17%, Nf6 8.5%, e5 6.7%, g6 4.8%, c5 3.1%, Qb6 3.1%).
-  After 3...dxe4 4.fxe4 = 410 games (Nf6 41%, e5 38%, e6 10%, g6 3%, Nd7 3%, c5 2%). Everything deeper is low data.
-- Half-finished: main lines and sidelines being drafted; engine survey running.
-- Next step: draft main lines per Black third move (dxe4 + e5 / Nf6 / e6, e6, g6, Qb6, e5, Nf6, c5), second-move sidelines, build, refresh, engine, text self-review.
+- Done: tree, ideas and plans (538 positions, 271 cards, 116 leaves), popularity, depth-20 records, JSON.
+- Passing: `validate.mjs --pack fantasy` (offline and `--engine`) and `tests/trainer/content.test.ts`. The full suite, extension build and browser tests were not run here.
+- Two engine exceptions, both transpositions into the Fantasy: 2...g6 3.Nc3 d5 4.f3 and 2...e6 3.Nc3 d5 4.f3.
+- Tactical claims in the texts were played out and checked at depth 16; about 35 texts were corrected.
+- 271 cards is above the 150 to 200 aim. Raising `min` to 100 in the spec plus a few stops would cut about 25.
+- Next step: separate chess reviewer, then the lead integrates.

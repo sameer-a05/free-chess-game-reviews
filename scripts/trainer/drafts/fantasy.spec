@@ -51,7 +51,7 @@ line: e4 c6 d4 d5 f3 e6 Nc3 Nf6 e5 Nfd7 f4 c5 Nf3 Nc6 Be3 cxd4 Nxd4 Nxd4 Bxd4
 line: e4 c6 d4 d5 f3 e6 Nc3 Nf6 e5 Nfd7 f4 c5 Nf3 Nc6 Be3 cxd4 Nxd4 Bb4 a3
 line: e4 c6 d4 d5 f3 e6 Nc3 Nf6 e5 Nfd7 f4 c5 Nf3 Nc6 Be3 cxd4 Nxd4 Be7 Qd2
 line: e4 c6 d4 d5 f3 e6 Nc3 Nf6 e5 Nfd7 f4 c5 Nf3 Nc6 Be3 cxd4 Nxd4 a6 Qd2
-line: e4 c6 d4 d5 f3 e6 Nc3 Nf6 e5 Nfd7 f4 c5 Nf3 Nc6 Be3 cxd4 Nxd4 Qb6 Qd2 Qxb2 Rb1 Qa3 +3
+main: e4 c6 d4 d5 f3 e6 Nc3 Nf6 e5 Nfd7 f4 c5 Nf3 Nc6 Be3 cxd4 Nxd4 Qb6 Qd2 Qxb2 Rb1 Qa3 +3
 line: e4 c6 d4 d5 f3 e6 Nc3 Nf6 e5 Nfd7 f4 c5 Nf3 cxd4 Nxd4 Bb4 a3
 line: e4 c6 d4 d5 f3 e6 Nc3 c5 exd5 exd5 dxc5 d4 Ne4
 # 3...g6

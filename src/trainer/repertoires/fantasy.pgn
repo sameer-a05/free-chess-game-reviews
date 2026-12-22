@@ -184,15 +184,7 @@
            (8... Nc6
             9. Be3 {Give the knight a second guard, so that a trade on d4 can bring the bishop to a strong central square.}
             9... Bc5 {[%tag main]}
-              (9... Nxd4
-               10. Bxd4 {The bishop takes over d4: it guards e5 and cannot be hit by a pawn easily, since Black's c-pawn is gone.} {Plan: Continue with Qd2 and O-O-O, then advance on the kingside. If Black does not cover b5, Nb5 heads for the hole on d6. Black wants ...Bc5 to trade your strong bishop; let the queen recapture on d4.})
-              (9... Bb4
-               10. a3 {Attack the bishop at once. After ...Bxc3+ bxc3 the new c-pawn guards d4 and you have the two bishops.} {Plan: If Black takes on c3, the two bishops and the weak dark squares around d6 make up for your doubled pawns. If the bishop returns to c5, play Qd2 to hold d4 and e3. In both cases keep a piece on d4, in front of the d5 pawn.})
-              (9... Be7
-               10. Qd2 {Cover d4 and e3 and prepare long castling; Black's quiet bishop move puts no pressure on d4.} {Plan: Castle long and gain ground with g4; hold back h4 while the bishop on e7 attacks that square. If Black plays ...f6 at once, Nxe6 takes a pawn and hits the queen. A trade on d4 helps Black to breathe, so make sure your bishop lands there well supported.})
-              (9... a6
-               10. Qd2 {Use the standard setup: the queen covers d4 and e3 and long castling is next. Black's ...a6 takes b5 away from your pieces.} {Plan: Castle long, then choose between h4 and Nb3. After ...Bc5, castle first, because the bishop on e3 needs the queen's support. If ...Nxd4, take back with the bishop, which stands well in front of the d5 pawn.})
-              (9... Qb6
+              (9... Qb6 {[%tag main]}
                10. Qd2 {Hold d4 and offer the b2 pawn: the queen would lose time taking it while Black's kingside is still undeveloped.}
                10... Qxb2
                11. Rb1 {Attack the queen right away; a3 is the only square where it is not lost.}
@@ -200,6 +192,14 @@
                12. Bb5 {Join the knight on d4 in attacking c6 and clear the back rank for short castling.}
                12... Nxd4
                13. Bxd4 {Recapture and guard the knight on c3 against the queen. The bishop on b5 now pins the knight on d7 to the king.} {Plan: For the pawn you have a big lead in development, the half-open b-file and Black's king in the center. Castle, chase the queen with Rb3 and look for f5 to open lines. Black needs ...a6 and ...Bb4 or ...Be7 to catch up, so play quickly.})
+              (9... Nxd4
+               10. Bxd4 {The bishop takes over d4: it guards e5 and cannot be hit by a pawn easily, since Black's c-pawn is gone.} {Plan: Continue with Qd2 and O-O-O, then advance on the kingside. If Black does not cover b5, Nb5 heads for the hole on d6. Black wants ...Bc5 to trade your strong bishop; let the queen recapture on d4.})
+              (9... Bb4
+               10. a3 {Attack the bishop at once. After ...Bxc3+ bxc3 the new c-pawn guards d4 and you have the two bishops.} {Plan: If Black takes on c3, the two bishops and the weak dark squares around d6 make up for your doubled pawns. If the bishop returns to c5, play Qd2 to hold d4 and e3. In both cases keep a piece on d4, in front of the d5 pawn.})
+              (9... Be7
+               10. Qd2 {Cover d4 and e3 and prepare long castling; Black's quiet bishop move puts no pressure on d4.} {Plan: Castle long and then gain ground on the kingside with g4 or h4. If Black plays ...f6 at once, Nxe6 takes a pawn and hits the queen. If Black trades on d4, take back with the bishop so that it stands in front of the d5 pawn.})
+              (9... a6
+               10. Qd2 {Use the standard setup: the queen covers d4 and e3 and long castling is next. Black's ...a6 takes b5 away from your pieces.} {Plan: Castle long, then choose between h4 and Nb3. After ...Bc5, castle first, because the bishop on e3 needs the queen's support. If ...Nxd4, take back with the bishop, which stands well in front of the d5 pawn.})
             10. Qd2 {Guard the bishop on e3 and the knight on d4 with one move, and clear the way for long castling.}
             10... O-O
             11. O-O-O {Put the rook behind the d-file pieces and the king on the queenside, so that the kingside pawns can advance.}

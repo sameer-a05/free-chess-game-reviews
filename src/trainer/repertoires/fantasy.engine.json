@@ -391,13 +391,6 @@
   "bestCp": 89,
   "moveCp": 89
  },
- "r3kb1r/pp1nqppp/2p2n2/4p3/2BPP3/2P2Q2/PP4PP/RNB2RK1 w kq -|c1g5": {
-  "engine": "Stockfish 19 WASM (single, NNUE)",
-  "depth": 20,
-  "best": "b1d2",
-  "bestCp": 173,
-  "moveCp": 141
- },
  "r3r1k1/ppq2ppp/2pb1n2/4p1Nb/2BPP3/2P5/PP1N2PP/R3QRK1 w - -|e1h4": {
   "engine": "Stockfish 19 WASM (single, NNUE)",
   "depth": 20,
@@ -559,13 +552,6 @@
   "bestCp": 580,
   "moveCp": 580
  },
- "rn1qkb1r/pp4pp/2p2n2/4N3/3pP3/6Q1/PPP3PP/RNB1K2R w KQ -|e1g1": {
-  "engine": "Stockfish 19 WASM (single, NNUE)",
-  "depth": 20,
-  "best": "e1g1",
-  "bestCp": 310,
-  "moveCp": 310
- },
  "rn1qkbnr/pp3ppp/2p1b3/8/2BpP3/5N2/PPP3PP/RNBQK2R w KQkq -|c4e6": {
   "engine": "Stockfish 19 WASM (single, NNUE)",
   "depth": 20,
@@ -614,13 +600,6 @@
   "best": "e6c8",
   "bestCp": 577,
   "moveCp": 577
- },
- "rn2kb1r/pp2qppp/2p2n2/4p3/2BPP3/5Q2/PPP3PP/RNB2RK1 w kq -|c2c3": {
-  "engine": "Stockfish 19 WASM (single, NNUE)",
-  "depth": 20,
-  "best": "c2c3",
-  "bestCp": 192,
-  "moveCp": 192
  },
  "rn2kb1r/pp3ppp/2p2n2/4q3/2B1P3/2N2Q2/PPP3PP/R1B1K2R w KQkq -|c1f4": {
   "engine": "Stockfish 19 WASM (single, NNUE)",
