@@ -30,7 +30,7 @@
          3... Bg7 {Put the bishop on the long diagonal, just as against 3.Nc3.}
          4. g3
            (4. Bg5
-            4... Ne4)
+            4... Ne4 {Gain time on the bishop on g5; with f6 empty, the bishop on g7 also looks at d4.} {Plan: The bishop has to move, or it will be traded for the knight. Then hit d4 with ...c5, which the open long diagonal supports. Castle soon, and if White plays Nbd2 or Nc3, a knight trade on e4, c3 or d2 is fine for Black.})
            (4. Nc3
             4... O-O {Castle and wait; ...d6 comes next, so the game stays in King's Indian lines.}
             5. e4
@@ -409,7 +409,7 @@
            (6. c4
             6... Nbd7 {On d7 the knight supports ...e5 and cannot be hit by d5.} {Plan: Play ...e5 and ...Re8. If White plays e4 and the center pawns are traded on d4, the knight goes to c5, where it hits e4 and the bishop on d3. If White closes with d5, use c5 for the knight as well, helped by ...a5.})
            (6. b3
-            6... Nc6)
+            6... Nc6 {Attack d4 and prepare ...e5, which will also shut the diagonal of a bishop on b2.} {Plan: Play ...Re8 and ...e5. After that, ...e4 would hit the bishop on d3 and the knight on f3 together. If White pushes d5 first, ...Nb4 hits the bishop on d3. White's pawn on b3 also gives ...a5 and ...a4 a target.})
            (6. h3
             6... Nc6 {White's h3 keeps pieces off g4 but does not help the center, so bring the knight out and get ready for ...e5.} {Plan: Play ...e5 next. If White answers d5, the knight goes to e7 and ...f5 becomes the plan once the knight on f6 has moved. If the pawns are traded on e5, the d-file opens and ...Be6 completes development.})
          6... Nc6 {Attack d4 and support ...e5 at the same time.}
