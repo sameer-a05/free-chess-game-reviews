@@ -44,7 +44,8 @@ trap: e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 Nf3 Bg4 | h3 Bxf3 Qxf3 Nxd4
 line: e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 Nf3 Bg4 O-O e6
 line: e4 c6 d4 d5 exd5 cxd5 Nc3 Nc6 Bb5 Bf5
 line: e4 c6 d4 d5 exd5 cxd5 Nf3 Nc6 Bb5 Bg4 h3 Bxf3 Qxf3 e6
-line: e4 c6 d4 d5 exd5 cxd5 Nf3 Nc6 Bb5 Bg4 Qd3 e6 Ne5 Bf5
+line: e4 c6 d4 d5 exd5 cxd5 Nf3 Nc6 Bb5 Bg4 Qd3 Bxf3 Qxf3
+line: e4 c6 d4 d5 exd5 cxd5 Bb5+ Nc6
 line: e4 c6 d4 d5 exd5 cxd5 Nf3 Nc6 Be2 Bg4 h3 Bxf3 Bxf3 e6
 line: e4 c6 d4 d5 exd5 cxd5 Nf3 Nc6 Nc3 Bg4 h3 Bxf3 Qxf3 e6
 line: e4 c6 d4 d5 exd5 cxd5 Nf3 Nc6 c3 Bg4 h3 Bxf3 Qxf3 e6
@@ -81,18 +82,22 @@ line: e4 c6 Nc3 d5 Nf3 Bg4 exd5 cxd5 d4 Nc6
 line: e4 c6 Nc3 d5 exd5 cxd5 Bb5+ Bd7
 line: e4 c6 Nf3 d5 e5 Bf5
 line: e4 c6 Nf3 d5 exd5 cxd5 Bb5+ Bd7 Bxd7+ Nxd7
-line: e4 c6 Nf3 d5 exd5 cxd5 Bb5+ Bd7 Qe2 Bxb5
-line: e4 c6 Nf3 d5 exd5 cxd5 Bb5+ Bd7 Nc3 Bxb5
-line: e4 c6 Bc4 d5 exd5 cxd5 Bb5+ Bd7 Bxd7+ Nxd7
-line: e4 c6 Bc4 d5 exd5 cxd5 Bb5+ Bd7 Qe2 Bxb5
-line: e4 c6 Bc4 d5 exd5 cxd5 Bb5+ Bd7 Nc3 Bxb5
+line: e4 c6 Nf3 d5 exd5 cxd5 Bb5+ Bd7 Qe2 e6
+line: e4 c6 Nf3 d5 exd5 cxd5 Bb5+ Bd7 Nc3 e6
+line: e4 c6 Bc4 d5 exd5 cxd5 Bb5+ Bd7 Bxd7+ Nxd7 Nf3 Ngf6 O-O e6
+line: e4 c6 Bc4 d5 exd5 cxd5 Bb5+ Bd7 Bxd7+ Nxd7 Nf3 Ngf6 d4 e6
+line: e4 c6 Bc4 d5 exd5 cxd5 Bb5+ Bd7 Bxd7+ Nxd7 d4 Ngf6
+line: e4 c6 Bc4 d5 exd5 cxd5 Bb5+ Bd7 Bxd7+ Nxd7 Nc3 Ngf6
+line: e4 c6 Bc4 d5 exd5 cxd5 Bb5+ Bd7 Qe2 e6
+line: e4 c6 Bc4 d5 exd5 cxd5 Bb5+ Bd7 Nc3 d4
 line: e4 c6 Bc4 d5 exd5 cxd5 Bb3 Nf6 d3 Nc6
 line: e4 c6 Bc4 d5 exd5 cxd5 Bb3 Nf6 h3 Nc6
 line: e4 c6 f4 d5 e5 Bf5 Nf3 e6 d4
 line: e4 c6 f4 d5 Nc3 dxe4 Nxe4 Bf5
 line: e4 c6 c4 d5 exd5 cxd5 cxd5 Nf6 Nc3 Nxd5
 line: e4 c6 c4 d5 cxd5 cxd5 exd5 Nf6
-line: e4 c6 d3 d5 exd5 cxd5 Nf3 Nc6
+line: e4 c6 d3 d5 exd5 cxd5 Nf3 Nc6 d4 Bg4
+line: e4 c6 d3 d5 exd5 cxd5 Nf3 Nc6 Be2 e5
 line: e4 c6 d3 d5 exd5 cxd5 d4 Nc6
 line: e4 c6 d3 d5 exd5 cxd5 Nc3 Nc6
 line: e4 c6 d3 d5 exd5 cxd5 Be2 Nc6
@@ -110,3 +115,8 @@ line: e4 c6 d3 d5 c3 e5
 line: e4 c6 d3 d5 Be2 e5
 line: e4 c6 c4 d5 cxd5 cxd5 e5 Bf5
 line: e4 c6 f4 d5 e5 Bf5 Nf3 e6 d3 c5
+line: e4 c6 Nf3 d5 d3 Bg4
+line: e4 c6 Nf3 d5 d4 dxe4 Ng5 Nf6
+line: e4 c6 d4 d5 Bd3 dxe4 Bxe4 Nf6
+line: e4 c6 d4 d5 Nc3 dxe4 Bc4 Nf6
+line: e4 c6 d4 d5 f3 e6 Be3 dxe4 Nd2 exf3
