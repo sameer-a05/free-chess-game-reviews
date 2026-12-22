@@ -37,6 +37,19 @@ To upgrade an unpacked installation, extract the new ZIP into the same folder, c
 
 The public archive can lag behind game completion. Use **Retry**, enter the other player’s username or paste the finished PGN. For older games, use the PGN. Variants and unfinished games are unsupported. The extension checks the page URL for a game link and never reads the live board or displays analysis on the site.
 
+## Practice your openings
+
+Choose **Opening Trainer** in the popup. It is a study page of its own and never touches a game site.
+
+- **Five repertoires** — As White: the Vienna Game, the Fantasy Variation against the Caro-Kann, and the Alapin against the Sicilian. As Black: the King’s Indian against everything except 1.e4, and the Caro-Kann against 1.e4.
+- **Learn** shows a line one move at a time with the idea behind each of your moves, then asks you to play it back.
+- **Drill** plays the opponent’s replies, weighted by how often club players choose them, and asks for your move. A miss or a hint brings that position back soon. A correct answer pushes it further out.
+- **Play it out** continues from the end of a line against Stockfish at a limited strength, then grades your moves.
+- **Repertoire report** reads your recent finished games when you ask and shows where you or your opponents left the lines. After a review of such a game, **Practice this line** opens the drill at that position.
+- **Edit** a repertoire: choose another move, add a reply, turn lines off, import or export PGN, or reset it.
+
+Every repertoire move was checked with Stockfish at depth 20. The opponent replies come from the [Lichess open database](THIRD_PARTY.md#opening-trainer-popularity-data).
+
 ## Read the review
 
 Click the coach’s portrait beside the move explanation to choose Mira, Jonah, Lin or Theo. Your choice applies to all reviews in that Chrome profile. Every coach uses the same Stockfish analysis.

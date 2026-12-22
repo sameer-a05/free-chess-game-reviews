@@ -3,7 +3,8 @@ import { resolve } from 'node:path'
 
 export const test = base.extend<{ root: string }>({
   context: async ({}, use) => {
-    const dir = resolve('.output/chrome-mv3')
+    // EXTENSION_DIR runs the suite on an extracted release ZIP instead of the build.
+    const dir = resolve(process.env.EXTENSION_DIR ?? '.output/chrome-mv3')
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
       executablePath: process.env.CHROMIUM_PATH,

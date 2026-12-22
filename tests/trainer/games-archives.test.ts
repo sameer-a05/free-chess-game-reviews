@@ -173,6 +173,38 @@ describe('refresh', () => {
     expect(data[STORAGE]).toEqual(snapshot)
   })
 
+  it('clearing the Lichess name removes its stored games, also while a check is running', async () => {
+    const { data } = memoryStorage()
+    serve()
+    data.username = OWNER
+    await setLichess(OWNER)
+    const { snapshot } = await refresh(packs)
+    const chesscom = snapshot.games.filter((g) => g.id.startsWith('chesscom:'))
+    expect(chesscom.length).toBeLessThan(snapshot.games.length)
+    const cleared = await setLichess('')
+    expect(cleared.accounts).toEqual({ chesscom: OWNER })
+    expect(cleared.games).toEqual(chesscom)
+    expect(data[STORAGE]).toEqual(cleared)
+
+    await setLichess(OWNER)
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    const served = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation(async (input, init) => {
+      await gate
+      return served(input, init)
+    })
+    const pending = refresh(packs)
+    await vi.waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(2))
+    await setLichess('')
+    await setLichess('another_name')
+    release()
+    const after = (await pending).snapshot
+    expect(after.lichess).toBe('another_name')
+    expect(after.accounts).toEqual({ chesscom: OWNER })
+    expect(after.games.every((g) => g.id.startsWith('chesscom:'))).toBe(true)
+  })
+
   it('rejects an invalid Lichess name without a request', async () => {
     memoryStorage()
     await expect(setLichess('bad name!')).rejects.toThrow('valid Lichess username')

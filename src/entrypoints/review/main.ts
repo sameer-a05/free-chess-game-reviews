@@ -113,6 +113,11 @@ async function review(
   const started = performance.now()
   const cancel = new AbortController()
   const ui = mountReview(game, username, depth, game.url, resume)
+  // Opening Trainer: one line in the summary when the game used a repertoire (plan 6.2).
+  const footer = element('.start-footer')
+  void import('../../trainer/review-link')
+    .then((m) => m.mountPracticeLink(footer, game, username))
+    .catch(() => {})
   const close = () => {
     cancel.abort()
     ui.destroy()

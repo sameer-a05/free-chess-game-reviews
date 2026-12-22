@@ -11,7 +11,25 @@
 }
 .games-report h3 {
   margin: 0 0 6px;
-  font-size: 14px;
+  font-size: 15px;
+}
+/* The expanded report: each block gets the same room above it. */
+.games-report .gr-details > :not(summary) {
+  margin-top: 18px;
+}
+.games-report .gr-block > p,
+.games-report .gr-block > ol {
+  margin-top: 0;
+}
+.games-report .gr-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.games-report .gr-hint {
+  color: var(--muted);
+  font-size: 13px;
 }
 .games-report .gr-muted,
 .games-report .gr-note {
@@ -26,13 +44,17 @@
   font-weight: 600;
   padding: 4px 0;
 }
-.games-report .gr-details[open] {
-  display: grid;
-  gap: 14px;
-}
 .games-report .gr-coverage {
   border-collapse: collapse;
   width: 100%;
+  table-layout: fixed;
+}
+.games-report .gr-coverage th:first-child {
+  width: 22%;
+}
+.games-report .gr-coverage :is(td, thead th:not(:first-child)) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 .games-report .gr-coverage caption {
   text-align: left;
@@ -42,7 +64,7 @@
 .games-report .gr-coverage th,
 .games-report .gr-coverage td {
   text-align: left;
-  padding: 4px 10px 4px 0;
+  padding: 6px 12px;
   border-bottom: 1px solid var(--line);
 }
 .games-report .gr-coverage thead th {

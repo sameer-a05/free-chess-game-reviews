@@ -131,6 +131,7 @@ export function mountReport(root: HTMLElement, packs: Pack[], open: Open, check:
     const input = form.querySelector('input')!
     try {
       state.snapshot = await setLichess(input.value)
+      recompute()
       state.account = await accounts(state.snapshot)
       state.status = state.account.lichess ? 'Lichess username saved.' : 'Lichess username removed.'
     } catch (e) {
@@ -248,6 +249,8 @@ export function mountReport(root: HTMLElement, packs: Pack[], open: Open, check:
     const refreshButton = el('button', {
       type: 'button', class: 'primary gr-refresh', text: state.busy ? 'Checking…' : 'Check recent games',
       disabled: state.busy || !configured,
+      'aria-disabled': !configured ? 'true' : undefined,
+      'aria-describedby': !configured ? 'games-report-hint' : undefined,
     })
     refreshButton.addEventListener('click', () => void onRefresh())
     let text: string
@@ -272,7 +275,10 @@ export function mountReport(root: HTMLElement, packs: Pack[], open: Open, check:
       expanded = details.open
     })
     section.replaceChildren(
-      el('div', { class: 'gr-head' }, el('h2', { id: 'games-report-title', text: 'Repertoire report' }), refreshButton),
+      el('div', { class: 'gr-head' }, el('h2', { id: 'games-report-title', text: 'Repertoire report' }),
+        el('div', { class: 'gr-actions' },
+          configured ? undefined : el('span', { class: 'gr-hint', id: 'games-report-hint', text: 'Add a username first' }),
+          refreshButton)),
       el('p', { class: 'gr-summary', text }),
       el('p', { class: 'gr-muted gr-meta', text: meta }),
       el('p', { class: 'gr-status', role: 'status', 'aria-live': 'polite', text: state.status }),

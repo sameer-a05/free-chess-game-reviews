@@ -194,3 +194,34 @@ test('drill at 1280x800 fits the window', async ({ page, root }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280)
   await shot(page, 'drill-1280')
 })
+
+test('report card without an account: Check recent games is plainly disabled with a hint, sections are spaced', async ({ page, root }) => {
+  await openTrainer(page, root)
+  const report = page.locator('#report')
+  const check = report.getByRole('button', { name: 'Check recent games' })
+  await expect(check).toBeDisabled()
+  await expect(check).toHaveAttribute('aria-disabled', 'true')
+  await expect(check).toHaveAttribute('aria-describedby', 'games-report-hint')
+  await expect(report.locator('#games-report-hint')).toHaveText('Add a username first')
+  // Disabled does not look like the accent-coloured main action.
+  const look = await check.evaluate((b) => getComputedStyle(b).backgroundColor)
+  const accent = await page.locator('.pack button.primary').first().evaluate((b) => getComputedStyle(b).backgroundColor)
+  expect(look).not.toBe(accent)
+  await expect(page.locator('#drill-due')).toBeDisabled()
+  expect(await page.locator('#drill-due').evaluate((b) => getComputedStyle(b).backgroundColor)).not.toBe(accent)
+  await report.locator('.gr-details > summary').click()
+  const headings = report.locator('.gr-details h3')
+  await expect(headings).toHaveCount(3)
+  for (const h of await headings.all()) {
+    const gap = await h.evaluate((el) => {
+      const block = el.parentElement!
+      const prev = block.previousElementSibling!
+      return block.getBoundingClientRect().top - prev.getBoundingClientRect().bottom
+    })
+    expect(gap).toBeGreaterThanOrEqual(14)
+  }
+  const table = (await report.locator('.gr-coverage').boundingBox())!
+  const card = (await report.boundingBox())!
+  expect(table.width).toBeGreaterThan(card.width * 0.8)
+  await shot(page, 'report-1280')
+})
