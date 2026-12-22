@@ -1,3 +1,9 @@
+# Free Chess Review 1.4.0 · Five-pack candidate
+
+[Staged code](https://github.com/sameer-a05/free-chess-game-reviews/tree/b5e70995f9c1fd3cc7e8ae367809dbf507dd832c) · [Remaining release checks](docs/CHECKPOINT-TRAINER.md) · [Full test instructions](docs/TEST-RUN-1.4.0.md)
+
+The five packs contain 1,671 cards in total. White has Vienna (466), Fantasy (271) and Alapin (275). Black has King's Indian (340) and Caro-Kann (319). Chess review, type checking, all 319 unit tests and all five repertoire validations passed. Browser and packaged build tests are pending. There is no new 1.4.0 download yet. The older preview below contains only Alapin.
+
 # Opening Trainer preview: Alapin (not a release)
 
 **[Download the trainer preview ZIP · Alapin](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-trainer-preview-alapin.zip)** · SHA-256 `d96d7aef00cdfb7af00430475066e217ba73b915fdb81262a3b7cc3df6382484` · built from `trainer/main` 44f35b0 · install like the builds in [TESTING](docs/TESTING.md) (Load unpacked, the folder with `manifest.json`). Chrome shows version 1.3.0; it is a preview, not a release, and nothing was sent to the Chrome Web Store.

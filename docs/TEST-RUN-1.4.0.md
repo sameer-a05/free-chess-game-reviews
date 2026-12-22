@@ -1,12 +1,10 @@
 # Full test run for 1.4.0
 
-**Not ready yet.** The Vienna, Fantasy, King's Indian and Caro-Kann packs still have to be merged into `trainer/release`. This line will be replaced by the commit to test.
-
-The full run has not been done for 1.4.0. The last one, on trainer code with only the Alapin pack (`a8278a6`), passed. `trainer/release` goes into `main` after this run passes.
+**Test `b5e70995f9c1fd3cc7e8ae367809dbf507dd832c` on `trainer/finish-140`.** All five repertoires are together there. The previous trainer/release run covered only Alapin. Type checking, 319 unit tests and all five pack validations passed on this candidate. The full production browser and extracted ZIP checks are still pending.
 
 ## Run
 
-Node.js 24 and npm, on the `trainer/release` branch:
+Node.js 24 and npm, in a fresh checkout of the candidate above.
 
 ```sh
 npm ci

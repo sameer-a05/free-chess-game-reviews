@@ -1,5 +1,12 @@
 # Implementation decisions
 
+## Trainer candidate b5e7099
+
+- Keep both Fantasy transpositions after 1.e4 c6 2.d4 g6 or 2...e6 followed by 3.Nc3 d5 4.f3. They reach the same positions as 3.f3 followed by 4.Nc3. White retains +0.35 or +0.22 respectively at depth 20, giving up 0.65 or 0.64 pawns versus the top choice. These are the only two approved exceptions across the packs.
+- Regenerate Black Caro-Kann from its newer PGN. The stale JSON produced 69 validation errors. The coaching corrections across all four packs preserve the reviewed move choices.
+
+## Previous decisions
+
 - Run the extension tests with Playwright Chromium in an isolated persistent profile. Use intercepted site routes to exercise SPA navigation without involving any live board.
 - Keep three verbatim game records from the January 2024 Hikaru monthly archive as a compact fixture. The public game URL has a numeric ID while the Link header can use a UUID.
 - Require a decisive or drawn PGN result or a terminal board. Unfinished scoresheets cannot enter analysis.

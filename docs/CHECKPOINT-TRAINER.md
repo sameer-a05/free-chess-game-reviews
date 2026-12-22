@@ -1,5 +1,25 @@
 # Opening Trainer checkpoint
 
+## Resume on trainer/finish-140 (22 December 2026)
+
+**Use code commit `b5e70995f9c1fd3cc7e8ae367809dbf507dd832c` or the documentation checkpoint on top of it.** The older trainer/release tip 2a2bb4c contains only Alapin. The integration branch is the only place with all five packs and the latest corrections. No change to main, trainer/main, trainer/release, test-builds, or the store.
+
+| Source on GitHub | Included tip | Cards | Chess review |
+|---|---|---:|---|
+| trainer/release (Alapin) | 2a2bb4c | 275 | Previously approved |
+| trainer/content (Vienna) | 4b6ad60 | 466 | Approved after 10 corrected lines, 278 routes replayed |
+| trainer/content-fantasy | bbcd66c | 271 | Approved after 9 corrected lines, 183 routes replayed, both 4.f3 exceptions accepted |
+| trainer/content-kid | d20dae6 | 340 | Approved after 9 lesson edits and a header fix, 690 routes replayed |
+| trainer/content-caro (Black) | ddd10b9 | 319 | Approved after 16 corrected lines and rebuilding the stale JSON from PGN, 355 routes replayed |
+
+The earlier per-author files below are historical. All four chess reviews are complete. Type checking, all 319 unit tests and all five pack validations passed on the combined code. Depth-20 results are from the committed engine records. An extra heuristic scan of follow-up suggestions in prose mixes possible moves with later moves and warnings. Check any flags on the actual board before changing advice. Local scratch files in the parent of finish140 are tactics140.py, advice140.jsonl and show140.py. They are optional and predate the final text corrections.
+
+1. Lead and independent software reviewer should follow [the full run](TEST-RUN-1.4.0.md) in a fresh checkout. Confirm each of the five drill tests actually runs. The earlier Alapin-only result does not qualify. If the large tree slows the accessibility test, check every label in one browser evaluation.
+2. After a passing staged run and software review, integrate the verified candidate into trainer/release and trainer/main. Recheck remote tips first. Repeat verify before advancing main.
+3. Finish T7 with the tested ZIP, checksum, screenshots and current installation instructions. Replace the DOTS checksum placeholder and obsolete store kit references. Do not submit to the store or change v14 branches.
+
+## Earlier checkpoint
+
 Read [the plan](OPENING_TRAINER.md) and [contracts](TRAINER_CONTRACTS.md). Base main is 2df98ad. The owner chose to include the Black Caro-Kann pack at T3b. Do not touch v14 branches or publish to the store. Each row names the branch's last code commit at this push; run `git log -1 origin/<branch>` for the exact tip.
 
 ## Session 4 (2026-12-22, the same Mac)
