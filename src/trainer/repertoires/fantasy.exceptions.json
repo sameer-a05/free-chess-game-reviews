@@ -1,0 +1,4 @@
+{
+  "rnbqkbnr/pp2pp1p/2p3p1/3p4/3PP3/2N5/PPP2PPP/R1BQKBNR w KQkq -|f2f3": "Transposes to the standard Fantasy position 3.f3 g6 4.Nc3, so one set-up covers both move orders; White is still slightly better.",
+  "rnbqkbnr/pp3ppp/2p1p3/3p4/3PP3/2N5/PPP2PPP/R1BQKBNR w KQkq -|f2f3": "Transposes to the main line of the Fantasy, 3.f3 e6 4.Nc3, so one set-up covers both move orders; White is still slightly better."
+}
