@@ -14,7 +14,7 @@
  *   same early move played in many lines counts once).
  * - Stale-review guard: a card stores the move it was learned for. If the owner edits the
  *   repertoire so the position expects a different move, the old schedule no longer matches:
- *   it is not due, not learned, and the next answer starts a fresh card.
+ *   the replacement gets its own schedule. The old one may still be in use in a different pack.
  * - A real-game departure (dueToday) at an existing card makes it due now and resets its streak
  *   (lapses and ease stay), so the next correct answer schedules 1 day, then 6, then x ease.
  * - History lives in chrome.storage.local under `trainer.history.v1`, bounded to the last 500
@@ -71,9 +71,17 @@ function normalizeHistory(value: unknown): History {
   const h = value as Partial<History> | undefined
   if (!h || typeof h !== 'object') return emptyHistory()
   return {
-    cards: h.cards && typeof h.cards === 'object' ? h.cards : {},
-    attempts: Array.isArray(h.attempts) ? h.attempts : [],
-    seen: Array.isArray(h.seen) ? h.seen : [],
+    // A malformed entry must not prevent the other cards from loading or
+    // turn the cards dictionary into an array that drops named keys on save.
+    cards: Object.fromEntries(Object.entries(h.cards ?? {}).filter(([, card]) =>
+      typeof card?.uci === 'string' &&
+      [card.due, card.interval, card.streak, card.lapses].every(Number.isFinite),
+    )),
+    attempts: Array.isArray(h.attempts)
+      ? h.attempts.filter((a) => typeof a?.key === 'string' && typeof a.uci === 'string' &&
+          typeof a.correct === 'boolean' && Number.isFinite(a.at))
+      : [],
+    seen: Array.isArray(h.seen) ? h.seen.filter((id) => typeof id === 'string') : [],
   }
 }
 
@@ -95,16 +103,26 @@ export async function loadHistory(): Promise<History> {
   return normalizeHistory((await browser.storage.local.get(HISTORY_KEY))[HISTORY_KEY])
 }
 
+// Bundled packs agree where they overlap, but a personal edit can give the
+// same position two answers. Keep existing v1 FEN keys and add a move suffix
+// only on collision. An alternate can outlive the primary card after pruning.
+function cardKey(history: History, pos: string, uci: string) {
+  const first = history.cards[pos]
+  const alternate = pos + '|' + uci
+  return (first && first.uci !== uci) || history.cards[alternate] ? alternate : pos
+}
+
 /** Saves one answer. `fen` may be a full FEN or a position key; `uci` is the expected move. */
 export function record(fen: string, uci: string, correct: boolean): Promise<History> {
   return locked(HISTORY_KEY, async () => {
     const history = await loadHistory()
     const pos = key(fen)
     const at = Date.now()
-    history.cards[pos] = schedule(history.cards[pos], uci, correct, at)
+    const id = cardKey(history, pos, uci)
+    history.cards[id] = schedule(history.cards[id], uci, correct, at)
     history.attempts.push({ key: pos, uci, correct, at })
     history.attempts = history.attempts.slice(-MAX_ATTEMPTS)
-    pruneCards(history, at, new Set([pos]))
+    pruneCards(history, at, new Set([id]))
     await browser.storage.local.set({ [HISTORY_KEY]: history })
     return history
   })
@@ -125,7 +143,7 @@ export async function dueToday(items: { key: string; uci: string; id: string }[]
       if (before.has(item.id)) continue
       seen.add(item.id)
       changed = true
-      const pos = key(item.key)
+      const pos = cardKey(history, key(item.key), item.uci)
       const old = history.cards[pos]
       touched.add(pos)
       // A real-game deviation is a request to practice, not a failed drill: due now and the
@@ -144,20 +162,20 @@ export async function dueToday(items: { key: string; uci: string; id: string }[]
 }
 
 export function isDue(history: History, fen: string, uci: string, now = Date.now()) {
-  const card = history.cards[key(fen)]
+  const card = history.cards[cardKey(history, key(fen), uci)]
   return card?.uci === uci && card.due <= now
 }
 
 /** True when the position has no card for this move yet (never answered, or edited since). */
 export function isNew(history: History, fen: string, uci: string) {
-  return history.cards[key(fen)]?.uci !== uci
+  return history.cards[cardKey(history, key(fen), uci)]?.uci !== uci
 }
 
 export function totalDue(packs: Pack[], history: History, now = Date.now()) {
   const due = new Set<string>()
   for (const pack of packs) {
     for (const [pos, uci] of targets(pack)) {
-      if (isDue(history, pos, uci, now)) due.add(pos)
+      if (isDue(history, pos, uci, now)) due.add(cardKey(history, pos, uci))
     }
   }
   return due.size
@@ -168,7 +186,7 @@ export function progress(pack: Pack, history: History, now = Date.now()) {
   let learned = 0,
     due = 0
   for (const [pos, uci] of moves) {
-    const card = history.cards[pos]
+    const card = history.cards[cardKey(history, pos, uci)]
     if (card?.uci !== uci) continue
     if (card.streak > 0) learned++
     if (card.due <= now) due++
@@ -187,7 +205,7 @@ export function mostOverdue(lines: Candidate[], history: History, now: number) {
   for (const line of lines) {
     let first = Infinity
     for (const prompt of line.prompts) {
-      const card = history.cards[prompt.key]
+      const card = history.cards[cardKey(history, prompt.key, prompt.uci)]
       if (card?.uci === prompt.uci && card.due <= now) first = Math.min(first, card.due)
     }
     if (!Number.isFinite(first)) continue

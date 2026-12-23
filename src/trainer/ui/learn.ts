@@ -1,7 +1,7 @@
 // Learn (plan 2.4): walk a line one move at a time from the owner's side, with the idea of
 // each owner move and a green arrow for the move to play (Learn only). Then the owner plays
 // the line back from memory; those answers go into the schedule.
-import { loadHistory, record } from '../lib'
+import { isNew, loadHistory, record } from '../lib'
 import { playMoveSound, playSound } from '../../ui/sound'
 import { icon } from '../../ui/icons'
 import type { History, Pack } from '../types'
@@ -57,7 +57,7 @@ export function mountLearn(view: HTMLElement, ctx: LearnContext) {
 
   function choose(prefix: string[]) {
     const options = linesThrough(pack, prefix)
-    const fresh = options.find((p) => p.join() !== previous && walk(pack, p)?.some((s) => s.owner && history.cards[s.key]?.uci !== s.edge.uci))
+    const fresh = options.find((p) => p.join() !== previous && walk(pack, p)?.some((s) => s.owner && isNew(history, s.key, s.edge.uci)))
     return fresh ?? options.find((p) => p.join() !== previous) ?? options[0]
   }
 
