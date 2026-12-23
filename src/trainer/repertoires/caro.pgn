@@ -222,7 +222,7 @@
          4... Nd7 {Challenge White's only developed piece.} {Plan: Trade knights on e5; Black is a pawn up. If Bc4, trade on e5 and then ...Qa5+ wins a second pawn. If Nxf7, ...Kxf7 leaves White with too little for the knight.})
         (4. Nfd2
          4... Qxd4 {Take a second pawn: the knight on d2 has blocked the queen's protection of d4.} {Plan: If Nxe4, ...Qxe4+ wins a knight. If Nc3, protect e4 with ...Nf6. White may win back one pawn, but Black keeps the other; trade queens when White allows it and finish development.})
-      4... Nf6 {Protect the pawn on e4 and develop.} {Plan: If f3, take on f3: Black stays a pawn up. If Bc4, answer ...e6 to cover f7; if Nc3, ...Bf5 keeps the extra pawn. Then play ...Be7 and castle.})
+      4... Nf6 {Protect the pawn on e4 and develop.} {Plan: If f3, take on f3: Black stays a pawn up. If Bc4, answer ...e6 to cover f7, and then pin a knight on c3 with ...Bb4. If Nc3 comes first, ...Bf5 keeps the extra pawn.})
      (3. Nc3)
    3... Bf5 {Bring the bishop out before ...e6, just as in the Advance Variation.}
    4. d4
@@ -617,7 +617,7 @@
      (5. Be2
       5... e6 {Open the dark-squared bishop and prepare ...c5. Bxh5 is not a threat, because Black gets active play for the pawn.}
       6. Bxh5
-      6... c5 {Hit d4 and leave the bishop alone: ...Rxh5 would lose the rook to Qxh5.} {Plan: White's bishop on h5 is out of play and will have to move again. Play ...Nc6 and ...Qb6 against d4, and ...g6 to chase the bishop: once it leaves the h-file, ...Rxh4 can win the pawn back.})
+      6... c5 {Hit d4 and leave the bishop alone: ...Rxh5 would lose the rook to Qxh5.} {Plan: Count who guards the bishop on h5: if a white move such as Nf3 or f3 blocks the queen on d1, ...Rxh5 wins it. Otherwise play ...Nc6 and ...Qb6 against d4, and ...g6 to chase the bishop: once it leaves the h-file, ...Rxh4 can win the pawn back.})
      (5. Bg5
       5... Qb6 {The bishop has left c1, so b2 hangs. The queen also attacks d4.} {Plan: Play ...e6, ...c5 and ...Nc6 against d4, and trade bishops if White offers it with Bd3. Take on b2 or d4 only when the queen has a safe way back.})
      (5. Nf3
