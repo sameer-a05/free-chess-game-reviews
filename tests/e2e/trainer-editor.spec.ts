@@ -215,3 +215,45 @@ test('edit the idea of your move: shown in the editor and in Learn, kept as text
   await expect(page.locator('#prompt')).toContainText('removed')
   await expect(row(page, mine.uci).locator('.idea')).toHaveCount(0)
 })
+
+test('a rejected edit restores the board and never claims the move was saved', async ({ page, root }) => {
+  await openTrainer(page, root, link(ownerAt.path))
+  await expect(session(page)).toHaveAttribute('data-fen', ownerAt.fen)
+  const move = newMove(ownerAt.fen, ownerAt.path)
+  const board = page.locator('#board cg-board')
+  const pieces = () => board.locator('piece').evaluateAll((nodes) =>
+    nodes.map((node) => node.className + (node as HTMLElement).style.transform).sort())
+  const before = await pieces()
+  expect(before.length).toBeGreaterThan(0)
+  await page.evaluate(() => {
+    ;(globalThis as any).chrome.storage.local.set = async () => { throw new Error('Storage full') }
+  })
+  await play(page, move.lan, black)
+  await expect(page.locator('#verdict')).toHaveText('Could not change that')
+  await expect(page.locator('#comment')).toHaveText('Storage full')
+  await expect(page.locator('#warning')).toBeHidden()
+  await expect.poll(pieces).toEqual(before)
+  expect(await overlay(page)).toBeUndefined()
+})
+
+test('finishing a pending edit cannot navigate away from Home', async ({ page, root }) => {
+  await openTrainer(page, root, link(ownerAt.path))
+  await expect(session(page)).toHaveAttribute('data-fen', ownerAt.fen)
+  const move = newMove(ownerAt.fen, ownerAt.path)
+  await page.evaluate(() => {
+    const world = globalThis as any
+    const local = world.chrome.storage.local
+    const set = local.set.bind(local)
+    local.set = async (values: object) => {
+      await new Promise((resolve) => { world.resumeEdit = resolve })
+      return set(values)
+    }
+  })
+  await play(page, move.lan, black)
+  await page.waitForFunction(() => !!(globalThis as any).resumeEdit)
+  await page.locator('#back').click()
+  await expect(page.locator('.home')).toBeVisible()
+  await page.evaluate(() => (globalThis as any).resumeEdit())
+  await expect.poll(() => overlay(page)).toBeTruthy()
+  await expect(page).toHaveURL(root + '/trainer.html')
+})
