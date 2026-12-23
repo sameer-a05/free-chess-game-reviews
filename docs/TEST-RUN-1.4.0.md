@@ -1,8 +1,19 @@
 # Full test run for 1.4.0
 
-**Test `50baf4974da5074a6c3934b159041fef96c38d6f` on `trainer/release`.** All five packs are final here. If you already started on `f12bcbc`, finish that run: the only difference is 78 Vienna texts. Then rerun just `npm run trainer:validate`, `npm test`, `npm run build` and `npx playwright test tests/e2e/trainer-packs.spec.ts` on this commit. Don't use `trainer/finish-140`: it still contains opening advice that later chess reviews found to be wrong. Its own corrections are all included here.
+**Current candidate: `caddbab6f03e0af0a82196873edeb855e7366e22` on `trainer/release`.** It is `50baf49` (five final packs) plus trainer/astra-fixes `72fd2ae` and trainer/astra-store `d96ff36`.
 
-Packs: Alapin 275 cards, Vienna 466, Fantasy 273, King's Indian 358, Caro-Kann 338. All five pass `npm run trainer:validate`, and type checking passes. **Not run on this commit:** the full unit suite, the browser tests and the packaged ZIP.
+| Check | Result | Run on |
+|---|---|---|
+| Browser suite | 79 of 79 | `72fd2ae` (reported by Astra) |
+| Browser suite, original candidate | 71 of 72; the accessibility test timed out reading 770 labels and was rewritten | `f12bcbc` (reported by Astra) |
+| Unit tests | 326 of 326 | `caddbab` |
+| Pack validation | 5 of 5 | `caddbab` |
+| Production build, five full drills, games report | 11 of 11 | `caddbab` |
+| Five full drills on the extracted ZIP | 6 of 6 | `caddbab` |
+
+**Open:** `tests/e2e/auto-review.spec.ts:103` passed in the full run but failed its repeat with "Failed to fetch". It must be explained, as a test problem or an app problem, before the merge into `main`.
+
+The only differences between `72fd2ae` and the candidate are 78 Vienna texts, documents and store images.
 
 ## Run
 
