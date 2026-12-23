@@ -115,16 +115,27 @@ test('turning auto-review off stops automatic lookups and preserves the one-clic
   const button = page.getByRole('button', { name: 'Free Review' })
   await expect(button).toBeVisible()
   expect(calls).toHaveLength(0)
-  const opening = context.waitForEvent('page')
-  await button.click()
-  const review = await opening
-  // A newly opened extension tab can query the archive before Playwright
-  // attaches its route. Only recover a blocked request that missed the fixture.
-  const black = review.locator('#Black strong')
-  const blocked = review.getByRole('alert').filter({ hasText: 'Failed to fetch' })
-  await expect(black.or(blocked)).toBeVisible()
-  if (calls.length === 0 && await blocked.isVisible()) await review.locator('#retry').click()
-  await expect(black).toHaveText('Goi_Manne')
+  // Chromium can start an extension tab's fetch before Playwright attaches
+  // the route. Hold the same origin-wide lock as the real archive client
+  // just until that tab is attached. A missed fixture now fails on its first
+  // attempt instead of clicking Retry, which could hide a broken first click.
+  const worker = context.serviceWorkers()[0]!
+  const unlock = await worker.evaluateHandle(async () => {
+    const acquired = Promise.withResolvers<void>()
+    const release = Promise.withResolvers<void>()
+    void navigator.locks.request('chesscom-pubapi', () => {
+      acquired.resolve()
+      return release.promise
+    }).catch(acquired.reject)
+    await acquired.promise
+    return () => release.resolve()
+  })
+  const [review] = await Promise.all([context.waitForEvent('page'), button.click()])
+  await expect(review.getByText('Fetching game…')).toBeVisible()
+  await unlock.evaluate((release) => release())
+  await unlock.dispose()
+  await expect(review).toHaveURL(root + '/review.html?gameId=100122095751')
+  await expect(review.locator('#Black strong')).toHaveText('Goi_Manne')
   expect(calls).toHaveLength(1)
 })
 
