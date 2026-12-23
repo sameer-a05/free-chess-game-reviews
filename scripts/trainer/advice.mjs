@@ -67,7 +67,7 @@ const BAD_BEFORE = /\b(?:no longer|not|don't|never|avoids?|without|instead of|ra
 /** "Bxd6 allows ...Qxf2 mate": the move before the word is the bad one. */
 const BAD_AFTER = /^[^,;]*\ballows?\b/i
 /** The text offers another move for the position its own move was played in. */
-const ALTERNATIVE = /\b(?:instead|rather|than|trading|taking|recaptur\w*)\b/i
+const ALTERNATIVE = /\b(?:instead|rather|than|trading|taking)\b/i
 /** The text says the move is for later. */
 const LATER = /\b(?:later|once|when|eventually|goal|after|if|unless|until|before|ideas?|threat(?:s|ens?|ened)?|possible|prepares?|preparing|aim|so that|ready|in the air|follows?|next)\b/i
 const IMPOSSIBLE = /\b(?:cannot|can't|can no longer|no longer|not|never|impossible|prevents?|prevented|stops?|without|illegal|pinned)\b/i
@@ -191,6 +191,7 @@ export function* readText({ text, color, before, after, own, path, sans = [] }) 
   let shadow // the opponent moves of this passage, played on `plan` instead of on the text's position
   let last
   let started = false // an owner move has been placed
+  let branch = false // `line` contains an opponent move the text wrote ("If ...a6, Bd3")
   const free = (key, m) => {
     const k = key && turnOf(key) !== m.side && pass(key)
     return k && play(k, m.san) && { on: k, kind: 'free', from: key }
@@ -250,6 +251,7 @@ export function* readText({ text, color, before, after, own, path, sans = [] }) 
       const p = turnOf(plan) === color ? plan : pass(plan)
       const c = p && (/\bcastle (?:long|queenside)/i.test(text) ? play(p, 'O-O-O') : (play(p, 'O-O') ?? play(p, 'O-O-O')))
       if (c) plan = c.key
+      started = true
     }
     let side = m.side
     let hit = yield* place(m)
@@ -295,14 +297,18 @@ export function* readText({ text, color, before, after, own, path, sans = [] }) 
     results.push(item)
     if (hit.kind === 'named') continue
     const follows = last && (m.chained || last.sentence === m.sentence)
+    const previous = line
     line = moved.key
     if (side === color) {
       started = true
       shadow = undefined
+      // An answer to one written reply is not part of the plan against the others.
+      branch = branch && (hit.on === previous || hit.from === previous || (m.or && last?.side === color))
       const p = turnOf(plan) === color ? plan : pass(plan)
-      const step = p && play(p, m.san)
+      const step = p && !branch && play(p, m.san)
       if (step) plan = step.key
     } else {
+      branch = true
       const k = follows && shadow ? shadow : plan
       const p = turnOf(k) === side ? k : pass(k)
       shadow = p ? play(p, m.san)?.key : undefined
