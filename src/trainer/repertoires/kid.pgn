@@ -420,7 +420,7 @@
            (5. Nbd2
             5... d6 {White is getting ready for e4; the pawn on d6 will meet a later e5 and prepares Black's own ...e5.} {Plan: Bring the knight to c6 and play ...e5. If White trades on e5, the d-file opens and ...Bg4 or ...Nh5 gives Black active play. If White pushes d5 with no pawn on c4 or e4, ...Nxd5 wins a pawn. If a pawn protects d5, the knight goes to e7 and ...f5 is the next goal.})
            (5. b3
-            5... d6 {White wants Bb2 and perhaps a knight on e5; the pawn on d6 stops that and prepares ...e5.} {Plan: Play ...Nc6, ...Re8 and ...e5, so that a pawn stands between the bishop coming to b2 and yours on g7. Then ...e4 can become a threat to the bishop on d3 and the knight on f3. If White pushes d5, ...Nb4 hits the bishop on d3.})
+            5... d6 {White wants Bb2 and perhaps a knight on e5; the pawn on d6 stops that and prepares ...e5.} {Plan: Play ...Nc6, ...Re8 and ...e5, so that a pawn stands between the bishop coming to b2 and yours on g7. Then ...e4 can become a threat to the bishop on d3 and the knight on f3. If White pushes d5, ...Nxd5 wins a pawn; if a pawn on c4 protects d5, ...Nb4 hits the bishop on d3 instead.})
          5... d6 {Take the King's Indian setup; ...e5 is the aim, with ...e4 as a possible fork.}
          6. Nbd2
            (6. c4
@@ -428,7 +428,7 @@
            (6. b3
             6... Nc6 {Attack d4 and prepare ...e5, which will also shut the diagonal of a bishop on b2.} {Plan: Play ...Re8 and then ...e5. If White does not cover e4 well, ...e4 follows and hits the bishop on d3 and the knight on f3 together. If White pushes d5 first, ...Nxd5 wins a pawn, because your bishop now attacks the rook on a1.})
            (6. h3
-            6... Nc6 {White's h3 keeps pieces off g4 but does not help the center, so bring the knight out and get ready for ...e5.} {Plan: Play ...e5 next. If White then plays d5 with no pawn on c4 or e4, ...Nxd5 wins a pawn. If a pawn protects d5, the knight goes to e7 and ...f5 is the plan once the knight on f6 has moved. If the pawns are traded on e5, ...Be6 completes development.})
+            6... Nc6 {White's h3 keeps pieces off g4 but does not help the center, so bring the knight out and get ready for ...e5.} {Plan: Play ...e5 next. If White then plays d5 and nothing protects that pawn, ...Nxd5 wins it. If it is protected, the knight goes to e7 and ...f5 is the plan once the knight on f6 has moved. If the pawns are traded on e5, ...Be6 completes development.})
          6... Nc6 {Attack d4 and support ...e5. The rule here: with a white pawn on c4 play ...Nbd7, otherwise ...Nc6.}
          7. e4
            (7. c3
@@ -614,7 +614,7 @@
      (3. f4
       3... Bg7 {White's pawns on d4 and f4 hold e5, so develop and plan ...d5 and ...c5 instead.} {Plan: This is a Stonewall: no white pawn can cover e4 any more. Play ...d5 and ...c5, castle, and aim a knight at e4. White's bishop on c1 is shut in, so if the other one goes to d3, trade it with ...Bf5.})
      (3. h3
-      3... Bg7 {White has spent a move on h3, so carry on and be first in the center.} {Plan: Castle, then play ...d6, ...Nbd7 and ...e5. The pawn on h3 keeps your bishop off g4, but e6 or b7 will do later. If White pushes d5 after ...e5 while a bishop on d3 blocks the queen, your knight can take the pawn. Otherwise use c5 for the knight.})
+      3... Bg7 {White has spent a move on h3, so carry on and be first in the center.} {Plan: Castle, then play ...d6, ...Nbd7 and ...e5. The pawn on h3 keeps your bishop off g4, but e6 or b7 will do later. If White pushes d5 after ...e5 and nothing protects that pawn, take it with the knight. Otherwise use c5 for the knight.})
      (3. c3
       3... Bg7 {White builds a solid pawn wall; there is nothing to stop, so finish the kingside setup.} {Plan: Castle, then play ...d6, ...Nc6 and ...e5. White's pawns on c3, d4 and e3 are solid, but they shut in his bishop on c1. If White chooses f4, answer ...d5, because no white pawn can cover e4 any more.})
      (3. Be2
