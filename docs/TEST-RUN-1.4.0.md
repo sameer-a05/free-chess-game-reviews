@@ -1,23 +1,10 @@
 # Full test run for 1.4.0
 
-**Current candidate: `caddbab6f03e0af0a82196873edeb855e7366e22` on `trainer/release`.** It is `50baf49` (five final packs) plus trainer/astra-fixes `72fd2ae` and trainer/astra-store `d96ff36`.
-
-| Check | Result | Run on |
-|---|---|---|
-| Browser suite | 79 of 79 | `72fd2ae` (reported by Astra) |
-| Browser suite, original candidate | 71 of 72; the accessibility test timed out reading 770 labels and was rewritten | `f12bcbc` (reported by Astra) |
-| Unit tests | 326 of 326 | `caddbab` |
-| Pack validation | 5 of 5 | `caddbab` |
-| Production build, five full drills, games report | 11 of 11 | `caddbab` |
-| Five full drills on the extracted ZIP | 6 of 6 | `caddbab` |
-
-**Open:** `tests/e2e/auto-review.spec.ts:103` passed in the full run but failed its repeat with "Failed to fetch". It must be explained, as a test problem or an app problem, before the merge into `main`.
-
-The only differences between `72fd2ae` and the candidate are 78 Vienna texts, documents and store images.
+Run this on the exact commit that is to be released. Results are in [STATUS](../STATUS.md).
 
 ## Run
 
-Node.js 24 and npm, in a fresh checkout of the commit above. On the Mac that also runs the engine checks, start each long command through the shared lock so they don't slow each other down: `node scripts/heavy.mjs "astra: verify" -- npm run verify`.
+Node.js 24, npm and `openssl`, in a fresh checkout. On a Mac that also runs engine checks, start each long command through the shared lock so they don't slow each other down: `node scripts/heavy.mjs "release: verify" -- npm run verify`.
 
 ```sh
 npm ci
@@ -25,7 +12,7 @@ npx playwright install chromium
 npm run verify
 ```
 
-`verify` stops at the first failing step. Its steps are type checking, unit tests, the repertoire validator, the production build and the browser tests. Keep the computer awake: sleep makes browser tests time out.
+`verify` stops at the first failing step. Its steps are type checking, unit tests, the repertoire validator with the explanation checker, the production build and the browser tests. Keep the computer awake: sleep makes browser tests time out.
 
 Then test the packaged extension, with the ZIP extracted to a new folder that has `manifest.json` at its root:
 
@@ -36,8 +23,15 @@ EXTENSION_DIR=/path/to/extracted npx playwright test tests/e2e/trainer-packs.spe
 
 ## Reading the result
 
-- `tests/e2e/auto-review.spec.ts:103` is known to be flaky. Rerun it once. A second failure is a real one.
-- `tests/e2e/trainer-packs.spec.ts` plays one full drill in each of the five repertoires.
+- No test is known to be flaky. The old "Failed to fetch" in `auto-review.spec.ts` was a test fault and is fixed; the cause is in [DECISIONS](../DECISIONS.md). Treat any failure as real and keep its full text.
+- `tests/e2e/trainer-packs.spec.ts` plays one full drill in each of the five repertoires. `tests/e2e/review.spec.ts` reviews one game.
 - The run rewrites pictures in `docs/screenshots`. Discard those with `git checkout -- docs/screenshots`.
 
-Report the commit tested, passed and failed counts per step, and the full error text of each failure. Don't merge or submit anything to the Chrome Web Store.
+## By hand, in normal Chrome
+
+Chess.com refuses automated browsers, so these two need a person:
+
+1. Automatic review on: finish a game, or open a recent finished one, and check that the review opens by itself.
+2. Automatic review off: open a finished game and select **Free Review**.
+
+Report the commit tested, passed and failed counts per step, and the full error text of each failure. Don't submit anything to the Chrome Web Store.

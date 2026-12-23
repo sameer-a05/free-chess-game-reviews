@@ -48,14 +48,14 @@ If you hear nothing, check that the speaker button is not muted, the slider is n
 
 ## Try the Opening Trainer
 
-Select the extension icon and choose **Opening Trainer**. It works offline and needs no account. Five repertoires are ready:
+Select the extension icon and choose **Opening Trainer**. Lessons and drills work offline and need no account. Only **Check recent games** goes online, when you select it. Five repertoires are ready:
 
 | You play | Card in the trainer | Positions |
 | --- | --- | ---: |
 | White, after 1.e4 e5 | Vienna Game | 466 |
 | White, after 1.e4 c6 | vs Caro-Kann: Fantasy | 273 |
 | White, after 1.e4 c5 | vs Sicilian: Alapin | 275 |
-| Black, against everything except 1.e4 | King’s Indian Defense | 358 |
+| Black, against 1.d4, 1.c4, 1.Nf3 and most other first moves | King’s Indian Defense | 358 |
 | Black, against 1.e4 | Caro-Kann Defense | 338 |
 
 1. On a card, choose **Learn**. Press **→** to go through the line. The coach gives the idea behind your moves. Then choose **Play it back** and play the line from memory.

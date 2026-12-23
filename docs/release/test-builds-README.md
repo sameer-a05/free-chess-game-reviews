@@ -6,7 +6,7 @@
 
 SHA-256 of the 1.4.0 ZIP: `@SHA256@`
 
-Version 1.4.0 adds move sounds and the Opening Trainer to the game review. The trainer has five repertoires. As White: the Vienna Game, the Fantasy against the Caro-Kann and the Alapin against the Sicilian. As Black: the King’s Indian against everything except 1.e4, and the Caro-Kann against 1.e4. Open it with the **Opening Trainer** button in the popup.
+Version 1.4.0 adds move sounds and the Opening Trainer to the game review. The trainer has five repertoires. As White: the Vienna Game, the Fantasy against the Caro-Kann and the Alapin against the Sicilian. As Black: the King’s Indian against 1.d4, 1.c4, 1.Nf3 and most other first moves, and the Caro-Kann against 1.e4. Open it with the **Opening Trainer** button in the popup.
 
 Already installed? [Update in place with Dots](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/DOTS.md#update-an-existing-copy). Keep the existing extension and reload it after replacing the files in the same folder.
 

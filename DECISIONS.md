@@ -1,5 +1,13 @@
 # Implementation decisions
 
+## Release 1.4.0
+
+- **Explanation checker.** `npm run trainer:validate` now also reads the moves written in ideas, plans and trap notes (`scripts/trainer/advice.mjs`). A written move must be legal where the text puts it. A recommended move may cost at most 1.5 pawns at depth 20 and may not allow an avoidable mate. Warnings are exempt. A plan's first step is tested against the opponent's best reply; for later steps the opponent passes, and the move may not lose more than 1.5 pawns compared with not playing it. The first full run found 131 problems. Every one was fixed in the text; nothing is excused.
+- The checker doesn't understand claims in words ("wins a pawn") or moves described in words ("take back with the queen"). A chess reviewer reads those. New texts should write the moves out.
+- **The flaky one-click test.** The occasional "Failed to fetch" in the one-click review test was a fault in the test setup, not in the extension. In about 2% of runs (6 of 340), Playwright never intercepted requests from the tab the extension had just opened, so a normal request missed the fake Chess.com response and hit the test profile's network block. Waiting and retrying did not help, but reloading the tab did. The test now uses a local HTTPS server in place of api.chess.com, so the tab makes its real request. It passed 300 times in a row, then 30 more on the committed version, and it fails if the extension loses its Chess.com permission. We could not confirm the flow against the live service, because Chess.com's bot check refuses automated browsers, so it still needs a manual check in normal Chrome.
+- That test makes its certificate with `openssl`, so `npm run verify` needs it. macOS and Linux have it; on Windows, Git for Windows includes it.
+- The paused v14 work (speed, accuracy, variations) is planned for 1.5.0. Its branches were not touched.
+
 ## Trainer candidate 50baf49
 
 - 1.4.0 is the Opening Trainer release. The paused v14/* branches (also called "1.4" in older notes) are not part of it.

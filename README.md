@@ -43,14 +43,14 @@ The public archive can lag behind game completion. Use **Retry**, enter the othe
 
 ## Practice your openings
 
-Choose **Opening Trainer** in the popup. It opens in its own tab, works offline and never touches a game site.
+Choose **Opening Trainer** in the popup. It opens in its own tab. Lessons and drills work offline. Only **Check recent games** goes online, and only when you select it.
 
 | You play | Card in the trainer | Moves to learn |
 | --- | --- | ---: |
 | White, after 1.e4 e5 | Vienna Game | 466 |
 | White, after 1.e4 c6 | vs Caro-Kann: Fantasy | 273 |
 | White, after 1.e4 c5 | vs Sicilian: Alapin | 275 |
-| Black, against everything except 1.e4 | King’s Indian Defense | 358 |
+| Black, against 1.d4, 1.c4, 1.Nf3 and most other first moves | King’s Indian Defense | 358 |
 | Black, against 1.e4 | Caro-Kann Defense | 338 |
 
 That is 1,710 moves in total. Each card shows its number as “positions”.
@@ -151,7 +151,7 @@ The developer collects nothing. There are no accounts, advertisements, analytics
 
 ## Build and verify
 
-Use Node.js 24 and npm. From the repository root, run
+Use Node.js 24 and npm. One browser test also needs `openssl` (macOS and Linux have it; on Windows it comes with Git for Windows). From the repository root, run
 
 ```sh
 npm ci

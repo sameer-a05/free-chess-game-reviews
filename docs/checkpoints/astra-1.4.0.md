@@ -1,5 +1,7 @@
 # Free Chess Review 1.4.0 · Astra test and review handoff
 
+> **Later change.** The one-click test described here was replaced before the release, because its fake response still depended on the fault it was working around. The cause and the final test are in [DECISIONS](../../DECISIONS.md), under Release 1.4.0.
+
 The original [f12bcbc](https://github.com/sameer-a05/free-chess-game-reviews/tree/f12bcbc6ad594bbe5605ea4e911eb1507ab5fc54) run was **71 passed, 1 failed** in Chromium. All five full drills passed. **All 8 checks passed on the extracted ZIP**. The separate repeat of the known flaky one-click test failed after passing in the suite. The two original errors are reproduced in full below. Results from subsequent work are separate.
 
 ## What ran
