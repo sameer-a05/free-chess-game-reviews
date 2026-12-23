@@ -17,7 +17,7 @@ Review tab addresses can contain a game ID or a fingerprint of a pasted PGN. The
 
 ## Network activity
 
-The extension checks page URLs on Chess.com and Lichess to determine when to show a **Free Review** button. It uses supported Chess.com routes to trigger automatic archive checks. It does not inspect live board positions or upload browsing history. Stockfish and the opening packs are bundled. You can review a pasted game and practice openings offline. Matching a reviewed game to a saved username and showing **Practice this line** also happen locally.
+The extension checks page URLs on Chess.com and Lichess to determine when to show a **Free Review** button. It uses supported Chess.com routes to trigger automatic archive checks. It does not inspect live board positions or upload browsing history. Stockfish, the opening packs and the move sounds are bundled. You can review a pasted game and practice openings offline. Matching a reviewed game to a saved username and showing **Practice this line** also happen locally.
 
 **Chess.com.** Saving or validating a username and looking up a finished game send read-only requests to `https://api.chess.com/pub/`. The address includes the player’s username and, for monthly archives, the year and month. **Review my last game** saves a new or changed username after validation.
 

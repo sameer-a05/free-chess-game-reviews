@@ -1,6 +1,6 @@
 # Try Free Chess Review 1.4.0
 
-Use desktop Chrome. You can try a complete review without a Chess.com account, a subscription or an API key.
+Use desktop Chrome. You can try a complete review and the Opening Trainer without a Chess.com account, a subscription or an API key. Version 1.4.0 adds move sounds and the Opening Trainer.
 
 ## Install
 
@@ -25,7 +25,7 @@ Select the extension icon, paste this completed game into **Paste PGN** and choo
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3# 0-1
 ```
 
-The game summary appears right away and fills in while Stockfish works. When **Start Review** turns green, click it. Select **5.Nxf7** in the move list and look for **Blunder**. Click **Best** to see **Bxf7+** on the board from the position before the mistake, then **Try it**. The trial line appears under move 4 in the list. Click **Reply** to see Black's best answer. **Resume** or **Escape** returns to the original mistake. Press **End** to see **Checkmate, 0-1**, and **Summary** to go back to the counts.
+The game summary appears right away and fills in while Stockfish works. When **Start Review** turns green, click it. Select **5.Nxf7** in the move list and look for **Blunder**. Click **Best** to see **Bxf7+** on the board from the position before the mistake, then **Try it**. The trial line appears under move 4 in the list. Click **Reply** to see Black’s best answer. **Resume** returns to the original mistake. Press **End** to see **Checkmate, 0-1**, and click **Summary** to go back to the counts.
 
 ![Game summary](screenshots/summary.png)
 
@@ -35,24 +35,37 @@ Click the portrait beside the move explanation. Choose **Mira**, **Jonah**, **Li
 
 ![Four coach portraits in the picker](screenshots/coaches.png)
 
+## Try the move sounds
+
+1. In the sample review, press **Home**, then press **→** a few times. You hear a sound for each move. Captures and checks sound different from quiet moves.
+2. Press **End**. You hear the game-end sound. Stepping back with **←** is silent.
+3. Click the speaker button at the top of the review to turn sounds off. Click it again to turn them on. The slider sets the volume.
+4. Open the popup. **Move sounds** has the same button and slider. A change in one place applies everywhere, including the Opening Trainer.
+
+There are seven sounds: move, capture, castling, check, promotion, game end and illegal move. For the last one, drag a piece of the side to move to a square it can’t reach.
+
+If you hear nothing, check that the speaker button is not muted, the slider is not at zero, and Chrome’s tab and your computer are not muted.
+
 ## Try the Opening Trainer
 
 Select the extension icon and choose **Opening Trainer**. It works offline and needs no account. Five repertoires are ready:
 
-| You play | Repertoire |
-| --- | --- |
-| White, against 1...e5 | Vienna Game |
-| White, against the Caro-Kann | Fantasy Variation (3.f3) |
-| White, against the Sicilian | Alapin (2.c3) |
-| Black, against everything except 1.e4 | King’s Indian |
-| Black, against 1.e4 | Caro-Kann |
+| You play | Card in the trainer | Positions |
+| --- | --- | ---: |
+| White, after 1.e4 e5 | Vienna Game | 466 |
+| White, after 1.e4 c6 | vs Caro-Kann: Fantasy | 273 |
+| White, after 1.e4 c5 | vs Sicilian: Alapin | 275 |
+| Black, against everything except 1.e4 | King’s Indian Defense | 358 |
+| Black, against 1.e4 | Caro-Kann Defense | 338 |
 
-1. On a repertoire card choose **Learn**. The trainer shows a line move by move with the reason for each move, then asks you to play it back.
-2. Choose **Drill** to play a line from memory. **Hint** marks the piece to move, and a second press shows the move. Lines you miss come back sooner.
-3. When a line ends, choose **Play it out** to continue against Stockfish at a limited strength.
-4. After you review one of your own games that follows a repertoire, **Practice this line** on the review page opens the trainer at that point.
+1. On a card, choose **Learn**. Press **→** to go through the line. The coach gives the idea behind your moves. Then choose **Play it back** and play the line from memory.
+2. Choose **Repertoires** to go back, then **Drill**. The trainer plays the opponent’s moves and you find yours. **Hint** marks the piece to move, and a second press shows the move. **Skip** plays the move for you. Both count as a miss, and that position comes back soon.
+3. When the line ends, choose **Play it out** to continue against Stockfish. Pick a **Strength**. Choose **Stop and review** to see your moves graded.
+4. On a card, choose **Edit repertoire**. Play a different move on the board to make it yours. **Turn off** takes a line out of your drills. **Export PGN** and **Import PGN** copy lines out and in. **Reset** removes all your changes to that repertoire.
+5. Under **Repertoire report**, choose **Check recent games**. This needs your Chess.com username from the popup, or a Lichess username saved under **Detailed report**. It shows where you or your opponents left your lines.
+6. Review one of your own games that followed a repertoire. The summary shows **Practice this line**. It opens the drill at that point.
 
-![Opening Trainer home](screenshots/trainer-home-1280.png)
+![The Opening Trainer with all five repertoires](store/1.4.0/03-trainer-home.png)
 
 ## Try your own games without copying moves
 
@@ -68,6 +81,10 @@ Archive publication can take time. Leave Chrome open while you wait. If the auto
 2. Close finished review tabs. Extract the [latest Chrome ZIP](https://github.com/sameer-a05/free-chess-game-reviews/tree/test-builds) to a temporary folder. Back up the existing extension folder and replace its contents at the **same path**. Keep `manifest.json` directly inside that folder.
 3. On the existing card, click the circular **Reload** arrow. Check the version, open the popup, and refresh Chess.com or Lichess tabs when any live game has finished. If needed, put the backup files back at the same path and reload.
 
-**Remove** clears local settings and saved reviews. **Load unpacked** is for the first installation. Chrome’s **Update** checks the Web Store. It cannot download new builds from GitHub.
+Updating this way keeps your username, reviews and trainer progress. **Remove** clears them all. **Load unpacked** is for the first installation. Chrome’s **Update** checks the Web Store. It cannot download new builds from GitHub.
 
-**After a [store release](STORE.md)**, disable the unpacked copy before installing the store listing once. Expect a different extension ID. Save your username again and keep the old copy disabled if you want access to its history. Chrome automatically updates store installations as new versions are published.
+**After a [store release](STORE.md)**, disable the unpacked copy before installing the store listing once. Expect a different extension ID. Save your username again. To move opening lines you edited, use **Export PGN** in the old copy and **Import PGN** in the new one. Keep the old copy disabled if you want access to its history. Chrome automatically updates store installations as new versions are published.
+
+## What is not in 1.4.0
+
+Faster reviews, better accuracy and more work on variations are planned for version 1.5.0. See [the current limits](../README.md#limits-and-what-comes-next).
