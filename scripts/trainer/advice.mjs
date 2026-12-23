@@ -62,14 +62,18 @@ const BARE = /^[a-h][1-8]$/
 /** Words after which a bare square is a pawn move. */
 const PUSH = /(?:\b(?:play|plays|played|push|pushes|then|prepare|prepares|preparing|after|if|once|later|followed by|met by|answer with|answered by|meet \S+ with|reply|replies|threat of|continue with|instead|first)|\bbreak|\bwith)\s$/i
 /** The clause calls the move bad or hypothetical, or (before the move) rules it out. */
-const BAD = /\b(?:mistake|blunder|loses?|losing|drops?|would|cannot|can't|too early|fails?|runs into|walks into|careful|beware|impossible|tempting|wrong|bad)\b/i
-const BAD_BEFORE = /\b(?:no longer|not|don't|never|avoids?|without|instead of|rather than|prevents?|prevented|stops?|before|against)\b/i
+const BAD = /\b(?:mistake|blunder|loses?|losing|drops?|would (?:lose|drop|allow|leave|let|cost|give|hang|trap|fail|only|just|be (?:worse|bad|a mistake))|cannot|can't|too early|fails?|runs into|walks into|careful|beware|impossible|tempting|wrong|bad)\b/i
+const BAD_BEFORE = /\b(?:no longer|not|don't|never|avoids?|without|instead of|rather than|prevents?|prevented|stops?|before)\b/i
 /** "Bxd6 allows ...Qxf2 mate": the move before the word is the bad one. */
 const BAD_AFTER = /^[^,;]*\ballows?\b/i
 /** The text offers another move for the position its own move was played in. */
 const ALTERNATIVE = /\b(?:instead|rather|than|trading|taking)\b/i
 /** The text says the move is for later. */
 const LATER = /\b(?:later|once|when|eventually|goal|after|if|unless|until|before|ideas?|threat(?:s|ens?|ened)?|possible|prepares?|preparing|aim|so that|ready|in the air|follows?|next)\b/i
+/** The clause tells the reader to play the move. */
+const ADVISED = /\b(?:play|continue|follow|develop|prepare|push|reply|answer|then|with)\b(?!.*\bthen the\b)/i
+/** Somebody else castles, or nobody does. */
+const NO_CASTLING = /\b(?:he|she|they|cannot|can't|never|not|hard to|unable to|before|let|lets)\b/i
 const IMPOSSIBLE = /\b(?:cannot|can't|can no longer|no longer|not|never|impossible|prevents?|prevented|stops?|without|illegal|pinned)\b/i
 
 /** Splits a text into mentions: { san, side, start, end, clause, sentence, chained, bare, number }. */
@@ -247,7 +251,11 @@ export function* readText({ text, color, before, after, own, path, sans = [] }) 
   for (const m of all) {
     if (own && m.san === own.replace(/[+#]$/, '') && m.side === color) continue
     // "castle, then ...Re8": castling is a step of the plan even though it is not written as a move.
-    if (/\bcastle\b/i.test(text.slice(last?.end ?? 0, m.start))) {
+    const castles = [...text.slice(0, m.start).matchAll(/\bcastle\b/gi)].some((c) => {
+      const said = text.slice(0, c.index).split(/[.;:,!?]\s/).at(-1)
+      return c.index >= (last?.end ?? 0) && !NO_CASTLING.test(said) && !said.includes(color === 'w' ? 'Black' : 'White')
+    })
+    if (castles) {
       const p = turnOf(plan) === color ? plan : pass(plan)
       const c = p && (/\bcastle (?:long|queenside)/i.test(text) ? play(p, 'O-O-O') : (play(p, 'O-O') ?? play(p, 'O-O-O')))
       if (c) plan = c.key
@@ -266,7 +274,10 @@ export function* readText({ text, color, before, after, own, path, sans = [] }) 
       if (m.bare && !m.dotted) continue // a square after all
       // "Black's ...a6 cost time": a move already on the board.
       const played = sans.some((x, i) => x.replace(/[+#]$/, '') === m.san && (i % 2 ? 'b' : 'w') === m.side)
-      if (played) item.status = 'played'
+      if (played) {
+        item.status = 'played'
+        if (m.side === color && ADVISED.test(m.clause.slice(0, m.clause.indexOf(m.san)))) item.fault = 'has already been played'
+      }
       else if (legalLater(near, m.side, m.san)) item.status = 'later'
       else item.status = IMPOSSIBLE.test(m.sentenceText) ? 'impossible' : 'illegal'
       results.push(item)
@@ -278,7 +289,10 @@ export function* readText({ text, color, before, after, own, path, sans = [] }) 
     Object.assign(item, { undotted: side !== m.side || undefined, on: hit.on, uci: moved.uci, board: hit.kind, status: 'legal', reply: hit.reply })
     if (side === color && hit.kind !== 'named') {
       const lead = m.clause.slice(0, Math.max(0, m.clause.indexOf(m.san)))
-      if (BAD.test(m.clause) || BAD_BEFORE.test(lead) || BAD_AFTER.test(m.clause.slice(lead.length))) item.exempt = true
+      // "...dxe5 loses a pawn to Qxd8+": the bad move is the opponent's, and the answer must be good.
+      const culprit = all.findLast((x) => x.side !== color && x.end <= m.start && x.start >= m.start - lead.length)
+      const blame = culprit ? m.clause.slice(0, culprit.start - m.start + lead.length) + m.clause.slice(lead.length) : m.clause
+      if (BAD.test(blame) || BAD_BEFORE.test(lead) || BAD_AFTER.test(m.clause.slice(lead.length))) item.exempt = true
       else {
         // With a free move only the move itself matters; the best move is needed when it gets mated.
         let best = hit.kind === 'free' ? undefined : yield { key: hit.on }
@@ -397,7 +411,7 @@ export function checkAdvice(pack, file = {}, reviewed = []) {
       items.push({ ...item, ...r, text: item.text, fault })
       if (!fault) continue
       const written = `${r.side === 'b' ? '...' : ''}${r.san}`
-      const i = reviewed.findIndex((x) => x.text === item.text && x.move === written && x.reason?.trim())
+      const i = reviewed.findIndex((x) => x.at === item.at && x.text === item.text && x.move === written && x.reason?.trim())
       if (i >= 0) {
         matched.add(i)
         report.reviewed++
@@ -519,7 +533,8 @@ async function main(args) {
     const result = checkAdvice(pack, file, reviewed)
     console.log(`== ${id}`)
     console.log(formatAdvice(result))
-    if (args.includes('--list')) for (const i of result.items) console.log(`   ${i.kind} ${i.at} | ${i.side === 'b' ? '...' : ''}${i.san} | ${i.status}${i.board ? ` (${i.board})` : ''} ${i.judged ? `judged on ${i.on} ${i.bestCp}/${i.cp}` : ''} | ${i.sentence}`)
+    const listed = args.includes('--list') ? result.items : args.includes('--later') ? result.items.filter((i) => i.status === 'later' && i.side === i.color) : []
+    for (const i of listed) console.log(`   ${i.kind} ${i.at} | ${i.side === 'b' ? '...' : ''}${i.san} | ${i.status}${i.board ? ` (${i.board})` : ''} ${i.judged ? `judged on ${i.on} ${i.bestCp}/${i.cp}` : ''} | ${i.sentence}`)
     if (result.errors.length) failed++
   }
   return failed ? 1 : 0

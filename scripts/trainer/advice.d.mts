@@ -7,6 +7,7 @@ export interface AdviceFile {
   records?: Record<string, number | [string, number]>
 }
 export interface Reviewed {
+  at: string
   text: string
   move: string
   reason: string

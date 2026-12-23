@@ -274,7 +274,7 @@
            (6... Qf6
             7. Nb5 {Threaten Nxc7+ and protect the queen on d4 at the same time. That matters, because Black wanted ...Nf3+ to open an attack on it.}
             7... c6
-            8. Nd6+ {Jump in with check, protected by the queen. No Black pawn can challenge the knight here, and the king will have to move.} {Plan: If ...Kd8, Qxe5 Qxe5 Nxf7+ wins the queen back and leaves you far ahead. If ...Ke7, Nf5+ guards your queen against the ...Nf3+ trick, and Bf4 follows. If ...Kf8, Be3 does the guarding.})
+            8. Nd6+ {Jump in with check, protected by the queen. No Black pawn can challenge the knight here, and the king will have to move.} {Plan: If ...Kd8, Qxe5 Qxe5 Nxf7+ wins the queen back and leaves you far ahead. If ...Ke7, Nf5+ guards your queen against the ...Nf3+ trick; after ...Ke7 Nf5+ Kd8, play Bf4. If ...Kf8, Be3 does the guarding.})
            (6... Nc6
             7. Qxg7 {The retreat left g7 unprotected. Take the pawn and attack the rook on h8.} {Plan: The rook on h8 hangs, so Black usually offers queens with ...Qf6. Trade, and after ...Nxf6 play Bg5 to hit the knight, with Nd5 next against f6 and c7. You are a pawn up and Black's dark squares are weak.})
            (6... f6
@@ -839,7 +839,7 @@
          9... Qxd4
          10. Be3 {Develop with another attack on the queen, and line up on the knight on c5.}
          10... Qxe5
-         11. O-O-O {The trap closes: White threatens d5 with three pieces while Black's king is stuck in the center.} {Plan: White is two pawns down but far ahead in development. The first target is d5, where Rxd5 would hit the queen. If ...d4, take it with the bishop; if ...c6, Bh3 brings the last bishop into the attack.})
+         11. O-O-O {The trap closes: White threatens d5 with three pieces while Black's king is stuck in the center.} {Plan: White is two pawns down but far ahead in development. The first target is the pawn on d5, which the rook on d1 attacks. If ...d4, take it with the bishop; if ...c6, Bh3 brings the last bishop into the attack.})
       8. Be3 {Protect d4 and prepare to castle long.}
       8... Nc6
       9. O-O-O {Finish on the queenside and put the rook behind the d4 pawn.} {Plan: White has more space and a solid center. Ask the bishop on g4 with h3, and if it stays on the diagonal with ...Bh5, step out of the pin with Qe1. Use the half-open f-file later.})

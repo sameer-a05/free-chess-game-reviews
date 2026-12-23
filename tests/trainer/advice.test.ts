@@ -89,6 +89,19 @@ describe('judging moves', () => {
     for (const t of ['If ...Nf6, Ng5 is a mistake.', 'If ...Nf6, do not play Ng5.', 'If ...Nf6, Ng5 loses a piece.'])
       expect(plan(line, t, scores('Ng5', 50, -900))[1]).toMatchObject({ exempt: true })
   })
+  it('judges the answer when the text calls the opponent move bad, and a move that "would" work', () => {
+    for (const t of ['The move ...Nf6 loses a pawn to Ng5.', 'If ...Nf6, Ng5 would hit f7.', 'Against ...Nf6 play Ng5.'])
+      expect(plan(line, t, scores('Ng5', 50, -900))[1], t).toMatchObject({ judged: true, fault: expect.stringContaining('9.5 pawns') })
+  })
+  it('rejects advice to play a move that is already on the board', () => {
+    expect(plan(line, 'Play Nf3 and castle.')[0]).toMatchObject({ status: 'played', fault: 'has already been played' })
+  })
+  it('does not take castling by the opponent for a step of the plan', () => {
+    const best = uci(after(...line), 'Nf6')
+    const reply = (q: Query) => (!q.uci && q.key === after(...line) ? { best, cp: 0 } : undefined)
+    expect(plan(line, 'Black will find it hard to castle. Play d3.', reply)[0]).toMatchObject({ san: 'd3', board: 'reply' })
+    expect(plan(line, 'White can castle. Play d3.', reply)[0]).toMatchObject({ san: 'd3', board: 'free' })
+  })
   it('judges a later step against the position before it, not against the best use of a free move', () => {
     const [, , step] = plan(line, 'If ...Nf6, play d3 and Bxf7.', (q) => (q.uci === 'c4f7' ? { cp: -300 } : q.uci ? { cp: 0 } : undefined))
     expect(step).toMatchObject({ san: 'Bxf7', board: 'free' })
@@ -101,6 +114,7 @@ describe('checking a pack', () => {
   const next = after('e4', 'e5', 'Nf3', 'Nc6')
   const file = (mine: number) => ({ engine: ENGINE_NAME, depth: 20, records: { [next]: ['d2d4', 40] as [string, number], [`${next}|f1b5`]: mine } })
   const text = texts(pack).find((t) => t.kind === 'plan')!.text
+  const at = texts(pack).find((t) => t.kind === 'plan')!.at
 
   it('reads ideas and plans, and passes sound advice', () => {
     expect(texts(pack)).toHaveLength(3)
@@ -113,8 +127,8 @@ describe('checking a pack', () => {
   it('reports a finding, and accepts it only with a reviewed reason for exactly this text', () => {
     const found = checkAdvice(pack, file(-200))
     expect(found.errors[0]).toContain('but Bb5 is 2.4 pawns worse than the best move')
-    expect(checkAdvice(pack, file(-200), [{ text, move: 'Bb5', reason: 'checked' }])).toMatchObject({ errors: [], report: { reviewed: 1 } })
-    expect(checkAdvice(pack, file(-200), [{ text, move: 'Bb5', reason: ' ' }]).errors).toHaveLength(2)
-    expect(checkAdvice(pack, file(30), [{ text, move: 'Bb5', reason: 'checked' }]).errors[0]).toContain('no longer needed')
+    expect(checkAdvice(pack, file(-200), [{ at, text, move: 'Bb5', reason: 'checked' }])).toMatchObject({ errors: [], report: { reviewed: 1 } })
+    expect(checkAdvice(pack, file(-200), [{ at, text, move: 'Bb5', reason: ' ' }]).errors).toHaveLength(2)
+    expect(checkAdvice(pack, file(30), [{ at, text, move: 'Bb5', reason: 'checked' }]).errors[0]).toContain('no longer needed')
   })
 })
