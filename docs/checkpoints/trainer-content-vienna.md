@@ -4,9 +4,10 @@ Owner: content agent (Vienna author). Worktree `~/Desktop/free-chess-review-work
 
 ## State
 
-- **Done**: system choices (below), sample survey and first engine survey.
-- **Half-finished**: drafting `vienna.pgn`. Until it passes the validator the draft is committed as `src/trainer/repertoires/vienna.pgn.draft` (not picked up by the build or the validator, so trainer/content stays green).
-- **Next step**: finish the draft, rename to `vienna.pgn`, `node scripts/trainer/build.mjs --pack vienna`, `node scripts/trainer/validate.mjs --pack vienna --refresh`, engine run `node scripts/heavy.mjs "vienna author: engine" -- node scripts/trainer/validate.mjs --pack vienna --engine`, fix findings.
+- **Done**: tree, depth-20 records for all 466 White moves (no exceptions), all ideas and plans, tactical check of the texts.
+- `validate.mjs --pack vienna` passes offline: 926 positions, 466 cards, 225 leaves, max depth 33 plies; lowest coverage 90.6% (3.f4 d6 4.Nf3). `content.test.ts` passes.
+- **Tactical check**: moves named in the texts were played out at depth 14 to 16, including each plan's moves against Black's likely replies; 78 texts were corrected. This is an engine check by the author, not an independent review of the whole pack.
+- **Next step**: integration by the lead.
 
 ## System choices (depth-20 Stockfish, cp for White; sample = Lichess Nov 2026 1400-2000)
 
@@ -17,3 +18,11 @@ Owner: content agent (Vienna author). Worktree `~/Desktop/free-chess-review-work
 - vs 2...Bc5: 3.Nf3 (best, +22; 3.Qg4 is -42).
 - vs 2...Bb4: 3.Nf3 (best, +38).
 - vs 2...c6: 3.d4 (best, +61).
+
+## Choices made while building the tree
+
+- 3.Bc4 Bc5 4.d3 replaces 4.Qg4 as the lead asked. After 4...d6 it is 5.Na4, because 5.f4 Bxg1 6.Rxg1 Qh4+ is about -97.
+- 2...Nc6 3.Bc4 Bb4 keeps 4.Qh5: the natural 4.Nge2 was about 60 cp worse at depth 20.
+- 2...Bb4 3.Nf3 Bxc3 is met by 4.dxc3, chosen as the easier plan.
+- 2...d6 3.d4 Nc6 4.Bb5 transposes to the 3...exd4 main line.
+- 7.Nd5 Qd7 in the 4...Qe7 trap: 8.exd6+ Be7 9.Nxc7+, since 8.Nxc7+ at once was 1.18 worse.
