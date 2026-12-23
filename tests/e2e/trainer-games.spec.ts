@@ -151,6 +151,12 @@ test('reads archives only on request, adds up and makes departures due once', as
   expect(first.seen).toEqual(['chesscom:301'])
   expect(Object.values(first.cards).filter((c) => c.uci === own!.uci && c.due <= Date.now())).toHaveLength(1)
 
+  // Scheduling from the report updates Home in place, including its global action.
+  await expect(page.locator('#drill-due')).toBeEnabled()
+  await expect(page.locator('#drill-due .count')).toHaveText('1')
+  await expect(page.locator(`.pack[data-pack="${pack!.id}"]`)).toHaveAttribute('data-due', '1')
+  await expect(report.locator('.gr-details')).toHaveAttribute('open', '')
+
   // The snapshot survives a reload without any archive traffic.
   const before = requests.length
   await page.reload()

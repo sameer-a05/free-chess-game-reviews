@@ -1,6 +1,6 @@
 // Home (plan 2.3): one card per repertoire with honest progress, Drill everything due,
 // and the Repertoire report card. No streaks, points, badges or reminders.
-import { loadHistory, progress, totalDue } from '../lib'
+import { HISTORY_KEY, loadHistory, progress, totalDue } from '../lib'
 import { icon } from '../../ui/icons'
 import type { History, Pack } from '../types'
 import { sideName, type Mode } from './data'
@@ -15,7 +15,7 @@ export interface HomeContext {
   fixture: boolean
   notice?: string
   /** True once the page has moved on to another route: Home then renders nothing. */
-  stale?(): boolean
+  signal: AbortSignal
   open(mode: Mode, pack?: Pack, path?: string[], due?: boolean): void
 }
 
@@ -28,15 +28,14 @@ export async function mountHome(view: HTMLElement, ctx: HomeContext) {
   } catch {
     // Progress just starts empty.
   }
-  if (ctx.stale?.()) return
-  const due = totalDue(ctx.packs, history)
+  if (ctx.signal.aborted) return
   view.innerHTML = `<section class="home">
     <div class="home-head">
       <div>
         <h1 tabindex="-1">Opening Trainer</h1>
         <p class="muted">Learn your repertoire and drill it against the replies club players really choose.</p>
       </div>
-      <button type="button" id="drill-due" class="primary" ${due ? '' : 'disabled'}>${icon('target', 18)}Drill everything due<span class="count">${due}</span></button>
+      <button type="button" id="drill-due" class="primary" disabled>${icon('target', 18)}Drill everything due<span class="count">0</span></button>
     </div>
     <p role="alert" id="notice" ${ctx.notice ? '' : 'hidden'}></p>
     <div class="packs"></div>
@@ -51,24 +50,17 @@ export async function mountHome(view: HTMLElement, ctx: HomeContext) {
     list.innerHTML = `<article class="card empty"><h2>No repertoires yet</h2>
       <p class="muted">The opening packs are still being prepared. They will appear here in a later version.</p></article>`
   }
+  const stats: Array<(now: number) => void> = []
   for (const pack of ctx.packs) {
-    const p = progress(pack, history)
-    const learned = percent(p.learned, p.total)
     const card = document.createElement('article')
     card.className = 'card pack'
     card.dataset.pack = pack.id
-    card.dataset.total = String(p.total)
-    card.dataset.due = String(p.due)
-    card.dataset.learned = String(p.learned)
     card.innerHTML = `<div class="pack-head">
         <span class="side ${pack.color}">${sideName(pack)}</span>
         <h2>${escape(pack.name)}</h2>
       </div>
-      <p class="stats">
-        <span>${p.total} positions</span><span>${p.due} due</span><span>${learned}% learned</span>
-        <span>${p.accuracy === null ? 'No drills yet' : 'Accuracy ' + p.accuracy + '%'}</span>
-      </p>
-      <div class="meter" role="progressbar" aria-label="Positions learned" aria-valuemin="0" aria-valuemax="${p.total}" aria-valuenow="${p.learned}" aria-valuetext="${p.learned} of ${p.total} learned"><span style="width:${learned}%"></span></div>
+      <p class="stats"></p>
+      <div class="meter" role="progressbar" aria-label="Positions learned" aria-valuemin="0"><span></span></div>
       <div class="pack-actions">
         <button type="button" data-mode="learn">${icon('book', 17)}Learn</button>
         <button type="button" data-mode="drill" class="primary">${icon('target', 17)}Drill</button>
@@ -80,6 +72,21 @@ export async function mountHome(view: HTMLElement, ctx: HomeContext) {
       button.setAttribute('aria-label', `${button.textContent!.trim()} · ${sideName(pack)} · ${pack.name}`)
       button.onclick = () => ctx.open(mode, pack)
     }
+    stats.push((now) => {
+      const p = progress(pack, history, now)
+      const learned = percent(p.learned, p.total)
+      card.dataset.total = String(p.total)
+      card.dataset.due = String(p.due)
+      card.dataset.learned = String(p.learned)
+      card.querySelector('.stats')!.innerHTML = `
+        <span>${p.total} positions</span><span>${p.due} due</span><span>${learned}% learned</span>
+        <span>${p.accuracy === null ? 'No drills yet' : 'Accuracy ' + p.accuracy + '%'}</span>`
+      const meter = card.querySelector('.meter')!
+      meter.setAttribute('aria-valuemax', String(p.total))
+      meter.setAttribute('aria-valuenow', String(p.learned))
+      meter.setAttribute('aria-valuetext', `${p.learned} of ${p.total} learned`)
+      meter.querySelector('span')!.style.width = learned + '%'
+    })
     list.append(card)
   }
   if (ctx.fixture) {
@@ -88,14 +95,46 @@ export async function mountHome(view: HTMLElement, ctx: HomeContext) {
     note.textContent = 'Test fixture loaded. Real repertoires are not built into this copy.'
     list.after(note)
   }
-  view.querySelector<HTMLButtonElement>('#drill-due')!.onclick = () => ctx.open('drill', undefined, [], true)
+  const drillDue = view.querySelector<HTMLButtonElement>('#drill-due')!
+  drillDue.onclick = () => ctx.open('drill', undefined, [], true)
+  // Report refreshes, practice in other tabs and ten-minute retries all
+  // change these numbers. Preserve focus and the open report while updating.
+  let timer: ReturnType<typeof setTimeout> | undefined
+  function repaint() {
+    clearTimeout(timer)
+    if (ctx.signal.aborted) return
+    const now = Date.now()
+    const due = totalDue(ctx.packs, history, now)
+    drillDue.disabled = !due
+    drillDue.querySelector('.count')!.textContent = String(due)
+    for (const update of stats) update(now)
+    let next = Infinity
+    for (const card of Object.values(history.cards)) {
+      if (card.due > now) next = Math.min(next, card.due)
+    }
+    if (Number.isFinite(next)) timer = setTimeout(repaint, Math.min(next - now, 2_147_483_647))
+  }
+  const changed = (changes: Record<string, unknown>, area: string) => {
+    if (area === 'local' && changes[HISTORY_KEY]) {
+      void loadHistory().then((h) => {
+        history = h
+        repaint()
+      }).catch(() => {})
+    }
+  }
+  browser.storage.onChanged.addListener(changed)
+  ctx.signal.addEventListener('abort', () => {
+    clearTimeout(timer)
+    browser.storage.onChanged.removeListener(changed)
+  })
+  repaint()
 
   const load = Object.values(games)[0]
   if (load && ctx.packs.length) {
     try {
       const mod = await load()
       const root = view.querySelector<HTMLElement>('#report')!
-      if (mod.mountReport && root.isConnected) {
+      if (!ctx.signal.aborted && mod.mountReport && root?.isConnected) {
         root.replaceChildren()
         mod.mountReport(root, ctx.packs, (pack, path, mode) => ctx.open(mode, pack, path))
       }

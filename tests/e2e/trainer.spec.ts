@@ -1,4 +1,5 @@
 // T2: trainer page, Home and Drill (plan 2.3 to 2.5, milestone T2).
+import { candidates } from '../../src/trainer/lib/graph'
 import { test, expect } from './extension'
 import {
   clearSounds,
@@ -224,4 +225,32 @@ test('report card without an account: Check recent games is plainly disabled wit
   const card = (await report.boundingBox())!
   expect(table.width).toBeGreaterThan(card.width * 0.8)
   await shot(page, 'report-1280')
+})
+
+test('Drill everything due reaches a timed sideline despite saved filters, then stops', async ({ page, root }) => {
+  // Find a card no main-only drill can reach.
+  const main = candidates(pack, { mainOnly: true, dueFirst: true, includeRare: false })
+  const common = new Set(main.flatMap((line) => line.prompts.map((p) => p.key)))
+  const target = candidates(pack).flatMap((line) => line.prompts).find((p) => !common.has(p.key))!
+  expect(target).toBeTruthy()
+  await openTrainer(page, root)
+  await page.evaluate(async (target) => {
+    await (globalThis as any).chrome.storage.local.set({
+      'trainer.ui.v1': { pack: 'caro', mainOnly: true, includeRare: false, dueFirst: false },
+      'trainer.history.v1': {
+        cards: { [target.key]: { uci: target.uci, streak: 0, lapses: 1, interval: 600000, due: Date.now() + 500 } },
+        attempts: [], seen: [],
+      },
+    })
+  }, target)
+  await page.reload()
+  await expect(page.locator('#drill-due .count')).toHaveText('1')
+  await page.locator('#drill-due').click()
+  await expect(page.locator('#pack-name')).toContainText(pack.name)
+  await finishLine(page, pack)
+  await page.locator('#next-line').click()
+  await expect(page.locator('#verdict')).toHaveText('All caught up')
+  await expect(page.locator('#next-line')).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#drill-due')).toBeDisabled()
 })
