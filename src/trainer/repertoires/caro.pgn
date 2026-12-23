@@ -63,7 +63,7 @@
          6... e6 {Protect d5, which both the queen and the knight attack.}
          7. d4 {[%tag main]}
          7... Nc6 {Attack d4, which no white piece protects at the moment.})
-      4... Bd7 {Block the check and offer a trade of bishops.} {Plan: If Bxd7+, recapture with ...Qxd7, so that d5 stays protected. Play ...e6 first, then ...Nf6 and ...Be7, and castle. If Nxd5, ...Bxb5 wins a bishop.})
+      4... Bd7 {Block the check and offer a trade of bishops.} {Plan: If Bxd7+, recapture with ...Qxd7, so that d5 stays protected. Play ...e6 first, then ...Nc6, ...Nf6 and ...Be7, and castle. If Nxd5, ...Bxb5 wins a bishop.})
      (3. d4
       3... dxe4 {[%tag main] Take on e4, so that White's knight has to recapture and can be attacked.}
       4. Nxe4
@@ -82,7 +82,7 @@
         (5. Ng5
          5... e6 {Open the dark-squared bishop; the queen now also attacks the knight on g5.} {Plan: Play ...h6 to drive the knight away; Nxf7 Kxf7 gives White only one pawn for it. Then develop with ...Nf6, ...Nd7 and ...Be7, castle, and break with ...c5. If Bd3, trade bishops.})
         (5. Bd3
-         5... Qxd4 {Take the pawn: the bishop on d3 has cut the queen off from d4.} {Plan: If Nf3 hits the queen, go back with ...Qd8. Play ...e6 before ...Nd7: after Qe2, an early ...Nd7 allows Nd6 mate. Then play ...Nd7 and ...Ngf6; Black is a pawn up, White is ahead in development.})
+         5... Qxd4 {Take the pawn: the bishop on d3 has cut the queen off from d4.} {Plan: If Nf3, c3 or Be3 hits the queen, go back with ...Qd8. After Nf3 Qd8 Qe2, play ...e6, because ...Nd7 allows Nd6 mate. Then play ...Nd7 and ...Ngf6; Black is a pawn up, White is ahead in development.})
       5... Bg6 {Keep the bishop on its active diagonal toward c2.}
       6. h4
         (6. c3
@@ -184,7 +184,7 @@
               (6. h3 {[%tag trap]}
                6... Bxf3 {Take the knight that alone protected d4. White forgot that the queen is cut off from that pawn by the bishop on d3.}
                7. Qxf3
-               7... Nxd4 {Win the pawn and hit the queen on f3.} {Plan: Black is a clean pawn up. If Qf4 hits the knight, return with ...Nc6. Develop with ...e6, ...Nf6 and ...Be7 before castling. White has the bishop pair, so do not hurry to open more lines.})
+               7... Nxd4 {Win the pawn and hit the queen on f3.} {Plan: Black is a clean pawn up. If the queen hits the knight from e3, f4 or g4, return with ...Nc6. Develop with ...e6, ...Nf6 and ...Be7 before castling. White has the bishop pair, so do not hurry to open more lines.})
             6... e6 {Open the dark-squared bishop and protect d5; the idea of ...Bxf3 followed by ...Nxd4 stays.} {Plan: Play ...Bd6 and ...Nge7, then castle. If White does not support d4, ...Bxf3 followed by ...Nxd4 wins that pawn.})
            (5. c4
             5... Nf6 {Protect d5 a second time; the position now resembles the Panov lines.} {Plan: Play ...e6 and ...Be7, then castle, as in the Panov main line. If cxd5, recapture with the knight and block the isolated pawn on d4.})
@@ -399,7 +399,7 @@
         (5. Bc4
          5... Nxd5 {Win the pawn back at once; the queen protects the knight.} {Plan: Support the knight with ...e6, then play ...Be7 and ...Nc6 and castle. White's isolated d-pawn is the long-term target.})
         (5. Bb5+
-         5... Nbd7 {Block with the knight and keep the other one aimed at d5.} {Plan: Chase the bishop with ...a6 to end the pin, then play ...Nb6 and win the pawn on d5 back. Develop with ...g6 and ...Bg7 and castle.})
+         5... Nbd7 {Block with the knight and keep the other one aimed at d5.} {Plan: Chase the bishop with ...a6, and after Ba4 also with ...b5, to end the pin. Then play ...Nb6 and win the pawn on d5 back. Develop with ...g6 and ...Bg7 and castle.})
         (5. d4
          5... Nxd5 {Recapture with the knight, which blocks White's isolated pawn on d4.} {Plan: Play ...e6, ...Be7 and ...Nc6, then castle. Keep a piece on d5 in front of the isolated pawn, and trade minor pieces when you can.})
         (5. Qa4+

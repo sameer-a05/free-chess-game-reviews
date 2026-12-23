@@ -130,7 +130,7 @@
       5. Be2 {The knight on c3 already protects e4, so get ready to castle; after ...d5, e5 gains space by hitting the knight.}
       5... d6)
      (4... e6
-      5. Bd3 {Support e4 and prepare to castle; with pawns on e6 and g6, Black can no longer guard d6 or f6 with a pawn.} {Plan: The dark squares d6 and f6 are Black's problem. Play Bf4 and Qd2 and castle. Once the knight has left g8, that bishop can offer a trade on h6. A pawn on e5 would make d6 a target for a knight coming through e4.})
+      5. Bd3 {Support e4 and prepare to castle; with pawns on e6 and g6, Black can no longer guard d6 or f6 with a pawn.} {Plan: The dark squares d6 and f6 are Black's problem. If ...Nf6, push e5: after ...Nf6 e5 Nd5, Ne4 brings the knight toward d6. Otherwise play Bf4 and Qd2 and castle.})
      (4... d5
       5. e5 {Close the center so the bishop on g7 runs into a well protected pawn.} {Plan: White has space, and Black will hit the chain with ...f6 or ...c5. If ...c5, simply take it. After ...f6 exf6, use the e-file and the e5 square, because Black's e-pawn is left behind. Then play Be2 and castle.})
      (4... Qb6

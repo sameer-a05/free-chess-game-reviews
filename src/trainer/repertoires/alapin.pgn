@@ -119,7 +119,7 @@
             {Plan: After the knight moves, play Nf3 and Bd3 and castle. This is a French Advance with the c-pawns gone and an extra tempo for White.})
            (5... Nc6
             6. d5 {Push with tempo: the knight on c6 is attacked, and after ...exd5 exd5 it is attacked again.}
-            {Plan: If ...exd5, take back with exd5 and keep chasing the knight. If ...Ne5, play f4 to gain more time. Otherwise develop with Nf3 and Bd3 and castle; the d5 pawn gives White space.})
+            {Plan: If ...Ne5 at once, play f4 to gain time. After ...exd5 exd5 Ne5, push d6 instead to shut in Black's pieces. Otherwise develop with Nf3 and Bd3 and castle; the d5 pawn gives White space.})
            (5... d6)
          6. Bd3 {Protect e4 against the pin and get ready to castle.}
          {Plan: Castle short, then Nge2 or Nf3. Meet ...d5 with e5 to gain space; if Black takes on c3, the b-pawn recaptures.})
@@ -187,7 +187,7 @@
          {Plan: Play Bd3, castle, and keep d4 protected. If Black takes on c3, the b-pawn recaptures and the dark-squared bishop gets the a3-f8 diagonal.})
         (6... Qb6
          7. Nc3 {Develop; the knight can jump to a4 to hit the queen and defends the queenside.}
-         {Plan: Play Be2, castle, and keep d4 protected; after ...Bd7 the move Bd3 would leave that pawn hanging. Na4 can hit the queen on b6 later.})
+         {Plan: Play a3 next, so that ...Nf5 can be met by Na4 and then b4. Then develop with Be2 and castle; after ...Bd7 the move Bd3 would leave the d4 pawn hanging.})
         (6... Bd7
          7. Nc3 {Develop and keep d4 protected.}
          {Plan: Play Be2 and castle. Black's light-squared bishop has little scope behind the e6 pawn.})
@@ -305,7 +305,7 @@
          6. d5 {Push the knight away; the bishop on d7 blocks its way back.}
          {Plan: After the knight moves, play Nf3, Be2 and castle. White keeps a space advantage with the pawn on d5.})
       6. d5 {Gain space with tempo and push the knight to the edge or back.}
-      {Plan: The knight on c6 has to move. Then play Nf3, Be2 and castle. The pawn on d5 cramps Black, and Be3 with Qd2 is a natural way to finish development.})
+      {Plan: If ...Ne5, play f4; after ...Ne5 f4 Nd7, Qd4 hits the rook on h8. If ...Nb8, play Nf3, Be2 and castle. The pawn on d5 cramps Black.})
      (4... g6
       5. Nc3 {Develop and control d5.}
       5... Bg7
@@ -356,7 +356,7 @@
       12. Nxe5 {Swap the knight that wanted to settle on e5.}
       12... dxe5
       13. Bc5 {Settle the bishop on the weakened dark squares, eyeing e7 and controlling d6.}
-      {Plan: White has a protected pawn on d5. If ...Nd7 attacks the bishop, go back with Be3 and then play b4. Otherwise play b4 at once and bring a rook to c1.})
+      {Plan: White has a protected pawn on d5. If ...Nd7 attacks the bishop, go back with Be3 and then play b4. Otherwise play b4 at once. Next, a4 opens the queenside.})
      (11... Nb4 {[%tag trap]}
       12. a3 {Trap the knight: it cannot go back to a6 because Black's own pawn stands there.}
       {Plan: The knight on b4 is lost. Take it, then finish development and keep the center.})
@@ -383,13 +383,13 @@
          6. Qb3 {Hit b7 and the knight on d5 at once; the bishop on g4 no longer guards b7.}
          {Plan: After ...Nb6, push a4 and a5 to chase the knight again, then develop with Be2 and castle. Keep the d4-e5 center.})
       6. Bc4 {Hit the knight on d5 and develop.}
-      {Plan: If the knight goes to b6, play Bb5 to pin the c6 knight, then castle. If Black takes on d4, cxd4 reaches the main line.})
+      {Plan: If the knight goes to b6, play Bb5 to pin the c6 knight, then castle. If ...cxd4 at once, Bxd5 wins the knight.})
      (4... e6
       5. Nf3 {Develop and protect d4 and e5.}
       5... cxd4
         (5... Nc6
          6. c4 {Kick the knight from d5 before Black can support it.}
-         {Plan: If ...Nb6 or ...Nde7, push d5 to take more space. If ...Ndb4, play dxc5 and then Nc3. White's pawns take away Black's best squares.})
+         {Plan: If ...Nb6, ...Nc7 or ...Nde7, push d5 to take more space. After ...Ndb4 dxc5 Bxc5, a3 wins a piece. After ...Ndb4 dxc5 a5, play Nc3.})
         (5... d6
          6. c4 {Push the knight away from its central post.}
          {Plan: After the knight moves, play Nc3 and Bd3 and castle. If Black takes on e5, recapture with the d-pawn or knight and keep the space.})
@@ -654,8 +654,8 @@
       7. O-O {Castle and keep options for h3 and c4.}
       {Plan: Play h3 and Be3, then c4 or Nbd2. White develops easily and can open the center later.})
      (6... O-O-O
-      7. Be3 {Protect d4 and develop the last minor piece.}
-      {Plan: Castle and play Nbd2. Black's king on c8 is a target: b4 and b5 can open the b- and c-files toward it.})
+      7. Be3 {Protect d4 and develop the bishop.}
+      {Plan: If ...e5, play c4 before castling to hit the queen, then push d5. Otherwise castle and bring out the knight from b1. Black's king on c8 is a target: b4 and b5 can open the b- and c-files toward it.})
      (6... Rd8
       7. O-O {Castle; d4 is protected enough for now.}
       {Plan: Play Be3 and Nbd2, then c4 to chase the queen. Black has moved the rook before castling.})
@@ -698,7 +698,7 @@
    7... Bh5
    8. O-O {Castle and keep the position flexible.}
    8... Nc6
-   9. Be3 {Protect d4 and develop the last minor piece.}
+   9. Be3 {Protect d4 and develop the bishop.}
    9... cxd4
    10. cxd4 {Recapture and take on an isolated d-pawn in return for active pieces.}
    10... Be7
