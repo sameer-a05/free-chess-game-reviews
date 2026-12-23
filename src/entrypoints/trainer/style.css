@@ -333,6 +333,11 @@ button.primary:disabled {
   line-height: 1.36;
   margin-top: 4px;
 }
+#save-error {
+  color: #ffb197;
+  font-size: 14px;
+  padding: 4px 16px;
+}
 #prompt {
   padding: 2px 18px 0 94px;
   min-height: 22px;

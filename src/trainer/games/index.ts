@@ -3,7 +3,7 @@
 import { checkMove } from '../play'
 import type { Color, Pack } from '../types'
 import { line, numbered, reportFor, type Coverage, type Frequency, type Report } from './report'
-import { NoAccountError, accounts, loadSnapshot, refresh, setLichess, type Snapshot } from './store'
+import { NoAccountError, STORAGE, loadReport, refresh, setLichess, type Snapshot } from './store'
 import { extend, suggest, type Check } from './suggest'
 import './report.css'
 
@@ -112,8 +112,7 @@ export function mountReport(root: HTMLElement, packs: Pack[], open: Open, check:
     render()
     try {
       const result = await refresh(state.packs)
-      state.snapshot = result.snapshot
-      state.report = result.report
+      await readLocal()
       const due = result.report.due.length
       state.status =
         `Checked ${games(result.snapshot.games.length)}.` +
@@ -130,9 +129,8 @@ export function mountReport(root: HTMLElement, packs: Pack[], open: Open, check:
   async function onLichess(form: HTMLFormElement) {
     const input = form.querySelector('input')!
     try {
-      state.snapshot = await setLichess(input.value)
-      recompute()
-      state.account = await accounts(state.snapshot)
+      await setLichess(input.value)
+      await readLocal()
       state.status = state.account.lichess ? 'Lichess username saved.' : 'Lichess username removed.'
     } catch (e) {
       state.status = e instanceof Error ? e.message : 'Could not save the Lichess username.'
@@ -286,15 +284,33 @@ export function mountReport(root: HTMLElement, packs: Pack[], open: Open, check:
     )
   }
 
-  render()
-  void (async () => {
+  async function readLocal() {
+    const { snapshot, account } = await loadReport()
+    state.snapshot = snapshot
+    state.account = account
+    recompute()
+  }
+
+  async function reload() {
     try {
-      state.snapshot = await loadSnapshot()
-      state.account = await accounts(state.snapshot)
-      recompute()
+      await readLocal()
     } catch {
       state.status = 'Could not read the saved report.'
     }
     render()
-  })()
+  }
+
+  // A second tab or the popup may change the active accounts while Home is open.
+  const changed = (changes: Record<string, { newValue?: unknown; oldValue?: unknown }>, area: string) => {
+    if (area !== 'local' || !alive()) return
+    const report = changes[STORAGE]
+    if (changes.username || (report?.newValue as Snapshot | undefined)?.lichess !== (report?.oldValue as Snapshot | undefined)?.lichess) {
+      state.status = ''
+      void reload()
+    }
+  }
+  browser.storage.onChanged.addListener(changed)
+  stop.signal.addEventListener('abort', () => browser.storage.onChanged.removeListener(changed))
+  render()
+  void reload()
 }

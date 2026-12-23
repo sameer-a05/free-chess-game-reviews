@@ -47,6 +47,11 @@ export function playReply(fen: string, level: number, signal: AbortSignal): Prom
   })
 }
 
+/** Keep centipawn precision until after the half-pawn decision. */
+export function lossInPawns(mover: Color, before: number, after: number) {
+  return Math.max(0, mover === 'w' ? before - after : after - before) / 100
+}
+
 /** How much worse a move is than the engine's best, in pawns for the mover, and the best move in SAN. */
 export function checkMove(fen: string, uci: string, signal: AbortSignal): Promise<{ loss: number; best: string }> {
   return guard(signal, () => new Engine(1), async (engine) => {
@@ -67,8 +72,7 @@ export function checkMove(fen: string, uci: string, signal: AbortSignal): Promis
       after = cpForMath(normalize(await engine.analyze(next, CHECK_DEPTH - 1), next))
     }
     signal.throwIfAborted()
-    const sign = mover === 'w' ? 1 : -1
-    return { loss: Math.max(0, Math.round((sign * (before - after)) / 10) / 10), best }
+    return { loss: lossInPawns(mover, before, after), best }
   })
 }
 

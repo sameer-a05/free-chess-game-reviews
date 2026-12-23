@@ -205,6 +205,53 @@ describe('refresh', () => {
     expect(after.games.every((g) => g.id.startsWith('chesscom:'))).toBe(true)
   })
 
+  it('never attributes another account’s games to the current player before refresh', async () => {
+    const { data } = memoryStorage()
+    data.username = OWNER
+    serve()
+    await setLichess(OWNER)
+    const { snapshot } = await refresh(packs)
+    expect((await setLichess(OWNER.toUpperCase())).games).toEqual(snapshot.games)
+    const changed = await setLichess('new_user')
+    expect(changed.games).toEqual(snapshot.games.filter((g) => g.id.startsWith('chesscom:')))
+    expect(changed.accounts).toEqual({ chesscom: OWNER })
+    expect(data[STORAGE]).toEqual(changed)
+    data.username = 'another_player'
+    const visible = await loadSnapshot()
+    expect(visible.games).toEqual([])
+    expect(visible.updated).toBeUndefined()
+    expect(visible.accounts?.chesscom).toBeUndefined()
+  })
+
+  it.each(['chesscom', 'lichess'])('ignores a delayed refresh after a %s account switch', async (site) => {
+    const { data } = memoryStorage()
+    if (site === 'chesscom') data.username = OWNER
+    else await setLichess(OWNER)
+    serve()
+    const served = fetchMock.getMockImplementation()!
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    fetchMock.mockImplementation(async (input, init) => {
+      await gate
+      return served(input, init)
+    })
+    const pending = refresh(packs)
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    if (site === 'chesscom') data.username = 'new_user'
+    else await setLichess('new_user')
+    const latest = {
+      ...(site === 'lichess' && { lichess: 'new_user' }),
+      accounts: { [site]: 'new_user' },
+      games: [{ id: site + ':new', color: 'w', moves: ['e2e4'] }],
+      updated: Date.now() + 1,
+    }
+    data[STORAGE] = latest
+    release()
+    expect((await pending).snapshot).toEqual(latest)
+    expect(data[STORAGE]).toEqual(latest)
+    expect((await loadHistory()).seen).toEqual([])
+  })
+
   it('rejects an invalid Lichess name without a request', async () => {
     memoryStorage()
     await expect(setLichess('bad name!')).rejects.toThrow('valid Lichess username')

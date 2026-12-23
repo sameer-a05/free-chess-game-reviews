@@ -237,3 +237,45 @@ it('bounds stored cards, dropping not-due and least recently reviewed cards firs
   expect(after.cards[ROOT]?.streak).toBe(1)
   expect(after.cards['pos 0 w -']).toBeUndefined()
 })
+
+it('keeps different personal answers at a shared position without duplicating identical ones', async () => {
+  memoryStorage()
+  vi.stubGlobal('navigator', {})
+  vi.useFakeTimers().setSystemTime(1000)
+  const first = fixture(), second = fixture()
+  add(first, 'e4')
+  add(second, 'd4')
+  const packs = [first, second, structuredClone(first)]
+  const saved = await record(ROOT, 'e2e4', true)
+  expect(isNew(saved, ROOT, 'd2d4')).toBe(true)
+  await record(ROOT, 'd2d4', false)
+  const mixed = await loadHistory()
+  expect(progress(first, mixed)).toMatchObject({ learned: 1, accuracy: 100 })
+  expect(progress(second, mixed)).toMatchObject({ learned: 0, accuracy: 0 })
+  expect(isNew(mixed, ROOT, 'd2d4')).toBe(false)
+  vi.advanceTimersByTime(day)
+  expect(totalDue(packs, mixed)).toBe(2)
+  expect(pickDue(packs, mixed)?.pack).toBe(second)
+  await record(ROOT, 'd2d4', true)
+  await dueToday([{ key: ROOT, uci: 'd2d4', id: 'new-game' }])
+  expect(totalDue(packs, await loadHistory())).toBe(2)
+  const next = await record(ROOT, 'e2e4', true)
+  expect(next.cards[ROOT]?.interval).toBe(6 * day)
+  expect(pickDue(packs, next)?.pack).toBe(second)
+  expect(totalDue(packs, next)).toBe(1)
+})
+
+it('isolates malformed entries and still persists answers alongside valid progress', async () => {
+  const { data } = memoryStorage()
+  vi.stubGlobal('navigator', {})
+  const card = schedule(undefined, move, true, 123)
+  data['trainer.history.v1'] = {
+    cards: { [ROOT]: card, invalid: null, broken: { uci: move } },
+    attempts: [null], seen: [null, 'game'],
+  }
+  expect(await loadHistory()).toEqual({ cards: { [ROOT]: card }, attempts: [], seen: ['game'] })
+  data['trainer.history.v1'] = { cards: [] }
+  await record(ROOT, move, true)
+  const reloaded = JSON.parse(JSON.stringify(await loadHistory()))
+  expect(reloaded.cards[ROOT].streak).toBe(1)
+})

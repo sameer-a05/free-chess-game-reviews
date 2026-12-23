@@ -1,6 +1,6 @@
 // Drill (plan 2.4): the trainer plays the opponent's replies, weighted by how often club
 // players choose them, due positions first; the owner finds his repertoire moves.
-import { loadHistory, pickLine, record, totalDue } from '../lib'
+import { loadHistory, pickDue, pickLine, record } from '../lib'
 import { playMoveSound, playSound } from '../../ui/sound'
 import { icon } from '../../ui/icons'
 import type { History, Line, Pack } from '../types'
@@ -11,7 +11,7 @@ import type { Settings } from './settings'
 
 export interface DrillContext {
   packs: Pack[]
-  /** Restrict to one pack (deep link or a pack card). */
+  /** Initial selection from a deep link or a pack card. */
   pack?: Pack
   /** Start the first line through this path (deep link). */
   path: string[]
@@ -50,7 +50,12 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
   const select = $<HTMLSelectElement>('#opt-pack')
   select.value = ctx.pack?.id ?? ctx.settings.pack
   if (select.value !== (ctx.pack?.id ?? ctx.settings.pack)) select.value = ''
-  if (ctx.pack) select.disabled = true
+  // The global due count includes every active line. Do not let a saved filter
+  // turn this session into an endless sequence of unrelated new positions.
+  if (ctx.due) {
+    select.value = ''
+    $('#options').style.display = 'none'
+  }
 
   let history: History = { cards: {}, attempts: [], seen: [] }
   let saving: Promise<unknown> = Promise.resolve()
@@ -62,10 +67,10 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
   let timer: ReturnType<typeof setTimeout> | undefined
   let destroyed = false
   let prefix = ctx.path
+  let prefixPack = ctx.pack
   let orientation = black
 
   const scope = () => {
-    if (ctx.pack) return [ctx.pack]
     const id = select.value
     return id ? ctx.packs.filter((p) => p.id === id) : ctx.packs
   }
@@ -73,7 +78,7 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
     dueFirst: $<HTMLInputElement>('#opt-due').checked,
     mainOnly: $<HTMLInputElement>('#opt-main').checked,
     includeRare: $<HTMLInputElement>('#opt-rare').checked,
-    pack: ctx.pack ? ctx.settings.pack : select.value,
+    pack: select.value,
     level: ctx.settings.level,
   })
   $('#options').onchange = () => {
@@ -85,6 +90,7 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
       else $<HTMLInputElement>('#opt-main').checked = false
     }
     ctx.saveSettings(settings())
+    ui.prompt('Drill options will apply to the next line.')
   }
   $('#options').onsubmit = (e) => e.preventDefault()
 
@@ -95,7 +101,7 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
       .then((h) => {
         history = h
       })
-      .catch(() => ui.prompt('Could not save this answer.'))
+      .catch(() => ui.saveError())
   }
 
   const played = () => steps.slice(0, at).map((s) => s.ply)
@@ -118,15 +124,16 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
     if (destroyed) return
     const packs = scope()
     let next: Line | undefined
-    if (prefix.length && ctx.pack) {
-      const options = linesThrough(ctx.pack, prefix)
+    if (prefix.length && prefixPack) {
+      const options = linesThrough(prefixPack, prefix)
       const path = options[Math.floor(Math.random() * options.length)]
-      if (path) next = { pack: ctx.pack, path }
-    } else if (ctx.due && !totalDue(packs, history)) {
-      return caughtUp()
+      if (path) next = { pack: prefixPack, path }
+    } else if (ctx.due) {
+      next = pickDue(ctx.packs, history)
+      if (!next) return caughtUp()
     } else {
       const s = settings()
-      const options = { dueFirst: ctx.due || s.dueFirst, mainOnly: s.mainOnly, includeRare: s.includeRare }
+      const options = { dueFirst: s.dueFirst, mainOnly: s.mainOnly, includeRare: s.includeRare }
       for (let tries = 0; tries < 4; tries++) {
         next = pickLine(packs, history, options)
         if (!next || !line || next.path.join() !== line.path.join() || next.pack !== line.pack) break
@@ -149,7 +156,7 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
     $<HTMLButtonElement>('#skip').disabled = true
     renderTree($('.tree'), next.pack, next.path, (path) => {
       prefix = path
-      ctx.pack = next.pack
+      prefixPack = next.pack
       void nextLine()
     })
     ui.coach('New line', skip ? 'Starting from the position in your link.' : 'Find your repertoire moves.', 'info')
@@ -230,7 +237,7 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
     if (!card.recorded) save(step.key, step.edge.uci, false)
     board.hint(step.edge.uci.slice(0, 2))
     if (card.hints === 1) {
-      ui.coach('Hint', 'Move the highlighted piece.', 'info')
+      ui.coach('Hint', `Move the piece on ${step.edge.uci.slice(0, 2)}.`, 'info')
     } else {
       ui.coach(`Play ${numberOf(step.ply)} ${step.ply.san}`, step.edge.idea ?? '', 'info')
       $<HTMLButtonElement>('#hint').disabled = true
@@ -263,6 +270,8 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
   function caughtUp() {
     line = undefined
     ui.setState('done')
+    $('#play-out').hidden = true
+    $('.tree').replaceChildren()
     ui.coach('All caught up', 'Nothing is due right now. Drill a repertoire to learn new positions.', 'ok')
     ui.prompt('')
     $<HTMLButtonElement>('#hint').disabled = true

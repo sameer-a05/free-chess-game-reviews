@@ -42,11 +42,14 @@ test('Learn walks a line with ideas and a green arrow, then the owner plays it b
   const end = await fenOf(page)
   await expect(page.locator('#comment')).toHaveText(pack.nodes[key(end)]!.plan!)
   await expect(page.locator('#recall')).toHaveClass(/primary/)
+  await expect(page.locator('#move-input')).toBeDisabled()
+  await expect(page.locator('#move-form button')).toBeDisabled()
   await shot(page, 'learn-1280')
 
   // Arrow keys step back and forth, Home goes to the start.
   await page.keyboard.press('ArrowLeft')
   await expect(session(page)).not.toHaveAttribute('data-fen', end)
+  await expect(page.locator('#move-input')).toBeEnabled()
   await page.keyboard.press('End')
   await expect(session(page)).toHaveAttribute('data-fen', end)
   await page.keyboard.press('Home')
@@ -83,6 +86,9 @@ test('Learn: the arrowed move can be played on the board, and a recall mistake i
   await expect(page.locator('#board square.hint')).toHaveCount(1)
   await play(page, expected(pack, start).uci, black)
   await ownerTurn(page, start)
+  await expect(page.locator('#prompt')).toContainText(black ? 'White played' : 'Black played')
+  const reply = await page.locator('.moves button').last().getAttribute('data-san')
+  await expect(page.locator('#prompt')).toContainText(reply!)
   await expect(page.locator('.moves button.miss')).toHaveCount(1)
 })
 

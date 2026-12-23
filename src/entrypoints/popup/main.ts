@@ -40,7 +40,7 @@ ${pasteForm}
     <form id="aiSettings"  autocomplete="off">
       <label for="apiKey">OpenAI API key (optional)</label>
       <p id="keyNotice">Chrome stores your personal key unencrypted on this device.
-        Clicking “Explain this move” sends only the position (FEN), played move, best move and engine line to OpenAI.
+        The local Explain button works offline. Clicking “Explain with OpenAI” sends only the position (FEN), played move, best move and engine line to OpenAI.
         OpenAI’s data policy and API charges apply.</p>
       <input id="apiKey" type="password" spellcheck="false" autocomplete="off"
         placeholder="Paste your API key" aria-describedby="keyNotice">

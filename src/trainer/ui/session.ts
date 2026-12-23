@@ -71,6 +71,7 @@ export function sessionLayout(mode: keyof typeof MODE_LABEL, actions: string, dr
         </div>
       </section>
       <p id="prompt" aria-live="polite"></p>
+      <p id="save-error" role="alert" hidden></p>
       <form id="move-form" class="move-form" autocomplete="off">
         <label for="move-input">Type a move</label>
         <input id="move-input" type="text" spellcheck="false" autocapitalize="off" placeholder="e.g. Nf3 or g1f3" aria-describedby="move-error">
@@ -140,6 +141,13 @@ export function mountSession(view: HTMLElement, mode: keyof typeof MODE_LABEL, a
     },
     prompt(text: string) {
       $('#prompt').textContent = text
+    },
+    saveError() {
+      // An opponent reply changes the regular prompt immediately. A failed
+      // write must stay visible even as the user continues the line.
+      const alert = $('#save-error')
+      alert.hidden = false
+      alert.textContent = 'Some answers could not be saved. Check Chrome storage before continuing.'
     },
     heading(pack: Pack, plies: Ply[]) {
       $('#pack-name').textContent = sideName(pack) + ' · ' + pack.name

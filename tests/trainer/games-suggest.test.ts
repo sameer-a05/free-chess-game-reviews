@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { lossInPawns } from '../../src/trainer/play'
 import { loadPacks } from '../../src/trainer/lib'
 import { memoryStorage } from './logic-fixture'
 import { parsePgn } from '../../src/lib/pgn'
@@ -18,6 +19,14 @@ const french = reportFor(
 ).gaps[0]!
 
 describe('Add a line', () => {
+  it.each(['w', 'b'] as const)('enforces the half-pawn cutoff before rounding for %s', async (color) => {
+    const before = color === 'w' ? 30 : -30
+    const checkAt = (after: number): Check => async () => ({ loss: lossInPawns(color, before, after), best: 'Nc3' })
+    const signal = new AbortController().signal
+    expect((await suggest(french, checkAt(color === 'w' ? -20 : 20), signal)).source).toBe('games')
+    expect((await suggest(french, checkAt(color === 'w' ? -21 : 21), signal)).source).toBe('engine')
+  })
+
   it('keeps the owner’s usual move when Stockfish rates it within half a pawn', async () => {
     const check = vi.fn<Check>(async () => ({ loss: 0.2, best: 'd4' }))
     const pick = await suggest(french, check, new AbortController().signal)

@@ -71,12 +71,14 @@ export async function startTrainer(app: HTMLElement) {
     const link = parseLink(location.search, packs)
     if (!link || 'error' in link || !packs.length) {
       if (link && location.search) history.replaceState(null, '', location.pathname)
+      const homeSession = new AbortController()
+      teardown = () => homeSession.abort()
       void mountHome(view, {
+        signal: homeSession.signal,
         packs,
         fixture,
         notice: notice ?? (link && 'error' in link ? link.error : undefined),
         open,
-        stale: () => token !== routes,
       }).then(() => token === routes && arrive('Repertoires'))
       return
     }

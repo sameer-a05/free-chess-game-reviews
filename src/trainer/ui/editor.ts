@@ -32,6 +32,7 @@ export function mountEditor(view: HTMLElement, ctx: EditContext) {
   let path = ctx.path
   let steps: Step[] = []
   let check: AbortController | undefined
+  let destroyed = false
   const ui = mountSession(view, 'edit', actions, '', pack.color === 'b', (uci) => void onMove(uci))
   const { $, board } = ui
   $('.actions').insertAdjacentHTML(
@@ -54,6 +55,7 @@ export function mountEditor(view: HTMLElement, ctx: EditContext) {
   }
 
   function go(next: string[], keepWarning = false) {
+    if (destroyed) return
     check?.abort()
     const walked = walk(pack, next, true)
     if (!walked) return
@@ -145,12 +147,21 @@ export function mountEditor(view: HTMLElement, ctx: EditContext) {
   }
 
   async function apply(change: () => Promise<Pack>, done: string, next = path) {
+    const origin = path
+    check?.abort()
+    warning.hidden = true
     try {
       changed(await change())
-      go(next, true)
+      if (destroyed || origin !== path) return false
+      go(next)
       ui.prompt(done)
+      return true
     } catch (e) {
+      if (destroyed || origin !== path) return false
+      // Chessground has already moved the piece. Restore the last saved position.
+      render()
       ui.coach('Could not change that', e instanceof Error ? e.message : 'Please try again.', 'miss')
+      return false
     }
   }
 
@@ -162,8 +173,8 @@ export function mountEditor(view: HTMLElement, ctx: EditContext) {
     const mine = owner()
     const before = [...path]
     const replaced = mine && Boolean(node()?.moves.some((e) => !e.inactive && !e.disabled))
-    await apply(() => edit(pack, before, uci), mine ? 'This is now your move here.' : 'Reply added. The trainer will play it in your drills.', [...before, uci])
-    if (!mine) return
+    const saved = await apply(() => edit(pack, before, uci), mine ? 'This is now your move here.' : 'Reply added. The trainer will play it in your drills.', [...before, uci])
+    if (!mine || !saved) return
     // Engine check: warn, never block.
     check?.abort()
     const controller = (check = new AbortController())
@@ -175,7 +186,7 @@ export function mountEditor(view: HTMLElement, ctx: EditContext) {
       if (controller.signal.aborted) return
       if (result.loss > WARN_PAWNS) {
         warning.className = 'warn'
-        warning.textContent = `Stockfish rates this move ${result.loss.toFixed(1)} pawns worse than ${result.best}. It is saved anyway.${replaced ? ' Your old move is kept as a stored alternative.' : ''}`
+        warning.textContent = `Stockfish rates this move ${result.loss.toFixed(2)} pawns worse than ${result.best}. It is saved anyway.${replaced ? ' Your old move is kept as a stored alternative.' : ''}`
       } else {
         warning.className = 'fine'
         warning.textContent = `Stockfish agrees: within ${WARN_PAWNS} pawns of its best move.`
@@ -311,6 +322,7 @@ export function mountEditor(view: HTMLElement, ctx: EditContext) {
   go(path)
 
   return () => {
+    destroyed = true
     check?.abort()
     removeKeys()
     document.querySelector('dialog.editor-dialog')?.remove()

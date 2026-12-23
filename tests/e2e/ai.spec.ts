@@ -25,6 +25,8 @@ test('explanations require an explicit key, host grant and click, and render unt
   await expect(review.locator('#explain')).toBeHidden()
   // Simulate the browser grant UI. Never call a real provider or use a real key.
   await page.locator('#settings summary').click()
+  await expect(page.locator('#keyNotice')).toContainText('Explain with OpenAI')
+  await expect(page.locator('#keyNotice')).toContainText('works offline')
   await page.locator('#apiKey').fill('testing-only')
   await page.evaluate(() => {
     Object.assign((globalThis as unknown as { chrome: { permissions: object } }).chrome.permissions, {
