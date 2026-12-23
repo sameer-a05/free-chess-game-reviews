@@ -132,11 +132,19 @@ test('coach messages and results are announced through live regions', async ({ p
   await expect(live.locator('#comment')).toContainText('Your move here is')
   // Labels on the tree and on icon-only controls.
   await page.locator('#drawer summary').click()
-  for (const button of await page.locator('.tree button').all()) expect(await button.getAttribute('aria-label')).toBeTruthy()
-  for (const button of await page.locator('button:visible').all()) {
-    const name = ((await button.getAttribute('aria-label')) ?? (await button.innerText())).trim()
-    expect(name, await button.evaluate((b) => b.outerHTML.slice(0, 80))).not.toBe('')
-  }
+  // Large packs render thousands of controls. Read each set in one browser
+  // round trip instead of rebuilding every nth locator for every attribute.
+  const tree = page.locator('.tree button')
+  await expect(tree.first()).toBeVisible()
+  const unlabeledTree = await tree.evaluateAll((buttons) =>
+    buttons.filter((b) => !b.getAttribute('aria-label')?.trim()).map((b) => b.outerHTML.slice(0, 120)),
+  )
+  expect(unlabeledTree).toEqual([])
+  const unnamed = await page.locator('button:visible').evaluateAll((buttons) =>
+    buttons.filter((b) => !(b.getAttribute('aria-label') ?? (b as HTMLElement).innerText).trim())
+      .map((b) => b.outerHTML.slice(0, 120)),
+  )
+  expect(unnamed).toEqual([])
 })
 
 test('editor dialogs keep focus inside and give it back on close', async ({ page, root }) => {
