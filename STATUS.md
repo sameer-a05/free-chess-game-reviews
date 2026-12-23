@@ -17,11 +17,11 @@ New in 1.4.0: move sounds, and the **Opening Trainer** with five repertoires. No
 | Repertoire | Texts | Moves written | Illegal | Unsound | Texts rewritten | Now |
 |---|---:|---:|---:|---:|---:|---:|
 | Vienna Game | 691 | 1,290 | 2 | 46 | 39 | 0 |
-| King's Indian | 553 | 1,195 | 0 | 30 | 37 | 0 |
+| King's Indian | 553 | 1,195 | 0 | 30 | 38 | 0 |
 | Caro-Kann | 539 | 929 | 0 | 17 | 18 | 0 |
 | Fantasy | 392 | 667 | 0 | 20 | 20 | 0 |
 | Alapin | 414 | 449 | 0 | 16 | 16 | 0 |
-| **All** | **2,589** | **4,530** | **2** | **129** | **130** | **0** |
+| **All** | **2,589** | **4,530** | **2** | **129** | **131** | **0** |
 
 The counts are from the first full run. Some findings were real mistakes, such as advice that dropped a piece. Others were loose wording, where a reader could play a good move at the wrong moment. All were fixed in the text and none was excused. The checker was then made stricter, and two chess reviewers read every changed text. They found further errors that a move checker can't see, and those are fixed too. None of your repertoire moves changed.
 
