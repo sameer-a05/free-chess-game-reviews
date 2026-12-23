@@ -336,7 +336,7 @@
      (4... f6
       5. f4 {Keep the pawn on e5. Taking on f6 would help Black develop with ...Nxf6.}
       5... fxe5
-      6. Qh5+ {Use the open diagonal to the king: ...g6 loses the rook on h8 after Qxe5+.} {Plan: Black's best is ...Kd7, where the king shuts in the bishop on c8. Take on e5 with the f-pawn, then play Nc3 and Nf3 and use the open f-file. If ...g6 comes only after ...Kd7 and fxe5, retreat with Qf3.})
+      6. Qh5+ {Use the open diagonal to the king: ...g6 loses the rook on h8 after Qxe5+.} {Plan: Black's best is ...Kd7, where the king shuts in the bishop on c8. Take on e5 with the f-pawn, then play Nc3 and Nf3 and use the open f-file. After ...Kd7 fxe5 g6, retreat with Qf3.})
      (4... d4
       5. f4 {Protect the extra pawn. Black pushed past instead of winning it back, so your pawns on e5, e4 and f4 control the center.} {Plan: You are a pawn up with strong pawns on e5 and f4. Play Nf3 to attack d4, then Bd3 and castle, and prepare f5. Answer ...Bb4+ calmly with Bd2 or c3; Black mainly wants ...c5 to support d4.})
    5. Nc3 {Protect e4, press on d5 and be ready to meet ...Qb6 with Na4.}
@@ -478,7 +478,7 @@
       11... Qd8
       12. Qxd8+ {Trade queens and pull the king to d8, in reach of a knight fork.}
       12... Kxd8
-      13. Nf7+ {Fork the king on d8 and the rook on h8.} {Plan: The king has to move, and Nxh8 wins the rook. Even if the knight gets trapped in the corner, White has won a rook for it. Then develop with Nd2 and bring the king to safety.})
+      13. Nf7+ {Fork the king on d8 and the rook on h8.} {Plan: The king has to move, and Nxh8 wins the rook. Even if the knight gets trapped in the corner, White has won a rook for it. After ...Ke8 Nxh8, develop with Nd2 and bring the king to safety.})
      (6... f6
       7. Nxd4 {Take the pawn back; ...f6 has weakened the light squares around Black's king.} {Plan: Material is level and White is ahead in development. The bishop on c4 stops Black from castling short, and Qh5+ is possible. Castle and play Nc3.})
    7. O-O {Castle and leave e4 alone: ...Nxe4 is met by Ne5, when rook, bishop and knight all hit f7.}

@@ -305,7 +305,7 @@
          6. d5 {Push the knight away; the bishop on d7 blocks its way back.}
          {Plan: After the knight moves, play Nf3, Be2 and castle. White keeps a space advantage with the pawn on d5.})
       6. d5 {Gain space with tempo and push the knight to the edge or back.}
-      {Plan: Play Nf3, Be2 and castle. The pawn on d5 cramps Black. After ...Nf6 and ...Bg7, use Be3, Qd2 and Bh6 to trade Black's best bishop.})
+      {Plan: The knight on c6 has to move. Then play Nf3, Be2 and castle. The pawn on d5 cramps Black, and Be3 with Qd2 is a natural way to finish development.})
      (4... g6
       5. Nc3 {Develop and control d5.}
       5... Bg7
@@ -316,7 +316,7 @@
          {Plan: Castle, play h3 and Be3, and keep the d4-e4 center. If Black plays ...Nf6 and ...O-O the game reaches the main line.})
         (6... e6
          7. Qa4+ {Check on the diagonal: Black's last move left d6 and b7 short of defenders.}
-         {Plan: After the check is blocked, look at Qb4 hitting d6 and b7, or simply develop with Bd3 and castle. Black's dark squares around d6 are weak.})
+         {Plan: If ...Nc6, d5 wins material, because the knight is pinned. If ...Bd7, step aside with Qa3 and keep an eye on d6. Then develop with Bd3 and castle.})
         (6... Bg4
          7. Be3 {Protect d4 so the pin on f3 cannot win the pawn.}
          {Plan: Play Be2, castle and Qd2. If Black takes on f3, recapture with the g-pawn or bishop and use the two bishops.})
@@ -683,7 +683,7 @@
       {Plan: Castle, play Be3 and c4 or dxc5. White's center gives the easier game.})
      (5... c4
       6. Na3 {Head for c4 or b5: the c4 pawn is loose and the queen on d5 is exposed.}
-      {Plan: If ...b5, play b3 to break up Black's pawns. Otherwise win the c4 pawn with Bxc4 and castle; a queen check on e4 is met by Be2.})
+      {Plan: If ...b5, play b3 to break up Black's pawns. Otherwise win the c4 pawn with Bxc4 and castle. After Bxc4 Qe4+, block with Be3.})
    6. cxd4 {Recapture and keep the d4 pawn.}
    {Plan: Play Nc3 with tempo on the queen, then Be2 and castle. Black's kingside fianchetto takes time, so develop quickly.})
 5. Nf3 {Develop toward the center; the knight also defends d4.}

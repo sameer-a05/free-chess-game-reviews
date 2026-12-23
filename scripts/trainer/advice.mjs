@@ -235,7 +235,7 @@ export function* readText({ text, color, before, after, own, path, sans = [] }) 
       if (play(next, m.san) && (!forcing || !free(base, m))) return { on: next, kind: 'reply', reply: reply.san }
     }
     // In check the opponent cannot pass, so the best reply is played.
-    for (const key of follows || !started ? [line, base] : [base]) {
+    for (const key of [follows && line, !started && base]) {
       if (!key || turnOf(key) === color || !boardOf(key).isCheck() || boardOf(key).isGameOver()) continue
       const r = yield { key }
       const hit = exact(moveOn(key, r.best), m, 'reply')

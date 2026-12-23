@@ -269,7 +269,7 @@
      (5. Bg5
       5... Qb6 {Step out of the bishop's attack and hit b2, which the bishop no longer protects.} {Plan: Play ...c5 and ...Nc6 to attack d4 while White also has to look after b2. You can ask the bishop on g5 where it is going with ...h6.})
      (5. a3
-      5... c5 {The move a3 does nothing for d4, so hit that pawn right away.} {Plan: Play ...Nc6 and ...Qb6, and trade on d4 when it opens the c-file. If dxc5, develop with ...Nc6, and after b4 strike back with ...a5.})
+      5... c5 {The move a3 does nothing for d4, so hit that pawn right away.} {Plan: Play ...Nc6 and ...Qb6, and trade on d4 when it opens the c-file. If dxc5, recapture with ...Bxc5; after dxc5 Bxc5 b4 the bishop drops back with ...Bb6.})
    5... c5 {Strike at the base of White's chain: d4 is the pawn that holds e5 up.}
    6. O-O
      (6. Be3
@@ -414,7 +414,7 @@
          5... e6 {Use the same setup as after Nc3: hold d5 and develop with ...Be7.} {Plan: Play ...Be7, castle and ...Nc6. If cxd5, recapture with the knight and block the isolated pawn; if White's bishop moves to d3 or e2, take on c4.})
         (5. cxd5)
         (5. c5
-         5... Nc6 {Attack d4 and get ready for ...Bg4 or ...e5.} {Plan: If Nf3, play ...Bg4 to increase the pressure on d4. The breaks ...e5 and ...b6 attack White's pawn chain. Finish with ...e6 and ...Be7 and castle.})
+         5... Nc6 {Attack d4 and get ready for ...Bg4 or ...e5.} {Plan: If Nf3, play ...Bg4 to increase the pressure on d4. Then finish with ...e6 and ...Be7 and castle. Later, a push of the b-pawn can attack White's pawn chain.})
       5... e6 {Hold d5 firmly and open the dark-squared bishop.}
       6. Nf3
         (6. cxd5
