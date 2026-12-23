@@ -524,6 +524,13 @@
   "bestCp": 696,
   "moveCp": 696
  },
+ "rn1qkb1r/pp3ppp/1np1p3/4P3/2PP4/2Nb1N2/PP4PP/R1BQK2R w KQkq -|d1d3": {
+  "engine": "Stockfish 19 WASM (single, NNUE)",
+  "depth": 20,
+  "best": "d1d3",
+  "bestCp": 262,
+  "moveCp": 262
+ },
  "rn1qkb1r/pp3ppp/1np1p3/4Pb2/2PP4/2N2N2/PP4PP/R1BQKB1R w KQkq -|f1d3": {
   "engine": "Stockfish 19 WASM (single, NNUE)",
   "depth": 20,

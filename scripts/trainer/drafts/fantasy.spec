@@ -30,6 +30,8 @@ trap: e4 c6 d4 d5 f3 dxe4 fxe4 e5 Nf3 Bg4 Bc4 | Bxf3 Qxf3 Qe7 O-O
 # 3...dxe4 4.fxe4, other fourth moves
 main: e4 c6 d4 d5 f3 dxe4 fxe4 Nf6 e5 Nd5 c4 Nb6 Nc3 g6 Nf3 Bg7 Be3 O-O +3
 line: e4 c6 d4 d5 f3 dxe4 fxe4 Nf6 e5 Nd5 c4 Nb6 Nc3 Bf5 Nf3 e6 +3
+line: e4 c6 d4 d5 f3 dxe4 fxe4 Nf6 e5 Nd5 c4 Nb6 Nc3 Bf5 Nf3 e6 Bd3 Bxd3 Qxd3
+line: e4 c6 d4 d5 f3 dxe4 fxe4 Nf6 e5 Nd5 c4 Nb6 Nc3 Bf5 Nf3 e6 Bd3 Na6 Bxf5
 line: e4 c6 d4 d5 f3 dxe4 fxe4 Nf6 e5 Bg4 Be2 Bxe2 Qxe2
 line: e4 c6 d4 d5 f3 dxe4 fxe4 e6 Nf3 Nf6 e5 Nd5 c4
 line: e4 c6 d4 d5 f3 dxe4 fxe4 e6 Nf3 c5 d5 exd5 exd5
