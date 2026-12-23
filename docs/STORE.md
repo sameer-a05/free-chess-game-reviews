@@ -1,13 +1,22 @@
 # Publish Free Chess Review on the Chrome Web Store
 
-This guide covers version 1.4.0. The [listing materials](store/1.4.0/) are separate from the extension ZIP. This folder contains no installable build.
+This guide covers version 1.4.0, with game review, move sounds and the Opening Trainer. Nothing has been submitted to the store. You submit it yourself from your own developer account.
+
+You need two downloads from the [test builds branch](https://github.com/sameer-a05/free-chess-game-reviews/tree/test-builds):
+
+| File | What it is for |
+| --- | --- |
+| [free-chess-review-1.4.0-chrome.zip](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.4.0-chrome.zip) | The extension. Upload this file to the store as it is. |
+| [free-chess-review-1.4.0-store-assets.zip](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.4.0-store-assets.zip) | The icon, five screenshots, promo image, description, privacy text and reviewer instructions. Extract it and copy from it. Do not upload it as the extension. |
+
+The same images and description are in [docs/store/1.4.0](store/1.4.0/). The icon is in [public/icons](../public/icons/128.png).
 
 For a friends-only trial, choose **Private** with trusted testers to restrict access by account, or **Unlisted** if anyone with the link may install it. Chrome handles updates for both. Choose **Public** for a searchable listing. Google [reviews all three options](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution).
 
 ## First submission
 
 1. Enable Google 2-Step Verification on an account you plan to keep. [Register as a developer](https://developer.chrome.com/docs/webstore/register), pay the one-time registration fee and complete the publisher, verification and contact fields.
-2. Obtain the final tested `free-chess-review-1.4.0-chrome.zip` from the release owner. Match its SHA-256 to the release checksum. Check that the root `manifest.json` identifies Free Chess Review 1.4.0 and Manifest V3. Keep the ZIP compressed. In the [Developer Dashboard](https://chrome.google.com/webstore/devconsole/), choose **Add new item** and upload that package. The old 1.3.0 kit and GitHub source archive are unsuitable.
+2. Download `free-chess-review-1.4.0-chrome.zip` from the table above. Compare its SHA-256 with [SHA256SUMS.txt](https://github.com/sameer-a05/free-chess-game-reviews/blob/test-builds/SHA256SUMS.txt). Check that the root `manifest.json` identifies Free Chess Review 1.4.0 and Manifest V3. Keep the ZIP compressed. In the [Developer Dashboard](https://chrome.google.com/webstore/devconsole/), choose **Add new item** and upload that package. Do not upload the store assets ZIP, an older kit or GitHub’s source archive.
 3. In **Store listing**, set the language, category and support contact. Use the [listing copy](#listing) and [images](#screenshots).
 4. Complete **Privacy practices** using the [disclosures below](#dashboard-disclosures). Check them against the final build and confirm the public policy link shows the new trainer disclosures when signed out. Add the [test instructions](#test-instructions).
 5. Confirm that the public [repository](https://github.com/sameer-a05/free-chess-game-reviews) includes the source matching this ZIP and the [third-party notices](../THIRD_PARTY.md). Set **Distribution** to free, select regions and visibility and choose **Submit for Review** when ready. For a controlled launch, deselect automatic publishing and publish manually within [Google’s stated window](https://developer.chrome.com/docs/webstore/publish).
@@ -27,8 +36,9 @@ No account, API key or live game is required.
 
 1. Open the popup. Under **Paste PGN**, paste the completed sample game below and choose **Review PGN**.
 2. Wait for the summary, choose **Start Review**, select **5.Nxf7** and click **Best**. Expect **Bxf7+**. Choose **Try it**, then **Resume** to return to the recorded game.
-3. Open the same popup and choose **Opening Trainer**. A new tab lists five repertoires. Choose **Learn** on the Alapin card and step forward twice to see White’s idea for **2.c3**. Use **Repertoires** to return.
-4. Choose **Drill** on the Black Caro-Kann card. After White plays **1.e4**, press **Hint** to mark the piece and again to see **1...c6**. Play the move. The trainer replies and asks for your next move.
+3. Open the same popup and choose **Opening Trainer**. A new tab lists five repertoires. Choose **Learn** on the **vs Sicilian: Alapin** card and step forward twice to see White’s idea for **2.c3**. Use **Repertoires** to return.
+4. Choose **Drill** on the Caro-Kann Defense card. After White plays **1.e4**, press **Hint** to mark the piece and again to see **1...c6**. Play the move. The trainer replies and asks for your next move.
+5. Each move plays a sound. The speaker button and slider at the top of the page mute it and set the volume. The popup has the same controls under **Move sounds**.
 
 ```pgn
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3# 0-1
@@ -36,7 +46,7 @@ No account, API key or live game is required.
 
 ## Listing
 
-Chrome reads the name **Free Chess Review** and the short description from the manifest.
+Chrome reads the name **Free Chess Review** and this short description from the manifest. You don’t need to type them.
 
 > Free chess study: review your finished games and practice your openings, with Stockfish running locally in your browser.
 
@@ -54,7 +64,7 @@ Use the [128 × 128 icon](../public/icons/128.png) and the [440 × 280 small pro
 | 4 | [Learn](store/1.4.0/04-learn.png) | The idea behind 5.exd5 in the Alapin, with the move shown on the board. |
 | 5 | [Drill](store/1.4.0/05-drill.png) | Practicing the Caro-Kann as Black, with feedback and the next reply. |
 
-These captures use the Chromium production build at [f12bcbc](https://github.com/sameer-a05/free-chess-game-reviews/tree/f12bcbc6ad594bbe5605ea4e911eb1507ab5fc54) and the [sample game](../tests/fixtures/blackburne.pgn). The popup capture displays the extension’s popup over its trainer page at an enlarged scale. The trainer home uses a zoomed-out viewport to fit all five cards. Check the home screenshot against the final pack counts before publishing.
+These captures use the Chromium production build at [f12bcbc](https://github.com/sameer-a05/free-chess-game-reviews/tree/f12bcbc6ad594bbe5605ea4e911eb1507ab5fc54) and the [sample game](../tests/fixtures/blackburne.pgn). The popup capture displays the extension’s popup over its trainer page at an enlarged scale. The trainer home uses a zoomed-out viewport to fit all five cards. The home screenshot shows 466, 273, 275, 358 and 338 positions, which matches the 1.4.0 repertoires. The Learn and Drill screenshots show explanation texts. If a count or one of those texts changes, retake the picture.
 
 ## Dashboard disclosures
 

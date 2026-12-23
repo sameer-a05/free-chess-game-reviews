@@ -1,5 +1,9 @@
 # Install or update Free Chess Review with Dots
 
+Dots can install the extension on your computer for you. Copy one of the two prompts below.
+
+Version 1.4.0 reviews your finished games, plays move sounds and includes the Opening Trainer with five repertoires. [See what you can try](TESTING.md).
+
 ## Update an existing copy
 
 Save this prompt for repeat updates. It uses the latest published test ZIP, so you can reuse it on the next version.
@@ -30,7 +34,7 @@ If a checksum tool is available, verify the ZIP has this SHA-256 before extracti
 
 4. For a new install, keep the verified files in a permanent local folder named Free Chess Review in Documents. Enable Developer mode at chrome://extensions, click Load unpacked and select the folder containing manifest.json. Chrome's folder chooser may hide all individual files. Select the folder itself from its parent or click Select Folder or Open inside it. Never select the ZIP, an individual file or a subfolder like stockfish. Leave the folder in place.
 
-5. Verify exactly one enabled Free Chess Review card shows 1.4.0 with no errors. Pin it through Chrome’s Extensions menu. Open its popup and confirm Review my last game, Paste PGN and Opening Trainer are visible. Leave my games and account settings alone. Report the version, install path and result. If anything fails, give me the exact error.
+5. Verify exactly one enabled Free Chess Review card shows 1.4.0 with no errors. Pin it through Chrome’s Extensions menu. Open its popup and confirm Review my last game, Opening Trainer, Paste PGN and Move sounds are visible. Click Opening Trainer and confirm five repertoires appear: Vienna Game, vs Caro-Kann: Fantasy, vs Sicilian: Alapin, King's Indian Defense and Caro-Kann Defense. Leave my games and account settings alone. Report the version, install path and result. If anything fails, give me the exact error.
 ```
 
-[Try a sample review](TESTING.md#try-a-review-immediately) · [Check the published ZIP’s SHA-256](https://github.com/sameer-a05/free-chess-game-reviews/blob/test-builds/SHA256SUMS.txt)
+[Try a sample review](TESTING.md#try-a-review-immediately) · [Try the move sounds](TESTING.md#try-the-move-sounds) · [Try the Opening Trainer](TESTING.md#try-the-opening-trainer) · [Check the published ZIP’s SHA-256](https://github.com/sameer-a05/free-chess-game-reviews/blob/test-builds/SHA256SUMS.txt)
