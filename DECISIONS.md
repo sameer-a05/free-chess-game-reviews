@@ -1,5 +1,12 @@
 # Implementation decisions
 
+## Trainer candidate 50baf49
+
+- 1.4.0 is the Opening Trainer release. The paused v14/* branches (also called "1.4" in older notes) are not part of it.
+- Packs may be larger than the first card target (Vienna 466): trimming saved only about 50 cards, and lines can be turned off in the trainer.
+- Where two sets of text corrections touched the same line, the engine-checked wording was kept, except two Caro-Kann plans where the castling order from finish-140 was right.
+- 1.c4 Nf6 2.Nc3 g6 3.e4 is answered with 3...d6 instead of 3...Bg7, because 4.e5 is common and then loses a pawn. 1.b3 was added.
+
 ## Trainer candidate b5e7099
 
 - Keep both Fantasy transpositions after 1.e4 c6 2.d4 g6 or 2...e6 followed by 3.Nc3 d5 4.f3. They reach the same positions as 3.f3 followed by 4.Nc3. White retains +0.35 or +0.22 respectively at depth 20, giving up 0.65 or 0.64 pawns versus the top choice. These are the only two approved exceptions across the packs.

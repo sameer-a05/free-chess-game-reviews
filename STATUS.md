@@ -1,8 +1,18 @@
-# Free Chess Review 1.4.0 · Five-pack candidate
+# Free Chess Review 1.4.0 · Candidate, waiting for the full test
 
-[Staged code](https://github.com/sameer-a05/free-chess-game-reviews/tree/b5e70995f9c1fd3cc7e8ae367809dbf507dd832c) · [Remaining release checks](docs/CHECKPOINT-TRAINER.md) · [Full test instructions](docs/TEST-RUN-1.4.0.md)
+The Opening Trainer has all five repertoires: 1,710 of your moves to learn in 3,387 positions.
 
-The five packs contain 1,671 cards in total. White has Vienna (466), Fantasy (271) and Alapin (275). Black has King's Indian (340) and Caro-Kann (319). Chess review, type checking, all 319 unit tests and all five repertoire validations passed. Browser and packaged build tests are pending. There is no new 1.4.0 download yet. The older preview below contains only Alapin.
+| You play | Repertoire | Moves to learn | Positions |
+|---|---|---:|---:|
+| White | Vienna Game | 466 | 926 |
+| White | Fantasy Variation against the Caro-Kann | 273 | 542 |
+| White | Alapin against the Sicilian | 275 | 537 |
+| Black | King's Indian against everything except 1.e4 | 358 | 709 |
+| Black | Caro-Kann against 1.e4 | 338 | 673 |
+
+**Done:** every move checked by Stockfish at depth 20, a chess review of each pack with its corrections applied, all five pack validations, type checking, and the 1.4.0 ZIP builds.
+
+**Not done yet:** the full unit and browser tests on this candidate ([instructions](docs/TEST-RUN-1.4.0.md)), the public download, and the merge into `main`. Nothing was sent to the Chrome Web Store.
 
 # Opening Trainer preview: Alapin (not a release)
 

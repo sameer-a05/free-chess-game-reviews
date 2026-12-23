@@ -1,10 +1,8 @@
 # Full test run for 1.4.0
 
-**Test `f12bcbc6ad594bbe5605ea4e911eb1507ab5fc54` on `trainer/release`.** It replaces the `trainer/finish-140` candidate (`b5e7099`): that one still contains opening advice that the later chess reviews found to be wrong. All of its own corrections are included here.
+**Test `50baf4974da5074a6c3934b159041fef96c38d6f` on `trainer/release`.** All five packs are final here. If you already started on `f12bcbc`, finish that run: the only difference is 78 Vienna texts. Then rerun just `npm run trainer:validate`, `npm test`, `npm run build` and `npx playwright test tests/e2e/trainer-packs.spec.ts` on this commit. Don't use `trainer/finish-140`: it still contains opening advice that later chess reviews found to be wrong. Its own corrections are all included here.
 
 Packs: Alapin 275 cards, Vienna 466, Fantasy 273, King's Indian 358, Caro-Kann 338. All five pass `npm run trainer:validate`, and type checking passes. **Not run on this commit:** the full unit suite, the browser tests and the packaged ZIP.
-
-Vienna texts are still being corrected. That changes only `src/trainer/repertoires/vienna.*`, so results for the rest of the extension stay valid. After it, only the validator, the unit tests and `trainer-packs.spec.ts` need a rerun.
 
 ## Run
 

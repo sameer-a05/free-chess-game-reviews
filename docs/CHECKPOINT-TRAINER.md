@@ -1,5 +1,14 @@
 # Opening Trainer checkpoint
 
+## Resume on trainer/release (23 December 2026)
+
+**Candidate `50baf4974da5074a6c3934b159041fef96c38d6f`.** It contains trainer/finish-140 and the final tip of every pack branch: trainer/content c223c51 (Vienna), content-kid c023a72, content-fantasy a797f31, content-caro. The finish-140 section below is superseded: 21 of 22 wrong passages found by the later chess reviews were still in it.
+
+Next steps:
+1. Full test run and code review happen outside this session ([instructions](TEST-RUN-1.4.0.md)). Fixes arrive on trainer/astra-fixes, store material on trainer/astra-store.
+2. Merge those fixes, rebuild the ZIP, put it with its SHA-256 on test-builds, replace `@SHA256@` in docs/DOTS.md, retake the trainer screenshots, update the 1.3.0 references in docs/STORE.md.
+3. Merge trainer/release into trainer/main and main only after the test run passes. No store submission, no change to v14 branches.
+
 ## Resume on trainer/finish-140 (22 December 2026)
 
 **Use code commit `b5e70995f9c1fd3cc7e8ae367809dbf507dd832c` or the documentation checkpoint on top of it.** The older trainer/release tip 2a2bb4c contains only Alapin. The integration branch is the only place with all five packs and the latest corrections. No change to main, trainer/main, trainer/release, test-builds, or the store.
