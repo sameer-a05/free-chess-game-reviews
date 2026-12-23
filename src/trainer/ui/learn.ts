@@ -88,6 +88,11 @@ export function mountLearn(view: HTMLElement, ctx: LearnContext) {
   }
 
   // Watching: step through with the arrows; the owner may also play the arrowed move.
+  function lockEntry(locked: boolean) {
+    $<HTMLInputElement>('#move-input').disabled = locked
+    $<HTMLButtonElement>('#move-form button').disabled = locked
+  }
+
   function watch(index: number) {
     if (!steps.length) return
     clearTimeout(timer)
@@ -100,10 +105,11 @@ export function mountLearn(view: HTMLElement, ctx: LearnContext) {
     recallButton.classList.toggle('primary', at >= steps.length)
     const fen = fenAfter(steps.slice(0, at))
     ui.setState('watch', fen)
-    board.show(fen, last())
+    const next = steps[at]
+    board.show(fen, last(), !next)
+    lockEntry(!next)
     ui.moves(played(), {}, (i) => watch(i))
     ui.heading(pack, played())
-    const next = steps[at]
     if (!next) {
       board.annotate(undefined, [])
       ui.coach('Line complete', pack.nodes[keyAfter(steps)]?.plan ?? 'This line ends here.', 'info')
@@ -134,6 +140,7 @@ export function mountLearn(view: HTMLElement, ctx: LearnContext) {
   function recall() {
     clearTimeout(timer)
     phase = 'recall'
+    lockEntry(false)
     at = 0
     marks = {}
     board.annotate(undefined, [])
@@ -153,6 +160,7 @@ export function mountLearn(view: HTMLElement, ctx: LearnContext) {
     const s = steps[at]
     if (!s) {
       ui.setState('done', fen)
+      lockEntry(true)
       board.show(fen, last(), true)
       hint.disabled = true
       const clean = Object.values(marks).every((m) => m === 'ok')
@@ -170,6 +178,7 @@ export function mountLearn(view: HTMLElement, ctx: LearnContext) {
       timer = setTimeout(() => {
         playMoveSound(s.fen, s.edge.uci)
         at++
+        ui.prompt(`${opponent} played ${numberOf(s.ply)} ${s.ply.san}. Your move.`)
         advance()
       }, replyDelay())
       return
@@ -182,7 +191,7 @@ export function mountLearn(view: HTMLElement, ctx: LearnContext) {
   }
 
   function save(s: Step, correct: boolean) {
-    saving = saving.then(() => record(s.key, s.edge.uci, correct)).then((h) => (history = h)).catch(() => {})
+    saving = saving.then(() => record(s.key, s.edge.uci, correct)).then((h) => (history = h)).catch(() => ui.saveError())
   }
 
   function onMove(uci: string) {
@@ -222,7 +231,7 @@ export function mountLearn(view: HTMLElement, ctx: LearnContext) {
     if (!missed && !hints) save(s, false)
     hints++
     board.hint(s.edge.uci.slice(0, 2))
-    if (hints === 1) ui.coach('Hint', 'Move the highlighted piece.', 'info')
+    if (hints === 1) ui.coach('Hint', `Move the piece on ${s.edge.uci.slice(0, 2)}.`, 'info')
     else {
       ui.coach(`Play ${numberOf(s.ply)} ${s.ply.san}`, s.edge.idea ?? '', 'info')
       hint.disabled = true

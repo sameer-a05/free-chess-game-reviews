@@ -102,7 +102,7 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
       .then((h) => {
         history = h
       })
-      .catch(() => ui.prompt('Could not save this answer.'))
+      .catch(() => ui.saveError())
   }
 
   const played = () => steps.slice(0, at).map((s) => s.ply)
@@ -238,7 +238,7 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
     if (!card.recorded) save(step.key, step.edge.uci, false)
     board.hint(step.edge.uci.slice(0, 2))
     if (card.hints === 1) {
-      ui.coach('Hint', 'Move the highlighted piece.', 'info')
+      ui.coach('Hint', `Move the piece on ${step.edge.uci.slice(0, 2)}.`, 'info')
     } else {
       ui.coach(`Play ${numberOf(step.ply)} ${step.ply.san}`, step.edge.idea ?? '', 'info')
       $<HTMLButtonElement>('#hint').disabled = true

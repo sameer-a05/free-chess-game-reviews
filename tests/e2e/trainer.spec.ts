@@ -95,6 +95,7 @@ test('hint: first press marks the piece, second shows the move, and it counts as
   await expect(page.locator('#verdict')).toHaveText('Hint')
   await expect(page.locator('#board square.hint')).toHaveCount(1)
   await expect(page.locator('#comment')).not.toContainText(right.san)
+  await expect(page.locator('#comment')).toContainText(right.uci.slice(0, 2))
   await page.locator('#hint').click()
   await expect(page.locator('#verdict')).toContainText(right.san)
   await expect(page.locator('#hint')).toBeDisabled()
@@ -254,3 +255,24 @@ test('Drill everything due reaches a timed sideline despite saved filters, then 
   await page.keyboard.press('Escape')
   await expect(page.locator('#drill-due')).toBeDisabled()
 })
+
+for (const mode of ['learn', 'drill']) {
+  test(`${mode}: hints name the square and a failed save remains visible after the reply`, async ({ page, root }) => {
+    await openTrainer(page, root, `?pack=${pack.id}&mode=${mode}`)
+    if (mode === 'learn') {
+      await expect(session(page)).toHaveAttribute('data-state', 'watch')
+      await page.locator('#recall').click()
+    }
+    const fen = await ownerTurn(page)
+    const move = expected(pack, fen)
+    await page.evaluate(() => {
+      ;(globalThis as any).chrome.storage.local.set = async () => { throw new Error('Storage full') }
+    })
+    await page.locator('#hint').click()
+    await expect(page.locator('#comment')).toContainText(move.uci.slice(0, 2))
+    await play(page, move.uci, black)
+    await ownerTurn(page, fen)
+    await expect(page.locator('#save-error[role=alert]')).toBeVisible()
+    await expect(page.locator('#save-error')).toContainText('could not be saved')
+  })
+}
