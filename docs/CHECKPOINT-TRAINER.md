@@ -1,6 +1,27 @@
 # Opening Trainer checkpoint
 
-## Resume on trainer/release (23 December 2026)
+## 1.4.0 release (23 December 2026)
+
+**State: @STATE@**
+
+What was done, in order: explanation checker and corrected texts in all five packs, chess review of every changed text (two reviewers, two rounds), cause of the flaky one-click test found and the test replaced, documents and screenshots for 1.4.0, full test on the final commit by the lead and again by the independent reviewer, merge into trainer/main and main, ZIP built from main. Results are at the top of [STATUS](../STATUS.md), reasons in [DECISIONS](../DECISIONS.md).
+
+**Branches.** After the merge, every trainer/* branch fully contained in main was deleted from GitHub: @DELETED@.
+
+Kept:
+- `trainer/stage` has one commit that is not in main, b99f87e. It is only a merge of trainer/ui dadf91c and trainer/games f13de41, and both of those are in main. It can go whenever the owner says so.
+- `v14/*` hold the paused speed, accuracy and variations work, planned for 1.5.0. Not touched. `v13/*` are older than the trainer and were left alone.
+
+**Next steps**
+1. The owner tries one live Chess.com game with auto-review on and one with it off (see [the test instructions](TEST-RUN-1.4.0.md)).
+2. The owner submits to the Chrome Web Store when ready, following [STORE](STORE.md). Nothing was submitted.
+3. 1.5.0 starts from main with the v14 branches. Read [the 1.4 checkpoint](CHECKPOINT-1.4.md) first.
+
+**To change a pack text:** edit the PGN in `src/trainer/repertoires/`, run `node scripts/trainer/build.mjs --pack <id>`, then `node scripts/heavy.mjs "advice" -- node scripts/trainer/advice.mjs --engine --pack <id>`, then `npm run trainer:validate`.
+
+Everything below is history.
+
+## Earlier candidate on trainer/release (23 December 2026)
 
 **Candidate `50baf4974da5074a6c3934b159041fef96c38d6f`.** It contains trainer/finish-140 and the final tip of every pack branch: trainer/content c223c51 (Vienna), content-kid c023a72, content-fantasy a797f31, content-caro. The finish-140 section below is superseded: 21 of 22 wrong passages found by the later chess reviews were still in it.
 

@@ -1,38 +1,66 @@
-# Free Chess Review 1.4.0 · Candidate, waiting for the full test
+# Free Chess Review 1.4.0
 
-The Opening Trainer has all five repertoires: 1,710 of your moves to learn in 3,387 positions.
+**[Download the Chrome extension · 1.4.0](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.4.0-chrome.zip)** · [How to install and try it](docs/TESTING.md) · [Install with Dots](docs/DOTS.md)
+
+SHA-256 `@SHA256@`
+
+New in 1.4.0: move sounds, and the **Opening Trainer** with five repertoires. Nothing was sent to the Chrome Web Store.
+
+## Test results
+
+@RESULTS@
+
+## Explanation checker
+
+`npm run trainer:validate` now reads every chess move written in the explanations, plans and trap notes, checks that it is legal, and has Stockfish check the recommended ones at depth 20. A move fails if it costs more than 1.5 pawns or allows mate, unless the text calls it a mistake.
+
+| Repertoire | Texts | Moves written | Illegal | Unsound | Texts rewritten | Now |
+|---|---:|---:|---:|---:|---:|---:|
+| Vienna Game | 691 | 1,290 | 2 | 46 | 39 | 0 |
+| King's Indian | 553 | 1,195 | 0 | 30 | 37 | 0 |
+| Caro-Kann | 539 | 929 | 0 | 17 | 18 | 0 |
+| Fantasy | 392 | 667 | 0 | 20 | 20 | 0 |
+| Alapin | 414 | 449 | 0 | 16 | 16 | 0 |
+| **All** | **2,589** | **4,530** | **2** | **129** | **130** | **0** |
+
+The counts are from the first full run. Some findings were real mistakes, such as advice that dropped a piece. Others were loose wording, where a reader could play a good move at the wrong moment. All were fixed in the text and none was excused. The checker was then made stricter, and two chess reviewers read every changed text. They found further errors that a move checker can't see, and those are fixed too. None of your repertoire moves changed.
+
+## The flaky test
+
+The occasional "Failed to fetch" was **a fault in the test, not in the extension**. In about 2% of runs the test tool failed to catch the request from a newly opened tab, so the fake Chess.com reply never arrived. The test now uses a small local server instead. It passed 300 times in a row, then 30 more on the committed version. Details are in [DECISIONS](DECISIONS.md).
+
+## Please check by hand
+
+Chess.com blocks automated browsers, so nobody has tested 1.4.0 against the live site. In your normal Chrome, try one finished game with **Auto-review my games** on, and one with it off using **Free Review**.
+
+## Remaining limitations
+
+- **Live Chess.com and Lichess** are only tested with saved games, as explained above.
+- **Explanations.** The checker reads written moves. It doesn't understand claims in words, such as "wins a pawn". The chess reviewers read every changed text and samples of the rest, not all 2,589 again.
+- **Unusual openings.** The King's Indian has no lines against 1.b4 and other rare first moves. The trainer covers the replies club players choose most.
+- **Progress stays in one Chrome profile.** It doesn't sync, and removing the extension deletes it. Export your own lines as PGN to keep them.
+- **Planned for 1.5.0:** faster reviews, better accuracy and more work on variations. That work is paused on the `v14/*` branches, which were not touched.
+- The [1.3.0 limitations](#remaining-limitations-1) for game reviews still apply.
+
+## The five repertoires
 
 | You play | Repertoire | Moves to learn | Positions |
 |---|---|---:|---:|
 | White | Vienna Game | 466 | 926 |
 | White | Fantasy Variation against the Caro-Kann | 273 | 542 |
 | White | Alapin against the Sicilian | 275 | 537 |
-| Black | King's Indian against everything except 1.e4 | 358 | 709 |
+| Black | King's Indian against 1.d4, 1.c4, 1.Nf3 and most other first moves | 358 | 709 |
 | Black | Caro-Kann against 1.e4 | 338 | 673 |
 
-**Done:** every move checked by Stockfish at depth 20, a chess review of each pack with its corrections applied, all five pack validations, type checking, and the 1.4.0 ZIP builds.
+Stockfish checked each of your 1,710 moves at depth 20. The replies come from 965,643 Lichess games between players rated 1400 to 2000.
 
-**Not done yet:** the full unit and browser tests on this candidate ([instructions](docs/TEST-RUN-1.4.0.md)), the public download, and the merge into `main`. Nothing was sent to the Chrome Web Store.
-
-# Opening Trainer preview: Alapin (not a release)
-
-**[Download the trainer preview ZIP · Alapin](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-trainer-preview-alapin.zip)** · SHA-256 `d96d7aef00cdfb7af00430475066e217ba73b915fdb81262a3b7cc3df6382484` · built from `trainer/main` 44f35b0 · install like the builds in [TESTING](docs/TESTING.md) (Load unpacked, the folder with `manifest.json`). Chrome shows version 1.3.0; it is a preview, not a release, and nothing was sent to the Chrome Web Store.
-
-Open it with the **Opening Trainer** button in the popup. It has one repertoire, **White vs the Sicilian: Alapin (2.c3)**: 537 positions, 275 of your moves to learn, lines up to 27 half-moves deep, every one of your moves checked by Stockfish at depth 20, and the replies club players choose (from 965,643 Lichess games rated 1400 to 2000) covered at 90% or more wherever there are 200+ games.
-
-**What works (checked on the extracted ZIP in Chromium, 19 Dec):** a full Drill line, Learn with play-back from memory, Play it out against limited-strength Stockfish with a graded review, and the repertoire report. Also the repertoire editor, PGN import/export, keyboard use, narrow screens down to 390 px and reduced motion (all covered by tests). Your progress is saved in the browser.
-
-| Home | Drill (line end) | Learn | Play it out | Repertoire report |
+| Home | End of a drill | Learn | Play it out | Repertoire report |
 |---|---|---|---|---|
 | ![Home](docs/screenshots/trainer-home-1280.png) | ![Drill](docs/screenshots/trainer-drill-end-1280.png) | ![Learn](docs/screenshots/trainer-learn-1280.png) | ![Play it out](docs/screenshots/trainer-playout-1280.png) | ![Report](docs/screenshots/trainer-report-1280.png) |
 
-**Not in the preview yet:** the Vienna, Fantasy, King's Indian and Black Caro-Kann packs (being written now, each with a chess review), the "Practice this line" link on the review page, and the final polish and release (version bump, merge into main).
+---
 
-> **Status, session 3 (19 Dec 2026).** All trainer code is merged into `trainer/main` after independent review and a passing `npm run verify` (typecheck, 314 unit tests, the repertoire validator, build, 63 browser tests): the shared plumbing, the drill logic and scheduler, the trainer page with its T7 polish, the repertoire report, and the Alapin pack (two chess-review rounds, signed off). The validator was hardened after review so a new pack cannot slip through. Four authors are now writing Vienna, Fantasy, King's Indian and Caro-Kann in parallel. **Work from the Windows PC** (`C:\Users\sameer\Downloads\trainer-*`) was never pushed and is not on this Mac; if that PC still has it, push it and it will be merged, otherwise it is being rebuilt. Details: [trainer checkpoint](docs/CHECKPOINT-TRAINER.md). The downloadable 1.3.0 build below is the current release.
-
-> **1.4 in progress, paused.** Sound is merged into `main`; the other work in progress is on three branches and isn't merged yet. See [the checkpoint](docs/CHECKPOINT-1.4.md). The release below is still the current one.
-
-# Free Chess Review 1.3.0
+# Free Chess Review 1.3.0 (previous release)
 
 **Ready for desktop testing** · [Download the Chrome test build · 1.3.0](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.3.0-chrome.zip) · [Setup and sample game](docs/TESTING.md) · [Install with Dots](docs/DOTS.md) · SHA-256 `2028082967a9c17005fe97c321eb1076be37133a05b57fce2c4b73045dbaf169`
 
