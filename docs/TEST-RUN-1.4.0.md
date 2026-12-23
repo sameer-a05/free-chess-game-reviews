@@ -1,10 +1,14 @@
 # Full test run for 1.4.0
 
-**Test `b5e70995f9c1fd3cc7e8ae367809dbf507dd832c` on `trainer/finish-140`.** All five repertoires are together there. The previous trainer/release run covered only Alapin. Type checking, 319 unit tests and all five pack validations passed on this candidate. The full production browser and extracted ZIP checks are still pending.
+**Test `f12bcbc6ad594bbe5605ea4e911eb1507ab5fc54` on `trainer/release`.** It replaces the `trainer/finish-140` candidate (`b5e7099`): that one still contains opening advice that the later chess reviews found to be wrong. All of its own corrections are included here.
+
+Packs: Alapin 275 cards, Vienna 466, Fantasy 273, King's Indian 358, Caro-Kann 338. All five pass `npm run trainer:validate`, and type checking passes. **Not run on this commit:** the full unit suite, the browser tests and the packaged ZIP.
+
+Vienna texts are still being corrected. That changes only `src/trainer/repertoires/vienna.*`, so results for the rest of the extension stay valid. After it, only the validator, the unit tests and `trainer-packs.spec.ts` need a rerun.
 
 ## Run
 
-Node.js 24 and npm, in a fresh checkout of the candidate above.
+Node.js 24 and npm, in a fresh checkout of the commit above. On the Mac that also runs the engine checks, start each long command through the shared lock so they don't slow each other down: `node scripts/heavy.mjs "astra: verify" -- npm run verify`.
 
 ```sh
 npm ci
