@@ -105,20 +105,18 @@ test('turning auto-review off stops automatic lookups and preserves the one-clic
   root,
   context,
 }) => {
-  const { calls, publish } = await setup(context, page, root)
+  const { calls } = await setup(context, page, root)
   await page.locator('#auto-review').uncheck()
   await expect(page.locator('#auto-review')).toBeEnabled()
   await page.reload()
   await expect(page.locator('#auto-review')).not.toBeChecked()
-  publish([{ ...record, end_time: now() }])
   await page.goto(url)
   const button = page.getByRole('button', { name: 'Free Review' })
   await expect(button).toBeVisible()
   expect(calls).toHaveLength(0)
-  // Chromium can start an extension tab's fetch before Playwright attaches
-  // the route. Hold the same origin-wide lock as the real archive client
-  // just until that tab is attached. A missed fixture now fails on its first
-  // attempt instead of clicking Retry, which could hide a broken first click.
+  // Newly created extension tabs can bypass Chromium's context-level route
+  // even after attaching. Hold the archive lock while installing the monthly
+  // fixture in this tab. Leave automatic lookups on the original context route.
   const worker = context.serviceWorkers()[0]!
   const unlock = await worker.evaluateHandle(async () => {
     const acquired = Promise.withResolvers<void>()
@@ -132,11 +130,25 @@ test('turning auto-review off stops automatic lookups and preserves the one-clic
   })
   const [review] = await Promise.all([context.waitForEvent('page'), button.click()])
   await expect(review.getByText('Fetching game…')).toBeVisible()
+  const requested = await review.evaluateHandle((game) => {
+    const urls: string[] = []
+    const original = window.fetch.bind(window)
+    window.fetch = (input, init) => {
+      const url = input instanceof Request ? input.url : String(input)
+      if (!url.startsWith('https://api.chess.com/')) return original(input, init)
+      urls.push(url)
+      return Promise.resolve(Response.json({ games: [game] }))
+    }
+    return urls
+  }, { ...record, end_time: now() })
   await unlock.evaluate((release) => release())
   await unlock.dispose()
   await expect(review).toHaveURL(root + '/review.html?gameId=100122095751')
   await expect(review.locator('#Black strong')).toHaveText('Goi_Manne')
-  expect(calls).toHaveLength(1)
+  expect(await requested.jsonValue()).toEqual([
+    expect.stringMatching(/^https:\/\/api\.chess\.com\/pub\/player\/hikaru\/games\/\d{4}\/\d{2}$/),
+  ])
+  expect(calls).toHaveLength(0)
 })
 
 test('disabling auto-review while the archive is responding prevents a tab from opening', async ({
