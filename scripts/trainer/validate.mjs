@@ -36,6 +36,9 @@
 //  5. Every owner move has an idea; every leaf has a plan.
 //  6. Pack sizes (positions, cards = owner positions with an active move, max depth in plies) and
 //     the coverage table are printed.
+//  7. Every move written in an idea, plan or trap note is legal where the text puts it, and every
+//     move a text recommends is sound at depth 20 (scripts/trainer/advice.mjs explains the rules).
+//     --engine fills those records too.
 // It also rebuilds each pack from its PGN in memory and fails if the committed JSON differs.
 // Across packs: for packs of the same color, an owner position present in more than one pack
 // must have the same active move (cards are keyed by position across packs).
@@ -43,6 +46,7 @@ import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Chess } from 'chess.js'
+import { checkAdvice, fillAdvice, formatAdvice, loadAdvice } from './advice.mjs'
 import { ENGINE_NAME } from './engine.mjs'
 
 export { ENGINE_NAME }
@@ -437,10 +441,14 @@ async function main(args) {
       const pruned = Object.fromEntries(Object.entries(cache).filter(([k]) => keep.has(k)))
       if (Object.keys(pruned).length !== Object.keys(cache).length) writeCache(pruned, p.files.engine)
       p = loadPack(id)
+      await fillAdvice(compile(p.pgn, { popularity: p.popularity }).pack)
     }
     const result = validatePack(p)
     console.log(formatReport(result, { verbose: flag('--verbose') }))
-    if (result.errors.length) failed++
+    const { file, reviewed } = loadAdvice(id)
+    const advice = checkAdvice(compile(p.pgn, { popularity: p.popularity }).pack, file, reviewed)
+    console.log(formatAdvice(advice))
+    if (result.errors.length || advice.errors.length) failed++
   }
   // Cross-pack check over every committed pack (also when --pack names one).
   const packs = []
