@@ -67,6 +67,8 @@
               (6. Bg5
                6... h6 {Ask the bishop right away; if it goes to h4, ...g5 and ...Nh5 chase it down.}
                7. Bh4
+                 (7. Be3
+                  7... Ng4)
                7... g5 {Push the bishop to g3, where the knight can trade itself for it.}
                8. Bg3
                8... Nh5 {Go after the bishop on g3; it has no safe square left, so Black can take it when he likes.} {Plan: Take the bishop on g3 at a good moment; without it White has little control of the dark squares, and the bishop on g7 gains strength. Hit the center with ...e6 and ...c5. The pawn on g5 no longer covers f5, so watch that square.})
@@ -93,6 +95,8 @@
               (7. d5
                7... a5 {Stop b4 before it comes, so that a knight can settle on c5.}
                8. Bg5
+                 (8. O-O
+                  8... Na6)
                8... h6 {Ask the bishop at once; on h4 it can later be chased with ...g5.}
                9. Bh4
                9... Na6 {Head for c5, where the knight will hit e4; the pawn on a5 makes it hard for White to play b4.} {Plan: Play ...Nc5 and ...Bd7, with the a5 pawn as a brake on b4. Break the pin on f6 with ...Qe8 or ...g5, then move that knight and push ...f5. That is still Black's main break.})
@@ -174,6 +178,7 @@
       3... Bg7 {Put the bishop on the long diagonal; it supports a later ...e5 or ...c5 break against d4.}
       4. e4
         (4. Nf3)
+        (4. e3)
         (4. Bg5
          4... d6 {Cover e5 and keep the usual setup; ...h6 can question the bishop later.} {Plan: Castle next. If e4, that is the line with 5.Bg5, where ...c5 is the break. If Nf3 or e3, ...h6 and ...Nbd7 prepare ...e5. Do not play ...d5 with White's pawn on c4.})
         (4. Bf4
@@ -328,7 +333,19 @@
    2... g6 {Make room for ...Bg7. White can still go back to the main King's Indian with d4, and this setup is ready for it.}
    3. g3
      (3. e4
-      3... Bg7 {Carry on with the setup; once d4 is played, this is the main King's Indian.} {Plan: Play ...d6 next to stop e5, then castle. After d4 you are in the main lines, with ...e5 as the break. If White keeps the pawn on d2 or d3 instead, ...e5 and ...Nc6 take control of d4.})
+      3... d6
+      4. d4
+        (4. e5
+         4... dxe5)
+        (4. d3
+         4... Bg7)
+        (4. g3
+         4... Bg7)
+        (4. f4
+         4... Bg7)
+        (4. Nf3
+         4... Bg7)
+      4... Bg7)
      (3. Nf3
       3... Bg7 {Finish the fianchetto so you can castle next; White's d4 would lead to the main King's Indian.} {Plan: Castle and play ...d6. After d4 and e4 you are in the Classical, where ...e5 is the break. If White prefers g3 and d3, play ...e5 at once and follow with ...Nc6.})
      (3. d4)
@@ -351,9 +368,9 @@
      (6. d3
       6... e5 {White holds the d-pawn back, so ...e5 takes a full share of the center without a fight.} {Plan: Continue with ...Nc6, and answer Rb1 with ...a5 to slow down b4. Then ...h6 keeps pieces off g5 and lets the bishop settle on e6.})
      (6. Kf1
-      6... e5 {White has given up castling, so take space in the center, where open lines will help Black.} {Plan: The king on f1 keeps the rook on h1 out of play. Develop with ...Nc6 and ...Re8. If White plays d4, take with ...exd4 so the e-file opens for your rook.})
+      6... e5)
      (6. h4
-      6... e5 {Answer the push on the wing in the center; White has spent a move without developing.} {Plan: With the pawn on h4, White can no longer chase a piece from g4 with h3, so ...Bg4 or ...Ng4 is worth a look. Play ...Nc6 and keep the center flexible. If White castles short, the h4 push has weakened that king.})
+      6... e5)
      (6. d4)
    6... e5 {White has not played d4, so claim the space yourself; the pawn on e5 guards d4 and f4.}
    7. d3
@@ -611,6 +628,26 @@
      (2. b3
       2... e5 {White has spent both moves on the wings, so take the center at once.} {Plan: Follow with ...d5 to get two pawns side by side. Bb2 will attack e5, so have ...Nc6 or ...Bd6 ready to protect it. Then castle and use your extra space.})
    2... g6 {Mirror the fianchetto; from g7 your bishop will watch the center just as White's does from g2.} {Plan: Play ...Bg7, ...O-O and ...d6, then ...e5. White can still choose d3, d4 or c4. Against d3 the knight goes to c6, and against d4 it goes to d7 to support ...e5.})
+  (1. b3
+   1... Nf6
+   2. Bb2
+   2... g6
+   3. e3
+     (3. Bxf6
+      3... exf6)
+     (3. g3
+      3... Bg7)
+     (3. Nf3
+      3... Bg7)
+     (3. g4
+      3... Bg7)
+     (3. Nc3
+      3... Bg7)
+     (3. d3
+      3... Bg7)
+     (3. e4
+      3... d6)
+   3... Bg7)
   (1. f4
    1... Nf6 {Stop an easy e4 and wait. From g7 your bishop will later help you fight for e5, the square White's f-pawn controls.}
    2. Nf3
