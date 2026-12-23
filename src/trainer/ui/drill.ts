@@ -11,7 +11,7 @@ import type { Settings } from './settings'
 
 export interface DrillContext {
   packs: Pack[]
-  /** Restrict to one pack (deep link or a pack card). */
+  /** Initial selection from a deep link or a pack card. */
   pack?: Pack
   /** Start the first line through this path (deep link). */
   path: string[]
@@ -50,7 +50,6 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
   const select = $<HTMLSelectElement>('#opt-pack')
   select.value = ctx.pack?.id ?? ctx.settings.pack
   if (select.value !== (ctx.pack?.id ?? ctx.settings.pack)) select.value = ''
-  if (ctx.pack) select.disabled = true
   // The global due count includes every active line. Do not let a saved filter
   // turn this session into an endless sequence of unrelated new positions.
   if (ctx.due) {
@@ -72,7 +71,6 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
   let orientation = black
 
   const scope = () => {
-    if (ctx.pack) return [ctx.pack]
     const id = select.value
     return id ? ctx.packs.filter((p) => p.id === id) : ctx.packs
   }
@@ -80,7 +78,7 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
     dueFirst: $<HTMLInputElement>('#opt-due').checked,
     mainOnly: $<HTMLInputElement>('#opt-main').checked,
     includeRare: $<HTMLInputElement>('#opt-rare').checked,
-    pack: ctx.pack ? ctx.settings.pack : select.value,
+    pack: select.value,
     level: ctx.settings.level,
   })
   $('#options').onchange = () => {
@@ -92,6 +90,7 @@ export function mountDrill(view: HTMLElement, ctx: DrillContext) {
       else $<HTMLInputElement>('#opt-main').checked = false
     }
     ctx.saveSettings(settings())
+    ui.prompt('Drill options will apply to the next line.')
   }
   $('#options').onsubmit = (e) => e.preventDefault()
 

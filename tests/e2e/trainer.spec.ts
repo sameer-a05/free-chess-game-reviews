@@ -2,6 +2,7 @@
 import { candidates } from '../../src/trainer/lib/graph'
 import { test, expect } from './extension'
 import {
+  builtPacks,
   clearSounds,
   expected,
   finishLine,
@@ -276,3 +277,19 @@ for (const mode of ['learn', 'drill']) {
     await expect(page.locator('#save-error')).toContainText('could not be saved')
   })
 }
+
+test('a regular drill lets the player switch packs or return to all on the next line', async ({ page, root }) => {
+  const other = builtPacks().find((p) => p.color !== pack.color)!
+  await openTrainer(page, root, `?pack=${pack.id}&mode=drill`)
+  await ownerTurn(page)
+  await page.locator('#drawer summary').click()
+  const select = page.locator('#opt-pack')
+  await expect(select).toHaveValue(pack.id)
+  await select.selectOption(other.id)
+  await expect(page.locator('#pack-name')).toContainText(pack.name)
+  await page.locator('#next-line').click()
+  await expect(page.locator('#pack-name')).toContainText(other.name)
+  expect((await ownerTurn(page)).split(' ')[1]).toBe(other.color)
+  await select.selectOption('')
+  await expect(select).toHaveValue('')
+})
