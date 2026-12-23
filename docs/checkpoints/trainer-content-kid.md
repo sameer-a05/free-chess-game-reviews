@@ -6,7 +6,7 @@ Owner: KID pack author. Worktree `~/Desktop/free-chess-review-worktrees/trainer-
 
 - **Tree**: final in `kid.spec`. 674 positions, 340 cards, 181 leaves, 28 plies deep. Coverage passes everywhere; all owner moves within 50 cp at depth 20, no exceptions.
 - **Texts**: all ideas and plans written. The texts for 2.Bg5, 2.Nc3, 2.e3, part of 2.Nf3 and all first moves other than 1.d4 came from two helper writers and were merged here.
-- **Checks**: moves and pieces named in the texts were compared with the board by script; about 750 concrete lines from the plans were played out and run through the engine at depth 16. The 20 plans that failed or were doubtful were rewritten and the new lines run again.
+- **Checks**: moves and pieces named in the texts were compared with the board by script; about 750 concrete lines from the plans were played out and run through the engine at depth 16. The 19 plans that failed or were doubtful were rewritten and the new lines run again.
 
 ## Choices a reviewer should know
 
