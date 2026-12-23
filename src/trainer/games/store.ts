@@ -1,6 +1,5 @@
 // Local snapshot of recent finished games for the repertoire report.
 // Archive traffic happens only in refresh(), which the owner starts with a button.
-import { getUsername } from '../../lib/storage'
 import { dueToday } from '../lib'
 import { locked } from '../lib/storage'
 import type { Pack } from '../types'
@@ -20,19 +19,41 @@ export interface Snapshot {
   games: Game[]
 }
 
+const samePlayer = (a?: string, b?: string) => !!a && a.toLowerCase() === b?.toLowerCase()
+
+// Only show games owned by the currently configured player for their site. This
+// also handles older snapshots left behind by a username change in the popup.
+function filterAccounts(snapshot: Snapshot, account: { chesscom: string; lichess: string }) {
+  const cached = snapshot.accounts
+  const keepChess = samePlayer(cached?.chesscom, account.chesscom)
+  const keepLichess = samePlayer(cached?.lichess, account.lichess)
+  snapshot.games = snapshot.games.filter((game) =>
+    game.id.startsWith('chesscom:') ? keepChess : game.id.startsWith('lichess:') && keepLichess,
+  )
+  if (!keepChess) delete cached?.chesscom
+  if (!keepLichess) delete cached?.lichess
+  if (!keepChess && !keepLichess) delete snapshot.updated
+  return snapshot
+}
+
+/** Read the username and report in one storage operation so the labels match the games. */
+export async function loadReport() {
+  const data = await browser.storage.local.get([STORAGE, 'username'])
+  const value = data[STORAGE] as Partial<Snapshot> | undefined
+  const account = {
+    chesscom: typeof data.username === 'string' ? data.username.trim() : '',
+    lichess: typeof value?.lichess === 'string' ? value.lichess.trim() : '',
+  }
+  const snapshot = filterAccounts({ ...value, games: Array.isArray(value?.games) ? value.games : [] }, account)
+  return { snapshot, account }
+}
+
 export async function loadSnapshot(): Promise<Snapshot> {
-  const value = (await browser.storage.local.get(STORAGE))[STORAGE] as Partial<Snapshot> | undefined
-  return { ...value, games: Array.isArray(value?.games) ? value.games : [] }
+  return (await loadReport()).snapshot
 }
 
 async function save(snapshot: Snapshot) {
   await browser.storage.local.set({ [STORAGE]: snapshot })
-}
-
-export async function accounts(snapshot?: Snapshot) {
-  const chesscom = (await getUsername()).trim()
-  const lichess = (snapshot ?? (await loadSnapshot())).lichess?.trim() ?? ''
-  return { chesscom, lichess }
 }
 
 /** Saves the optional Lichess username, or clears it together with its stored games. No network. */
@@ -40,13 +61,10 @@ export async function setLichess(name: string): Promise<Snapshot> {
   const value = name.trim()
   if (value && !validLichessName(value)) throw new Error('Enter a valid Lichess username.')
   return locked(STORAGE, async () => {
-    const snapshot = await loadSnapshot()
+    const { snapshot, account } = await loadReport()
     if (value) snapshot.lichess = value
-    else {
-      delete snapshot.lichess
-      delete snapshot.accounts?.lichess
-      snapshot.games = snapshot.games.filter((g) => !g.id.startsWith('lichess:'))
-    }
+    else delete snapshot.lichess
+    filterAccounts(snapshot, { ...account, lichess: value })
     await save(snapshot)
     return snapshot
   })
@@ -71,8 +89,7 @@ const failure = (site: string, e: unknown) =>
 
 /** Reads recent games, stores a bounded snapshot and marks the owner's departures due. */
 export async function refresh(packs: Pack[], now = Date.now()): Promise<Refreshed> {
-  const previous = await loadSnapshot()
-  const { chesscom, lichess } = await accounts(previous)
+  const { account: { chesscom, lichess } } = await loadReport()
   if (!chesscom && !lichess) throw new NoAccountError()
   const warnings: string[] = []
   const fetched: Game[] = []
@@ -97,23 +114,25 @@ export async function refresh(packs: Pack[], now = Date.now()): Promise<Refreshe
   // Merge into the snapshot as it is now (another tab may have refreshed meanwhile), under a
   // lock so two tabs never overwrite each other's games.
   const snapshot = await locked(STORAGE, async () => {
-    const latest = await loadSnapshot()
-    // Keep older cached games of the same accounts; drop games of a changed account.
-    const same = (site: 'chesscom' | 'lichess', name: string) =>
-      !!name && latest.accounts?.[site]?.toLowerCase() === name.toLowerCase()
-    const kept = latest.games.filter((g) =>
-      g.id.startsWith('chesscom:') ? same('chesscom', chesscom) : same('lichess', lichess),
-    )
-    // Cleared or changed while this check ran: the old account's games are not stored again.
-    const outdated = !!lichess && latest.lichess?.toLowerCase() !== lichess.toLowerCase()
-    const byId = new Map<string, Game>()
-    for (const game of [...fetched, ...kept].filter((g) => !outdated || !g.id.startsWith('lichess:'))) if (!byId.has(game.id)) byId.set(game.id, game)
+    const { snapshot: latest, account } = await loadReport()
+    // An old request must never replace a newer player's games, even when the
+    // other site is still linked to the original account.
+    const acceptChess = samePlayer(chesscom, account.chesscom)
+    const acceptLichess = samePlayer(lichess, account.lichess)
+    if (!acceptChess && !acceptLichess) return latest
+    const byId = new Map(latest.games.map((g) => [g.id, g]))
+    for (const game of fetched) {
+      if (game.id.startsWith('chesscom:') ? acceptChess : acceptLichess) byId.set(game.id, game)
+    }
     const games = [...byId.values()].sort((a, b) => (b.end ?? 0) - (a.end ?? 0)).slice(0, MAX_GAMES)
     const next: Snapshot = {
-      // The Lichess setting as saved now (setLichess may have run in another tab).
-      ...(latest.lichess && { lichess: latest.lichess }),
-      accounts: { ...(chesscom && { chesscom }), ...(lichess && !outdated && { lichess }) },
-      updated: now,
+      ...latest,
+      accounts: {
+        ...latest.accounts,
+        ...(acceptChess && { chesscom }),
+        ...(acceptLichess && { lichess }),
+      },
+      updated: Math.max(latest.updated ?? 0, now),
       games,
     }
     await save(next)

@@ -120,7 +120,7 @@ test('reads archives only on request, adds up and makes departures due once', as
   await expect(check).toBeDisabled()
 
   await page.evaluate((username) => (globalThis as any).chrome.storage.local.set({ username }), OWNER)
-  await page.reload()
+  // The popup can save a name while the trainer is already open.
   await expect(check).toBeEnabled()
   await expect(report).toContainText('when you press the button')
   expect(requests).toEqual([])
@@ -249,4 +249,15 @@ test('leaving Home while Add a line is checking stops it: no edit, no jump to th
   await expect(page.locator('.session')).toHaveAttribute('data-mode', 'drill')
   const all = await overlays(page)
   expect(Object.values(all).some((o) => o.added?.[key(fenOf(['e2e4']))]?.includes(gap))).toBe(false)
+})
+
+test('an open report drops the previous player when the popup switches accounts', async ({ context, page, root }) => {
+  const requests = await archives(context)
+  const report = await checkGames(page, root)
+  const before = requests.length
+  await page.evaluate(() => (globalThis as any).chrome.storage.local.set({ username: 'different_user' }))
+  await expect(report.locator('.gr-meta')).toContainText('different_user')
+  await expect(report.locator('.gr-meta')).not.toContainText('3 games')
+  await expect(report.locator('li[data-kind]')).toHaveCount(0)
+  expect(requests.length).toBe(before)
 })
