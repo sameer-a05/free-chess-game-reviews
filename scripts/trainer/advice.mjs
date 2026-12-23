@@ -62,7 +62,7 @@ const BARE = /^[a-h][1-8]$/
 /** Words after which a bare square is a pawn move. */
 const PUSH = /(?:\b(?:play|plays|played|push|pushes|then|prepare|prepares|preparing|after|if|once|later|followed by|met by|answer with|answered by|meet \S+ with|reply|replies|threat of|continue with|instead|first)|\bbreak|\bwith)\s$/i
 /** The clause calls the move bad or hypothetical, or (before the move) rules it out. */
-const BAD = /\b(?:mistake|blunder|loses?|losing|drops?|would (?:lose|drop|allow|leave|let|cost|give|hang|trap|fail|only|just|be (?:worse|bad|a mistake))|cannot|can't|too early|fails?|runs into|walks into|careful|beware|impossible|tempting|wrong|bad)\b/i
+const BAD = /\b(?:mistake|blunder|loses?|losing|drops?(?! back)|would (?:lose|drop|allow|leave|let|cost|give|hang|trap|fail|only|just|be (?:worse|bad|a mistake))|cannot|can't|too early|fails?|runs into|walks into|careful|beware|impossible|tempting|wrong|bad)\b/i
 const BAD_BEFORE = /\b(?:no longer|not|don't|never|avoids?|without|instead of|rather than|prevents?|prevented|stops?|before)\b/i
 /** "Bxd6 allows ...Qxf2 mate": the move before the word is the bad one. */
 const BAD_AFTER = /^[^,;]*\ballows?\b/i
@@ -115,6 +115,7 @@ export function mentions(text) {
     m.sentence = s[0]
     m.sentenceText = text.slice(...s)
     m.clause = text.slice(...c)
+    m.said = text.slice(c[0], m.start) // the clause before the move
     m.lead = text.slice(s[0], m.start)
     out.push(m)
   }
@@ -276,7 +277,7 @@ export function* readText({ text, color, before, after, own, path, sans = [] }) 
       const played = sans.some((x, i) => x.replace(/[+#]$/, '') === m.san && (i % 2 ? 'b' : 'w') === m.side)
       if (played) {
         item.status = 'played'
-        if (m.side === color && ADVISED.test(m.clause.slice(0, m.clause.indexOf(m.san)))) item.fault = 'has already been played'
+        if (m.side === color && ADVISED.test(m.said)) item.fault = 'has already been played'
       }
       else if (legalLater(near, m.side, m.san)) item.status = 'later'
       else item.status = IMPOSSIBLE.test(m.sentenceText) ? 'impossible' : 'illegal'
@@ -288,7 +289,7 @@ export function* readText({ text, color, before, after, own, path, sans = [] }) 
     const moved = play(hit.on, m.san)
     Object.assign(item, { undotted: side !== m.side || undefined, on: hit.on, uci: moved.uci, board: hit.kind, status: 'legal', reply: hit.reply })
     if (side === color && hit.kind !== 'named') {
-      const lead = m.clause.slice(0, Math.max(0, m.clause.indexOf(m.san)))
+      const lead = m.said
       // "...dxe5 loses a pawn to Qxd8+": the bad move is the opponent's, and the answer must be good.
       const culprit = all.findLast((x) => x.side !== color && x.end <= m.start && x.start >= m.start - lead.length)
       const blame = culprit ? m.clause.slice(0, culprit.start - m.start + lead.length) + m.clause.slice(lead.length) : m.clause
