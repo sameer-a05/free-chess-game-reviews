@@ -1,0 +1,28 @@
+Find the move that changed your game, try a better one, then practice the opening where you went off course. Free Chess Review brings game analysis and the Opening Trainer together in one Chrome extension.
+
+REVIEW A FINISHED GAME
+
+Paste a completed PGN or choose Free Review on a supported Chess.com or Lichess game page. You can also save your Chess.com username and choose Review my last game. Auto-review is on by default once you save a username. It checks the public archive during play and briefly afterward, then opens eligible finished games in a background tab. You can switch it off in the popup. Lichess reviews are manual.
+
+• Jump to a turning point on the graph and compare both players’ accuracy.
+• Choose Best to see a better move, play your own alternative on the board and explore the reply. Resume takes you back to the game.
+• Retry mistakes and blunders without seeing the answer first.
+• Pick Quick, Standard or Deep analysis. Revisit saved games and track common mistakes.
+
+PRACTICE YOUR OPENINGS
+
+When a finished game matches a saved username and one of your openings, choose Practice this line in the review summary to drill that position.
+
+As White, learn the Vienna Game, the Alapin against the Sicilian and the Fantasy Variation against the Caro-Kann. As Black, practice the King’s Indian Defense and the Caro-Kann.
+
+• Learn walks through a line and explains each of your moves.
+• Drill asks you to find the moves from memory. Missed moves and hints bring a position back sooner.
+• Play it out lets you continue against Stockfish at three strength settings and check how your moves held up.
+• Check recent games compares your finished games with your openings and brings missed positions back for practice.
+• Edit your moves, add replies, turn lines off or import and export opening lines as PGN.
+
+Stockfish runs locally. You can review a pasted game and use the bundled opening lessons offline without an account or subscription. Reviews, practice history and edits stay in your Chrome profile. Online game lookups use public APIs. Optional explanations from OpenAI use your own API key, send the selected move and position with the engine line to OpenAI and may incur charges.
+
+Game review supports completed standard chess games. The extension never reads a live board or displays engine suggestions on a game site.
+
+Free software under GNU GPL version 3. Powered by Stockfish and chessground. Not affiliated with, endorsed by, or sponsored by Chess.com.

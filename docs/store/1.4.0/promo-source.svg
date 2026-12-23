@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280">
+  <defs>
+    <linearGradient id="back" x1="0" y1=".0" x2=".6" y2="1">
+      <stop stop-color="#143c33"/><stop offset="1" stop-color="#0b201f"/>
+    </linearGradient>
+    <radialGradient id="aura"><stop stop-color="#408b60"/><stop offset="1" stop-color="#2d6753" stop-opacity="0"/></radialGradient>
+    <linearGradient id="under" x2="0" y2="1">
+      <stop stop-color="#6edbb5" stop-opacity=".43"/><stop offset="1" stop-color="#2d9f77" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="piece" x1=".35" y1="0" x2=".65" y2="1">
+      <stop stop-color="#fffdeb"/><stop offset=".63" stop-color="#fffaf0"/><stop offset="1" stop-color="#bedfd0"/>
+    </linearGradient>
+    <linearGradient id="medal" x2="0.5" y2="1"><stop stop-color="#c3ef73"/><stop offset="1" stop-color="#73bf41"/></linearGradient>
+    <pattern id="board" width="144" height="144" patternUnits="userSpaceOnUse" patternTransform="translate(0 -6.66) scale(1.0185185)">
+      <path d="M0 0H72V72H0ZM72 72h72v72H72Z" fill="#79d1aa" opacity=".085"/>
+    </pattern>
+    <path id="knight" fill-rule="evenodd" d="M7 23h18v3H7zM9 21c0-4 7-5 7-9l-6 4-3-3 6-6V4l4 2c7 1 7 10 7 15h-5c1-3 1-5-1-7 0 4-5 5-5 7z"/>
+  </defs>
+  <rect width="440" height="280" fill="url(#back)"/>
+  <ellipse cx="233" cy="114" rx="265" ry="214" fill="url(#aura)"/>
+  <rect width="440" height="280" fill="url(#board)"/>
+  <path d="M-5 166L43 166L80 129L119 168L161 168L193 136L249 162L294 162L369 87L405 87L447 45V280H-5Z" fill="url(#under)"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-5 166L43 166L80 129L119 168L161 168L193 136L249 162L294 162L369 87L405 87L447 45" fill="none" stroke="#61dfad" stroke-width="5"/>
+    <g fill="#77ebc2" stroke="#154539" stroke-width="3.5"><circle cx="43" cy="166" r="7"/><circle cx="80" cy="129" r="9"/><circle cx="119" cy="168" r="7"/><circle cx="369" cy="87" r="8"/><circle cx="405" cy="87" r="7"/></g>
+    <g transform="translate(87 16) scale(8.45)">
+      <use href="#knight" y=".95" fill="#081f1c" stroke="#081f1c" stroke-width="1.35"/>
+      <use href="#knight" fill="url(#piece)" stroke="#142f28" stroke-width=".38" />
+      <circle cx="13.25" cy="10" r="1.1" fill="#142f28"/>
+    </g>
+    <g transform="translate(292 83)">
+      <circle cy="3" r="32" fill="#112f24"/>
+      <circle r="30" stroke="#112f24" stroke-width="4" fill="url(#medal)"/>
+      <path d="M0-18L5-6L18-5L8 4L11 17L0 10L-11 17L-8 4L-18-5L-5-6Z" fill="#122f26" stroke="#122f26" stroke-width="1.4"/>
+    </g>
+  </g>
+</svg>
