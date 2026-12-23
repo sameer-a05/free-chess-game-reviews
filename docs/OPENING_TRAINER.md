@@ -145,6 +145,7 @@ Board on the left (sounds on), right panel with the coach bubble (portrait, one 
 4. There is exactly one active owner move per owner-to-move position, and transpositions don't conflict.
 5. Every owner move has an idea comment, and every main-line leaf has a plan.
 6. Pack sizes are reported (positions, cards, max depth).
+7. Every move written in an idea, plan or trap note is legal where the text puts it, and every move a text recommends is checked at depth 20: at most 1.5 pawns worse than the best move, and never into an avoidable mate, unless the text calls it a mistake. `scripts/trainer/advice.mjs` explains how a text is read. Claims in words ("wins a pawn") still need the chess reviewer.
 
 The **chess reviewer agent** independently plays through every main line and trap, spot-checks at least 20% of sidelines, compares choices against the stated systems in 3.1, and returns findings. Content does not merge until its findings are fixed or explained in `DECISIONS.md`.
 

@@ -13,7 +13,8 @@ One author writes one pack. Read this, then `src/trainer/repertoires/alapin.pgn`
 2. **Check the moves at depth 20 before writing text.** `node scripts/trainer/validate.mjs --pack <id> --refresh`, then `node scripts/heavy.mjs "<id>: engine" -- node scripts/trainer/validate.mjs --pack <id> --engine`. An owner move more than 50 cp behind the best must be replaced through the spec. `<id>.exceptions.json` is only for established theory.
 3. **Write the texts.** `draft.mjs <id> sheet` prints each owner move without an idea (`#ref`) and each leaf without a plan (`%ref`) with facts about the board. Write a notes file, one text per line, `#ref text` or `%ref text`, and merge it with `draft.mjs <id> text notes.txt`. `--under "e4 c6 d4"` limits the sheet to one branch.
 4. **Check the texts.** `draft.mjs <id> claims` prints each text next to who stands on, attacks and defends every square it names. Read all of it and fix what is not true.
-5. **Finish.** `node scripts/trainer/validate.mjs --pack <id>` passes offline and `npx vitest run tests/trainer/content.test.ts` passes. Update the checkpoint and push.
+5. **Check the moves in the texts.** `node scripts/heavy.mjs "<id>: advice" -- node scripts/trainer/advice.mjs --pack <id> --engine`. Fix the text, not the check. Write lines out ("After ...Nxe4 Nxe4 Qxd4") instead of "take, then take back", so that the checker and the reader see the same board.
+6. **Finish.** `node scripts/trainer/validate.mjs --pack <id>` passes offline and `npx vitest run tests/trainer/content.test.ts` passes. Update the checkpoint and push.
 
 Engine work always goes through `heavy.mjs`; waiting for the lock is normal. Start it in the background and write texts meanwhile. Put temporary files in the scratchpad folder the lead gives you, not in the repo.
 
