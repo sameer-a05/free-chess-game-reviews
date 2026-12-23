@@ -2,11 +2,11 @@
 
 ## 1.4.0 release (23 December 2026)
 
-**State: @STATE@**
+**State: released. The ZIP on test-builds was built from main at a83e268 and main is tagged v1.4.0. Later commits on main change documents only.**
 
 What was done, in order: explanation checker and corrected texts in all five packs, chess review of every changed text (two reviewers, two rounds), cause of the flaky one-click test found and the test replaced, documents and screenshots for 1.4.0, full test on the final commit by the lead and again by the independent reviewer, merge into trainer/main and main, ZIP built from main. Results are at the top of [STATUS](../STATUS.md), reasons in [DECISIONS](../DECISIONS.md).
 
-**Branches.** After the merge, every trainer/* branch fully contained in main was deleted from GitHub: @DELETED@.
+**Branches.** After the merge, every trainer/* branch fully contained in main is deleted from GitHub (last commit in brackets, all of them in the history of main): astra-fixes (a73166f), astra-store (d96ff36), content (c223c51), content-caro (9187414), content-fantasy (a797f31), content-kid (c023a72), docs-140 (b5199ca), finish-140 (2c939fa), flaky-140 (5781700), games (f13de41), logic (593cf8f), main (a83e268), release (a83e268), review-link (7fea6d9), shared (b9abce4), stage-s4 (a8278a6), stage-t1 (1102595), ui (b197ce5). Local copies on the Mac were left alone.
 
 Kept:
 - `trainer/stage` has one commit that is not in main, b99f87e. It is only a merge of trainer/ui dadf91c and trainer/games f13de41, and both of those are in main. It can go whenever the owner says so.

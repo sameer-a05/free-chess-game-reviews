@@ -4,7 +4,7 @@
 
 [Install with Dots](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/DOTS.md) · [What changed in 1.4.0](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/STATUS.md)
 
-SHA-256 of the 1.4.0 ZIP: `@SHA256@`
+SHA-256 of the 1.4.0 ZIP: `f9aa993ee4fc5b05cbb211a69c64dbef66e815c7c6cae4eb74eb7e0acfea45b3`
 
 Version 1.4.0 adds move sounds and the Opening Trainer to the game review. The trainer has five repertoires. As White: the Vienna Game, the Fantasy against the Caro-Kann and the Alapin against the Sicilian. As Black: the King’s Indian against 1.d4, 1.c4, 1.Nf3 and most other first moves, and the Caro-Kann against 1.e4. Open it with the **Opening Trainer** button in the popup.
 
@@ -18,7 +18,7 @@ This branch holds the builds for local testing. Each extension ZIP has the Chrom
 
 | Version | Matching source and build instructions | Verification |
 | --- | --- | --- |
-| **1.4.0** (current) | [Source for 1.4.0](https://github.com/sameer-a05/free-chess-game-reviews/tree/@SOURCE_COMMIT@) | [SHA-256 checksum](SHA256SUMS.txt) |
+| **1.4.0** (current) | [a83e268](https://github.com/sameer-a05/free-chess-game-reviews/tree/a83e2686731609c4d74bc9d75a37bb199bcc3d75) | [SHA-256 checksum](SHA256SUMS.txt) |
 | 1.3.0 | [09a0a03](https://github.com/sameer-a05/free-chess-game-reviews/tree/09a0a03f448a27333cc32eafd3825df7cbcd68c0) | [SHA-256 checksum](SHA256SUMS.txt) |
 | 1.2.1 | [8d8ac94](https://github.com/sameer-a05/free-chess-game-reviews/tree/8d8ac944984f667b5818c032e253c6cc38ca06b8) | [SHA-256 checksum](SHA256SUMS.txt) |
 | 1.2.0 | [7cf6102](https://github.com/sameer-a05/free-chess-game-reviews/tree/7cf610259017db4fcc23b6b06eb31101de7a4148) | [SHA-256 checksum](SHA256SUMS.txt) |

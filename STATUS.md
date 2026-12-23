@@ -2,13 +2,24 @@
 
 **[Download the Chrome extension · 1.4.0](https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.4.0-chrome.zip)** · [How to install and try it](docs/TESTING.md) · [Install with Dots](docs/DOTS.md)
 
-SHA-256 `@SHA256@`
+SHA-256 `f9aa993ee4fc5b05cbb211a69c64dbef66e815c7c6cae4eb74eb7e0acfea45b3`
 
 New in 1.4.0: move sounds, and the **Opening Trainer** with five repertoires. Nothing was sent to the Chrome Web Store.
 
 ## Test results
 
-@RESULTS@
+All passed on the exact release commit, [a83e268](https://github.com/sameer-a05/free-chess-game-reviews/tree/a83e2686731609c4d74bc9d75a37bb199bcc3d75). The independent reviewer repeated the full run from a clean install and got the same results and the same ZIP. There were no failures, so there is no failure text.
+
+| Check | Passed | Failed |
+|---|---:|---:|
+| Type checking | yes | |
+| Unit tests | 344 | 0 |
+| Repertoire checks, one per repertoire | 5 | 0 |
+| Production build | yes | |
+| Browser tests | 79 | 0 |
+| Tests on the extracted ZIP built from `main`: one full drill in each of the five repertoires, the trainer home, and two game review tests | 8 | 0 |
+
+The published ZIP was downloaded again from the public link: its checksum matches, and its files are identical to the tested ones. Both runs used Node 22.14 on a Mac, and Chromium. Only documents changed after the release commit.
 
 ## Explanation checker
 

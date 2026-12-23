@@ -26,7 +26,7 @@ Install and pin Free Chess Review 1.4.0 for me in the desktop Chrome profile I u
 1. Download the built extension from this exact URL.
 https://github.com/sameer-a05/free-chess-game-reviews/raw/refs/heads/test-builds/free-chess-review-1.4.0-chrome.zip
 If a checksum tool is available, verify the ZIP has this SHA-256 before extracting. Stop if it differs.
-@SHA256@
+f9aa993ee4fc5b05cbb211a69c64dbef66e815c7c6cae4eb74eb7e0acfea45b3
 
 2. Extract the ZIP to a fresh folder. In the normal file manager, find the folder with manifest.json, popup.html, review.html and the stockfish folder side by side. Verify the manifest says Free Chess Review, version 1.4.0. GitHub’s Code > Download ZIP gives you source files and won't work here.
 
