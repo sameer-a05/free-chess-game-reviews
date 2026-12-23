@@ -30,6 +30,8 @@ trap: e4 c6 d4 d5 f3 dxe4 fxe4 e5 Nf3 Bg4 Bc4 | Bxf3 Qxf3 Qe7 O-O
 # 3...dxe4 4.fxe4, other fourth moves
 main: e4 c6 d4 d5 f3 dxe4 fxe4 Nf6 e5 Nd5 c4 Nb6 Nc3 g6 Nf3 Bg7 Be3 O-O +3
 line: e4 c6 d4 d5 f3 dxe4 fxe4 Nf6 e5 Nd5 c4 Nb6 Nc3 Bf5 Nf3 e6 +3
+line: e4 c6 d4 d5 f3 dxe4 fxe4 Nf6 e5 Nd5 c4 Nb6 Nc3 Bf5 Nf3 e6 Bd3 Bxd3 Qxd3
+line: e4 c6 d4 d5 f3 dxe4 fxe4 Nf6 e5 Nd5 c4 Nb6 Nc3 Bf5 Nf3 e6 Bd3 Na6 Bxf5
 line: e4 c6 d4 d5 f3 dxe4 fxe4 Nf6 e5 Bg4 Be2 Bxe2 Qxe2
 line: e4 c6 d4 d5 f3 dxe4 fxe4 e6 Nf3 Nf6 e5 Nd5 c4
 line: e4 c6 d4 d5 f3 dxe4 fxe4 e6 Nf3 c5 d5 exd5 exd5
@@ -38,6 +40,7 @@ line: e4 c6 d4 d5 f3 dxe4 fxe4 g6 Nf3 Bg7 Bc4
 # 3...e6
 main: e4 c6 d4 d5 f3 e6 Nc3 Bb4 Bd2 Ne7 Bd3 O-O +7
 line: e4 c6 d4 d5 f3 e6 Nc3 Bb4 Bd2 Ne7 Bd3 c5 dxc5 Bxc5
+line: e4 c6 d4 d5 f3 e6 Nc3 Bb4 Bd2 Ne7 Bd3 dxe4 fxe4 Qxd4 Nf3
 line: e4 c6 d4 d5 f3 e6 Nc3 Bb4 Bd2 dxe4 Nxe4 Bxd2+ Qxd2 +2
 line: e4 c6 d4 d5 f3 e6 Nc3 Bb4 Bd2 dxe4 Nxe4 Be7
 trap: e4 c6 d4 d5 f3 e6 Nc3 Bb4 Bd2 dxe4 Nxe4 | Qxd4 c3
@@ -57,7 +60,7 @@ line: e4 c6 d4 d5 f3 e6 Nc3 c5 exd5 exd5 dxc5 d4 Ne4
 # 3...g6
 main: e4 c6 d4 d5 f3 g6 Nc3 Bg7 Be3 dxe4 fxe4 Nf6 Nf3 O-O Qd2 Bg4 +3
 line: e4 c6 d4 d5 f3 g6 Nc3 Bg7 Be3 dxe4 fxe4 Nf6 Nf3 Ng4 Bf4 e5 dxe5 Qxd1+ Rxd1
-line: e4 c6 d4 d5 f3 g6 Nc3 Bg7 Be3 Qb6 Qd2 Qxb2 Rb1 Qa3 Bd3
+line: e4 c6 d4 d5 f3 g6 Nc3 Bg7 Be3 Qb6 Rb1
 line: e4 c6 d4 d5 f3 g6 Nc3 Bg7 Be3 Nf6 e5 Nfd7 f4
 # 3...Qb6
 main: e4 c6 d4 d5 f3 Qb6 Nc3 dxe4 fxe4 e5 Nf3 exd4 Qxd4 Qxd4 Nxd4 Nf6 +4
@@ -101,4 +104,5 @@ line: e4 c6 d4 e6 Nc3 Bb4 a3 Bxc3+ bxc3
 line: e4 c6 d4 e6 Nc3 Nf6 e5 Nd5 Ne4
 line: e4 c6 d4 e6 Nc3 Qc7 Nf3
 line: e4 c6 d4 Nf6 e5 Nd5 c4 Nc7 +3
+line: e4 c6 d4 Nf6 e5 Nd5 c4 Nb6 Nc3
 trap: e4 c6 d4 Nf6 e5 | Ne4 f3
