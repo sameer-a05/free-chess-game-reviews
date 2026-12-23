@@ -246,7 +246,9 @@ export function* readText({ text, color, before, after, own, path, sans = [] }) 
     }
     let side = m.side
     let hit = yield* place(m)
-    if (!hit && !m.dotted && !m.bare) {
+    const near = [...new Set([line, base, plan, before].filter(Boolean))]
+    // Black's move written without dots, but only when White could not play it even later.
+    if (!hit && !m.dotted && !m.bare && !legalLater(near, m.side, m.san)) {
       hit = yield* place({ ...m, side: other(m.side) })
       if (hit) side = other(m.side)
     }
@@ -256,7 +258,7 @@ export function* readText({ text, color, before, after, own, path, sans = [] }) 
       // "Black's ...a6 cost time": a move already on the board.
       const played = sans.some((x, i) => x.replace(/[+#]$/, '') === m.san && (i % 2 ? 'b' : 'w') === m.side)
       if (played) item.status = 'played'
-      else if (legalLater([...new Set([line, base, plan, before].filter(Boolean))], m.side, m.san)) item.status = 'later'
+      else if (legalLater(near, m.side, m.san)) item.status = 'later'
       else item.status = IMPOSSIBLE.test(m.sentenceText) ? 'impossible' : 'illegal'
       results.push(item)
       last = { ...m, side }
@@ -264,7 +266,7 @@ export function* readText({ text, color, before, after, own, path, sans = [] }) 
       continue
     }
     const moved = play(hit.on, m.san)
-    Object.assign(item, { on: hit.on, uci: moved.uci, board: hit.kind, status: 'legal', reply: hit.reply })
+    Object.assign(item, { undotted: side !== m.side || undefined, on: hit.on, uci: moved.uci, board: hit.kind, status: 'legal', reply: hit.reply })
     if (side === color && hit.kind !== 'named') {
       const lead = m.clause.slice(0, Math.max(0, m.clause.indexOf(m.san)))
       if (BAD.test(m.clause) || BAD_BEFORE.test(lead) || BAD_AFTER.test(m.clause.slice(lead.length))) item.exempt = true
