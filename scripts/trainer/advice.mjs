@@ -69,7 +69,7 @@ const BAD_AFTER = /^[^,;]*\ballows?\b/i
 /** The text offers another move for the position its own move was played in. */
 const ALTERNATIVE = /\b(?:instead|rather|than|trading|taking|recaptur\w*)\b/i
 /** The text says the move is for later. */
-const LATER = /\b(?:later|once|when|eventually|goal|after|if|unless|until|before|ideas?|threat|threatens?|possible|prepares?|preparing|aim|so that|ready|in the air|follows?|next)\b/i
+const LATER = /\b(?:later|once|when|eventually|goal|after|if|unless|until|before|ideas?|threat(?:s|ens?|ened)?|possible|prepares?|preparing|aim|so that|ready|in the air|follows?|next)\b/i
 const IMPOSSIBLE = /\b(?:cannot|can't|can no longer|no longer|not|never|impossible|prevents?|prevented|stops?|without|illegal|pinned)\b/i
 
 /** Splits a text into mentions: { san, side, start, end, clause, sentence, chained, bare, number }. */
@@ -232,6 +232,13 @@ export function* readText({ text, color, before, after, own, path, sans = [] }) 
       const answered = all.some((x) => x.side !== color && x.san === reply.san.replace(/[+#]$/, ''))
       const forcing = reply.captured || /[+#]/.test(reply.san) || answered
       if (play(next, m.san) && (!forcing || !free(base, m))) return { on: next, kind: 'reply', reply: reply.san }
+    }
+    // In check the opponent cannot pass, so the best reply is played.
+    for (const key of follows || !started ? [line, base] : [base]) {
+      if (!key || turnOf(key) === color || !boardOf(key).isCheck() || boardOf(key).isGameOver()) continue
+      const r = yield { key }
+      const hit = exact(moveOn(key, r.best), m, 'reply')
+      if (hit) return { ...hit, reply: boardOf(key).move({ from: r.best.slice(0, 2), to: r.best.slice(2, 4), promotion: r.best[4] }).san }
     }
     return (follows && free(line, m)) || free(plan, m) || free(base, m) || free(line, m) || exact(line, m) || exact(shadow, m, 'free') || exact(before, m)
   }
