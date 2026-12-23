@@ -1,104 +1,78 @@
 # Publish Free Chess Review on the Chrome Web Store
 
-**Start with Unlisted for friends.** Anyone with the link can install it, and Chrome handles updates. Choose Private with trusted testers if you need to limit access by account. Choose Public when you want the extension to appear in search. Google [reviews all three options](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution).
+This guide covers version 1.4.0. The [listing materials](store/1.4.0/) are separate from the extension ZIP. This folder contains no installable build.
+
+For a friends-only trial, choose **Private** with trusted testers to restrict access by account, or **Unlisted** if anyone with the link may install it. Chrome handles updates for both. Choose **Public** for a searchable listing. Google [reviews all three options](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution).
 
 ## First submission
 
 1. Enable Google 2-Step Verification on an account you plan to keep. [Register as a developer](https://developer.chrome.com/docs/webstore/register), pay the one-time registration fee and complete the publisher, verification and contact fields.
-2. Download the [1.3.0 submission kit](https://github.com/sameer-a05/free-chess-game-reviews/raw/9f518de644f431ea2fa35a3458c5ba524ac31911/free-chess-review-1.3.0-store-assets.zip) and extract it once. In the [Developer Dashboard](https://chrome.google.com/webstore/devconsole/), choose **Add new item** and upload only the enclosed **UPLOAD-1.3.0.zip**. Leave this inner ZIP compressed. It contains `manifest.json` at the root.
-3. In **Store listing**, paste the description from `Description.txt`. Add the language, category, support contact, icon and screenshots from the kit.
-4. Complete **Privacy practices** using the [disclosures below](#dashboard-disclosures). Check the answers against the extension and enter the public privacy policy link. Add the [test instructions](#test-instructions) to help Google reproduce a review without an account.
-5. Set **Distribution** to free, select your regions and choose visibility. Choose **Submit for Review**. To control the launch date, deselect automatic publishing and publish manually within [Google’s stated window](https://developer.chrome.com/docs/webstore/publish).
-6. Once published, open the listing and test **Add to Chrome** in a fresh profile. For an unlisted test, give friends the listing URL. To launch publicly, change **Distribution** on the same item to **Public**, submit the change and publish when approved.
+2. Obtain the final tested `free-chess-review-1.4.0-chrome.zip` from the release owner. Match its SHA-256 to the release checksum. Check that the root `manifest.json` identifies Free Chess Review 1.4.0 and Manifest V3. Keep the ZIP compressed. In the [Developer Dashboard](https://chrome.google.com/webstore/devconsole/), choose **Add new item** and upload that package. The old 1.3.0 kit and GitHub source archive are unsuitable.
+3. In **Store listing**, set the language, category and support contact. Use the [listing copy](#listing) and [images](#screenshots).
+4. Complete **Privacy practices** using the [disclosures below](#dashboard-disclosures). Check them against the final build and confirm the public policy link shows the new trainer disclosures when signed out. Add the [test instructions](#test-instructions).
+5. Confirm that the public [repository](https://github.com/sameer-a05/free-chess-game-reviews) includes the source matching this ZIP and the [third-party notices](../THIRD_PARTY.md). Set **Distribution** to free, select regions and visibility and choose **Submit for Review** when ready. For a controlled launch, deselect automatic publishing and publish manually within [Google’s stated window](https://developer.chrome.com/docs/webstore/publish).
+6. After publication, try **Add to Chrome** in a fresh profile. To move an unlisted trial to a public launch, change **Distribution** on the same item to **Public**, submit the change and publish when approved.
 
-**Package check** — The [kit checksum](https://github.com/sameer-a05/free-chess-game-reviews/blob/9f518de644f431ea2fa35a3458c5ba524ac31911/SHA256SUMS.txt) covers the download. The enclosed extension ZIP has SHA-256 `0b5421ba49db93a1418447ad2c1ae968ad8d0dc39f170fe182903389c40c499e`. It uses the same version, permissions, scripts and engine as the original 1.3.0 test ZIP. A clean build picked up the current opening data attribution in `THIRD_PARTY.md`.
-
-**Moving your own installation** — Disable your unpacked copy before installing from the store. It can have a different extension ID, so save your username again. Chrome keeps reviews and settings separate by ID. Keep the old copy disabled for access to its history. Removing it erases its local data.
+**Moving from an unpacked copy.** Before switching, use **Edit repertoire → Export PGN** to save any opening lines you want to keep. Disable the unpacked copy. The store installation may have a different extension ID. Chrome keeps data separate by ID, so you may need to save your username and import your opening lines again. PGN exports omit drill progress and review history. Keep the previous copy disabled to retain its local data. Removing it erases that data.
 
 ## Future releases
 
-1. Increase the extension version, for example from 1.3.0 to 1.3.1. Follow the [build and verification instructions](../README.md#build-and-verify), test the new ZIP, and retain a public link to the matching source and [third-party notices](../THIRD_PARTY.md). The [1.3.0 source](https://github.com/sameer-a05/free-chess-game-reviews/tree/09a0a03f448a27333cc32eafd3825df7cbcd68c0) is pinned for this build.
-2. Open the **same item** in the dashboard, choose **Package → Upload New Package**, update the listing and disclosures as needed, then [submit for review and publish](https://developer.chrome.com/docs/webstore/update). GitHub pushes alone do not update the store.
-3. [Chrome checks for updates](https://developer.chrome.com/docs/extensions/develop/concepts/extensions-update-lifecycle) at startup and every few hours. Close active review tabs to let an update finish. For a manual check, enable **Developer mode** at `chrome://extensions` and click **Update**. [Unpacked copies have a different process](TESTING.md#update-or-remove).
+1. Increase the extension version. Follow the [build and verification instructions](../README.md#build-and-verify), test the new ZIP and publish the corresponding source, checksum and notices. Refresh the images and disclosures when behavior changes.
+2. Open the **same item** in the dashboard, choose **Package → Upload New Package** and [submit for review and publish](https://developer.chrome.com/docs/webstore/update). GitHub pushes alone do not update the store.
+3. [Chrome checks for updates](https://developer.chrome.com/docs/extensions/develop/concepts/extensions-update-lifecycle) at startup and every few hours. Close active extension tabs to let the update finish. For a manual check, enable **Developer mode** at `chrome://extensions` and click **Update**. [Unpacked copies have a different process](TESTING.md#update-or-remove).
 
 ## Test instructions
 
-Open the extension popup. Under **Paste PGN**, paste this completed game and choose **Review PGN**. No account, login or API key is required.
+No account, API key or live game is required.
+
+1. Open the popup. Under **Paste PGN**, paste the completed sample game below and choose **Review PGN**.
+2. Wait for the summary, choose **Start Review**, select **5.Nxf7** and click **Best**. Expect **Bxf7+**. Choose **Try it**, then **Resume** to return to the recorded game.
+3. Open the same popup and choose **Opening Trainer**. A new tab lists five repertoires. Choose **Learn** on the Alapin card and step forward twice to see White’s idea for **2.c3**. Use **Repertoires** to return.
+4. Choose **Drill** on the Black Caro-Kann card. After White plays **1.e4**, press **Hint** to mark the piece and again to see **1...c6**. Play the move. The trainer replies and asks for your next move.
 
 ```pgn
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3# 0-1
 ```
 
-Wait for the summary, choose **Start Review**, select **5.Nxf7** and click **Best**. The board should show **Bxf7+**. Choose **Try it**, then **Resume** to return to the game.
-
-For the second feature, open the popup and choose **Opening Trainer**. On any repertoire card choose **Learn** to be shown a line, or **Drill** to play it from memory. **Hint** marks the piece to move, and a second press shows the move. No account or network access is needed.
-
 ## Listing
 
-**Free Chess Review**
+Chrome reads the name **Free Chess Review** and the short description from the manifest.
 
-Free chess study: review your finished games and practice your openings, with Stockfish running locally in your browser.
+> Free chess study: review your finished games and practice your openings, with Stockfish running locally in your browser.
 
-### Description
-
-Study your own chess for free. See where a finished game turned, then practice the openings you play.
-
-**Review a game.** Open Free Review from a Chess.com or Lichess game page, find your latest game from the toolbar or paste a completed PGN. No account or subscription is required.
-
-- Save a Chess.com username once to review new games automatically in a background tab. This option is on by default. You can turn it off in the popup. Results depend on publication in the public archive.
-- Step through the game on an interactive board and compare your moves with Stockfish’s recommendations.
-- Try a different move on the review board, follow a suggested reply, and jump back to the recorded game.
-- Ask Stockfish to search one position more deeply without rerunning the whole game.
-- Select a turning point on the evaluation graph to see the position and the change in winning chances.
-- Compare accuracy and move ratings for both players.
-- Retry mistakes and blunders on a board that hides the answer.
-- See accuracy by time class and find common blunder patterns across locally cached games.
-- Choose Quick, Standard or Deep analysis and reopen past reviews from the local cache.
-
-**Practice your openings.** The Opening Trainer is a separate study page, opened from the popup.
-
-- Five repertoires for club players: the Vienna Game, the Fantasy Variation against the Caro-Kann and the Alapin against the Sicilian as White, and the King's Indian and the Caro-Kann as Black. Each of your moves has a short explanation and each line ends with a plan.
-- Learn a line move by move, then drill it from memory. Moves you miss come back sooner.
-- Your opponent plays the replies club players choose most often, taken from the open Lichess game database.
-- Play on from the end of a line against Stockfish at a limited strength.
-- Check your recent finished games to see where you or your opponent left your repertoire.
-- Change moves, add replies, and import or export PGN.
-
-Built-in move explanations work locally. Optional AI explanations require your own OpenAI API key and may incur charges. Stockfish runs on your device. The extension supports finished standard chess games only. It never reads a live board or adds evaluation arrows to a game site, and the Opening Trainer cannot be used on a game page.
-
-Free software under GNU GPL version 3. Powered by Stockfish and chessground.
-
-[Source code and build instructions](https://github.com/sameer-a05/free-chess-game-reviews) · [Privacy statement](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/PRIVACY.md)
-
-Not affiliated with, endorsed by, or sponsored by Chess.com.
+Paste the [plain-text description](store/1.4.0/description.txt) into the dashboard’s detailed description field.
 
 ## Screenshots
 
-Use the [128 × 128 icon](../public/icons/128.png) and one to five [screenshots](https://developer.chrome.com/docs/webstore/images). These PNGs are 1280 × 800.
+Use the [128 × 128 icon](../public/icons/128.png) and the [440 × 280 small promo PNG](store/1.4.0/promo-440x280.png) in their respective fields. The [editable promo artwork](store/1.4.0/promo-source.svg) is provided for future updates. The five screenshots below are 1280 × 800 PNGs. See [Chrome Web Store image guidance](https://developer.chrome.com/docs/webstore/images).
 
-1. [Compare both players in the summary](screenshots/summary.png)
-2. [Review a blunder](screenshots/mid-game.png)
-3. [Explore an alternative](screenshots/variation.png)
-4. [Review the opening](screenshots/start.png)
-5. [See the checkmate and final accuracy](screenshots/end.png)
+| Order | Screenshot | What it shows |
+| --- | --- | --- |
+| 1 | [Game review](store/1.4.0/01-game-review.png) | A blunder on f7, the coach’s explanation and the evaluation graph. |
+| 2 | [Popup](store/1.4.0/02-popup.png) | One toolbar menu for reviewing the last game, pasting PGN and opening the trainer. |
+| 3 | [Trainer home](store/1.4.0/03-trainer-home.png) | All five repertoires and the recent-games report. |
+| 4 | [Learn](store/1.4.0/04-learn.png) | The idea behind 5.exd5 in the Alapin, with the move shown on the board. |
+| 5 | [Drill](store/1.4.0/05-drill.png) | Practicing the Caro-Kann as Black, with feedback and the next reply. |
+
+These captures use the Chromium production build at [f12bcbc](https://github.com/sameer-a05/free-chess-game-reviews/tree/f12bcbc6ad594bbe5605ea4e911eb1507ab5fc54) and the [sample game](../tests/fixtures/blackburne.pgn). The popup capture displays the extension’s popup over its trainer page at an enlarged scale. The trainer home uses a zoomed-out viewport to fit all five cards. Check the home screenshot against the final pack counts before publishing.
 
 ## Dashboard disclosures
 
-**Single purpose** — Free chess study: review your finished games and practice your openings, all in your browser.
+**Single purpose.** Help players study their own chess by reviewing finished games and practicing their openings in the browser.
 
 | Access | Why the extension needs it |
 | --- | --- |
-| `storage` | Save the username, settings, optional key, completed reviews, opening practice history, repertoire edits and the recent games in the repertoire report locally. Use session storage to pass PGNs and remember pending and handled game IDs. |
-| `alarms` | Check for newly archived games while playing on Chess.com and for up to ten minutes after the last page signal. The user can turn off these checks. |
-| `https://api.chess.com/*` | Validate a username and read public monthly archives to locate finished games, including the recent games in the repertoire report. |
-| `https://www.chess.com/*` content script | Detect the Play Online route, follow single-page navigation and display a floating button on supported game URLs. It checks only the URL and leaves the board alone. |
-| `https://lichess.org/*` | Show the floating button on game links and use the public game export API to check completion and fetch finished games. The repertoire report can read the recent finished games of a Lichess username the user enters. |
-| Optional `https://api.openai.com/*` | Only when the user saves a personal key, for on-demand explanations of individual moves. |
+| `storage` | Keep settings, usernames, the optional API key, game reviews, trainer progress, opening edits and report data on the device. Pass PGNs, track pending checks and prevent duplicate review tabs using temporary session storage. |
+| `alarms` | Check for newly archived games on supported Chess.com routes and for up to ten minutes after the last page signal when auto-review is enabled and a username is saved. |
+| `https://api.chess.com/*` | Validate usernames and read public monthly archives for manual reviews, automatic reviews and the trainer report. |
+| `https://www.chess.com/*` content script | Detect supported game URLs and Play Online, monitor page navigation and show a review button on game links. The script checks the URL and leaves the board alone. |
+| `https://lichess.org/*` content script and host access | Detect supported game links, show the review button, check a public game’s completion and fetch its PGN. On request, retrieve recent finished games of a saved Lichess username for the report. |
+| Optional `https://api.openai.com/*` | Use the player’s API key for an individual move explanation when explicitly requested. |
 
-**Privacy** — [Use this public policy URL](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/PRIVACY.md). The developer operates no server or telemetry. Review all data categories in the current dashboard, including identifiers, authentication information and user content. Account for outgoing requests even when they go directly to another service.
+**Privacy.** Check that the [public privacy policy](https://github.com/sameer-a05/free-chess-game-reviews/blob/main/docs/PRIVACY.md) matches the [policy in this release](PRIVACY.md) before using its public URL. The developer operates no server or telemetry. Check the dashboard categories against the following behavior, including identifiers, authentication information, website content and user activity.
 
-- The Chess.com public API receives a username for manual and automatic lookups. Lichess receives a public game ID for export, or the Lichess username entered in the repertoire report when the user selects **Check recent games**.
-- Chrome stores the usernames, preferences, review history, opening practice history and the moves of recent finished games for the repertoire report locally. An optional personal OpenAI API key is stored locally without encryption.
-- With permission, an on-demand AI explanation sends that key for authentication and the selected position, move and engine line to OpenAI. The feature is optional. Never include a real key in the listing, screenshots or reviewer instructions.
+- Chrome stores local settings, finished-game details, practice progress, edits, drill schedules and a limited recent-games report. The extension inspects Chess.com and Lichess URLs for supported game routes. It does not read live board positions.
+- Public lookups send a username to Chess.com or a public game ID or username to Lichess. The services receive the requesting IP address. The trainer checks recent games only on request.
+- The optional OpenAI API key is stored locally without encryption. **Analysis → Explain with OpenAI** sends that key for authentication along with the selected position, move, recommendation and engine line. The standard **Explain** button works locally. Keep real credentials out of screenshots and test instructions.
 
-**Remote code** — None. JavaScript, WebAssembly, styles and images are bundled. The extension allows local WebAssembly compilation for Stockfish.
+**Remote code.** All executable JavaScript and WebAssembly are bundled. Stockfish compiles locally using the extension’s WebAssembly permission. Network responses supply data, never executable code.
