@@ -420,7 +420,7 @@
            (5. Nbd2
             5... d6 {White is getting ready for e4; the pawn on d6 will meet a later e5 and prepares Black's own ...e5.} {Plan: Bring the knight to c6 and play ...e5. If White trades on e5, the d-file opens and ...Bg4 or ...Nh5 gives Black active play. If White pushes d5 with no pawn on c4 or e4, ...Nxd5 wins a pawn. If a pawn protects d5, the knight goes to e7 and ...f5 is the next goal.})
            (5. b3
-            5... d6 {White wants Bb2 and perhaps a knight on e5; the pawn on d6 stops that and prepares ...e5.} {Plan: Play ...Nc6, ...Re8 and ...e5, so that a pawn stands between the bishop coming to b2 and yours on g7. Then ...e4 can become a threat to the bishop on d3 and the knight on f3. If White pushes d5, ...Nxd5 wins a pawn; if a pawn on c4 protects d5, ...Nb4 hits the bishop on d3 instead.})
+            5... d6 {White wants Bb2 and perhaps a knight on e5; the pawn on d6 stops that and prepares ...e5.} {Plan: Play ...Nc6, ...Re8 and ...e5, so that a pawn stands between the bishop coming to b2 and yours on g7. Then ...e4 can become a threat to the bishop on d3 and the knight on f3. If White pushes d5 and nothing protects that pawn, ...Nxd5 wins it; if a pawn on c4 protects it, ...Nb4 hits the bishop on d3 instead.})
          5... d6 {Take the King's Indian setup; ...e5 is the aim, with ...e4 as a possible fork.}
          6. Nbd2
            (6. c4
